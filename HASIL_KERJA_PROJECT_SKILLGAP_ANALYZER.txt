@@ -5,9 +5,9 @@
 ================================================================================
 
 Nama Proyek        : SkillGap Analyzer
-Versi Rilis        : v1.0.0 (Production-Ready MVP, Multi-Platform & Live API Suite)
-Tanggal Dokumen    : 7 November 2026
-Status Proyek      : FASE 1 SAMPAI FASE 9 SELESAI PENUH (100% COMPLETED)
+Versi Rilis        : v1.0.1 (Production-Ready Release, Modular SPA, Zero-Retention CV & CI)
+Tanggal Dokumen    : 2 Desember 2026
+Status Proyek      : FASE 1 SAMPAI FASE 10 SELESAI PENUH (55/55 PYTEST PASSED)
 Kategori Proyek    : Rekayasa Perangkat Lunak, Information Extraction & Educational Tech
 Repositori Lokal   : D:\skillgap analyzer
 Target Pengguna    : Mahasiswa Semester Akhir (S1/D4/D3) & Fresh Graduates TI/Ilmu Komputer
@@ -28,11 +28,12 @@ DAFTAR ISI LAPORAN
    4.5 Integrasi Layanan Eksternal (GitHub, Himalayas/FreeHire, Dev.to)
 5. FORMULA MATEMATIS & METODOLOGI ANALISIS KESENJANGAN
 6. HASIL PENGUJIAN OTOMATIS & BENCHMARK EMPIRIS
-   6.1 Hasil Eksekusi Test Suite PyTest (38 Passed)
+   6.1 Hasil Eksekusi Test Suite PyTest (38 Passed pada Fase 9 -> 55 Passed pada v1.0.1)
    6.2 Hasil Evaluasi Benchmark Baseline vs Semantik
 7. PANDUAN MENJALANKAN & MENGUJI SISTEM (HOW TO RUN)
 8. RENCANA PENGEMBANGAN MASA DEPAN (FUTURE WORK)
 9. KESIMPULAN & PENUTUP
+10. ADDENDUM PEMBARUAN RILIS v1.0.0 - v1.0.1 (FASE 10)
 
 
 ================================================================================
@@ -554,7 +555,7 @@ Untuk menjalankan backend dan frontend (Nginx) dalam satu perintah terpadu:
   cd "d:\skillgap analyzer"
   docker compose up --build -d
 
-Akses web di port 80 dan backend API di port 8000.
+Akses web di port 8080 (http://localhost:8080) dengan backend internal di port 8000.
 
 --------------------------------------------------------------------------------
 7.5 Menjalankan Pengujian Otomatis & Skrip Benchmark
@@ -590,16 +591,43 @@ Eksekusi benchmark komparatif:
 9. KESIMPULAN & PENUTUP
 ================================================================================
 Proyek SkillGap Analyzer telah berhasil diselesaikan secara menyeluruh dari Fase 1 
-hingga Fase 9 sesuai dengan target arsitektur dan spesifikasi rekayasa perangkat 
-lunak modern. 
+hingga Fase 10 (rilis v1.0.1) sesuai dengan target arsitektur dan spesifikasi 
+rekayasa perangkat lunak modern. 
 
-Sistem ini telah terbukti secara ilmiah, teruji secara komputasional melalui 38 
-skenario pengujian otomatis, memenuhi standar etika data UU PDP No. 27/2022, 
-serta siap dioperasikan dalam lingkungan nyata baik dalam bentuk Web SPA maupun 
-aplikasi Mobile.
+Sistem ini telah terbukti secara ilmiah, teruji secara komputasional melalui 55 
+skenario pengujian otomatis PyTest (ditambah pemeriksaan sintaks JS & verifikasi
+browser langsung), memenuhi standar etika data UU PDP No. 27/2022, serta siap 
+dioperasikan melalui FastAPI maupun Docker Compose.
+
+================================================================================
+10. ADDENDUM PEMBARUAN RILIS v1.0.0 - v1.0.1 (FASE 10)
+================================================================================
+Pembaruan lanjutan pasca-Fase 9 yang telah diselesaikan dan terverifikasi penuh:
+1. Keamanan & Isolasi Multi-User JWT:
+   - Penyatuan dependency get_current_active_user pada user_skills, analysis,
+     learning_plans, dan neo4j_graph; blokir celah IDOR pada DELETE /api/auth/me;
+     penambahan konfigurasi STRICT_AUTH & ALLOWED_ORIGINS.
+2. Analisis Lowongan Kustom & Cross-Role Fit:
+   - Endpoint POST /api/analysis/custom-jd untuk mengekstrak skill langsung dari
+     teks lowongan (atau Live Jobs Himalayas/FreeHire) dan menghitung coverage.
+   - Endpoint GET /api/analysis/cross-role-fit untuk menampilkan % Fit lintas peran.
+   - Perhitungan simple_delta & weighted_delta terhadap analisis sebelumnya.
+3. Parser CV/Resume PDF Zero-Retention:
+   - Layanan backend/app/services/cv_parser_service.py (pypdf + io.BytesIO) serta
+     endpoint POST /api/user-skills/parse-cv dan POST /api/user-skills/import-batch
+     yang memproses CV sementara di memori tanpa menyimpan berkas ke disk/database.
+4. Sinkronisasi Otomatis Roadmap Completed -> Profil & Tab 3:
+   - Mengubah item roadmap menjadi Completed otomatis mencatat/menaikkan skill di
+     user_skills minimal Level 2 dan memperbarui skor analisis di Tab 3.
+5. Modularisasi Frontend, CI/CD & Polish UX v1.0.1:
+   - Pemecahan frontend/app.js menjadi 7 modul di frontend/js/ + entry app.js.
+   - Penambahan .github/workflows/ci.yml (pytest + node --check), README.md root,
+     header & tab bar responsif, 4-Step Journey Stepper, count-up gauge, baris
+     matriks expandable, modal konfirmasi kustom, dan penutupan modal via Escape.
+   - Artefak rinci: docs/FASE_10_PENYEMPURNAAN_V1_0_1.md.
 
 ================================================================================
                     DOKUMEN INI DIBUAT SECARA RESMI SEBAGAI
-                     LAPORAN KINERJA PROYEK AKHIR TAHAP 1
-                      SKILLGAP ANALYZER (NOVEMBER 2026)
+                   LAPORAN KINERJA PROYEK SKILLGAP ANALYZER
+                         RILIS v1.0.1 (DESEMBER 2026)
 ================================================================================

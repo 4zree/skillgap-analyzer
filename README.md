@@ -1,4 +1,4 @@
-# SkillGap Analyzer v1.0.0
+# SkillGap Analyzer v1.0.1
 
 Platform analisis kesenjangan keterampilan (*Skill Gap Analysis*) berbasis bukti untuk mahasiswa IT dan *fresh graduate* — memetakan profil kompetensi ke standar industri secara **deterministik, transparan, dan dapat diaudit** tanpa skor *black-box*.
 
@@ -9,9 +9,9 @@ Platform analisis kesenjangan keterampilan (*Skill Gap Analysis*) berbasis bukti
 1. **Normalisasi & Katalog 29 Skill Kanonis**
    - `SkillNormalizer` berbasis aturan *word-boundary regex* untuk mencocokkan variasi istilah/alias (mis. `postgres` → `PostgreSQL`, `REST/API` → `RESTful API`).
    - Mendukung 3 target peran: **Junior Backend Developer** (12 skill / total bobot 20), **Junior Frontend Developer** (10 skill / total bobot 16), dan **Junior Data Analyst** (10 skill / total bobot 16).
-2. **Analisis Kesenjangan Deterministik & Transparan (`GapAnalyzer`)**
-   - Menghitung **Simple Coverage** ($M / N \times 100\%$) dan **Weighted Coverage** ($\sum w_{\text{matched}} / \sum w_{\text{total}} \times 100\%$, dengan `Mandatory w=2`, `Preferred w=1`).
-   - Menyediakan **Modal Transparansi Rumus**, mode perbandingan **Semantic Similarity** / **Hybrid Matching** (Sentence-Level Max-P TF-IDF sebagai petunjuk semantik), serta laporan siap cetak (`Academic Readiness Report`).
+2. **Analisis Kesenjangan Deterministik, Delta Kemajuan & Cross-Role Fit (`GapAnalyzer`)**
+   - Menghitung **Simple Coverage** ($M / N \times 100\%$) dan **Weighted Coverage** ($\sum w_{\text{matched}} / \sum w_{\text{total}} \times 100\%$, dengan `Mandatory w=2`, `Preferred w=1`), lengkap dengan **Progress Delta** (`↑ +X%`) dibanding analisis sebelumnya serta **Career Fit Preview** lintas peran (`GET /api/analysis/cross-role-fit`).
+   - Menyediakan **Modal Transparansi Rumus**, **4-Step Journey Stepper**, baris matriks *expandable*, mode perbandingan **Semantic Similarity** / **Hybrid Matching**, serta laporan siap cetak (`Academic Readiness Report`).
 3. **Analisis Lowongan Kerja Kustom (`POST /api/analysis/custom-jd`)**
    - Tempel deskripsi lowongan (*Job Description*) atau klik **Cek Gap** langsung pada hasil pasar kerja live (Himalayas & FreeHire API) untuk mengekstrak kebutuhan skill dan menghitung kesenjangan secara instan.
 4. **Impor CV PDF *Zero-Retention* (`POST /api/user-skills/parse-cv` & `import-batch`)**
@@ -51,7 +51,7 @@ skillgap analyzer/
 │   ├── style.css          # Stylesheet kustom & print layout
 │   └── nginx.conf         # Konfigurasi reverse proxy Docker Nginx
 ├── mobile/                # Aplikasi pendamping React Native (Expo) — target penyelarasan v1.1
-├── docs/                  # Dokumentasi fase pengembangan (FASE_1 s/d FASE_9)
+├── docs/                  # Dokumentasi fase pengembangan (FASE_1 s/d FASE_10)
 ├── .github/workflows/     # Pipeline CI GitHub Actions
 ├── Dockerfile
 ├── docker-compose.yml
@@ -109,7 +109,7 @@ Salin `.env.example` menjadi `.env` dan sesuaikan untuk lingkungan produksi:
 ## Pengujian Otomatis & CI
 
 ```bash
-# Jalankan seluruh test suite backend
+# Jalankan seluruh test suite backend (55 pengujian)
 pytest -v
 
 # Validasi sintaks JavaScript seluruh modul frontend
