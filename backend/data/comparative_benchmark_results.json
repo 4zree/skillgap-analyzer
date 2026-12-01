@@ -1,0 +1,366 @@
+{
+  "dataset_size": 15,
+  "optimal_threshold": 0.1,
+  "baseline": {
+    "tp": 72,
+    "fp": 1,
+    "fn": 7,
+    "micro": {
+      "precision": 98.63,
+      "recall": 91.14,
+      "f1": 94.74
+    },
+    "macro": {
+      "precision": 98.81,
+      "recall": 89.58,
+      "f1": 93.45
+    },
+    "per_skill": {
+      "SKL-01": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "SKL-02": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "SKL-03": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "SKL-04": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 100.0,
+        "recall": 90.0,
+        "f1": 94.74
+      },
+      "SKL-05": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "SKL-06": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "precision": 100.0,
+        "recall": 75.0,
+        "f1": 85.71
+      },
+      "SKL-07": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "precision": 100.0,
+        "recall": 83.33,
+        "f1": 90.91
+      },
+      "SKL-08": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 85.71,
+        "recall": 100.0,
+        "f1": 92.31
+      },
+      "SKL-09": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "precision": 100.0,
+        "recall": 80.0,
+        "f1": 88.89
+      },
+      "SKL-10": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 100.0,
+        "recall": 66.67,
+        "f1": 80.0
+      },
+      "SKL-11": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "precision": 100.0,
+        "recall": 80.0,
+        "f1": 88.89
+      },
+      "SKL-12": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      }
+    },
+    "errors": {
+      "fp": [
+        {
+          "doc_id": "JD-12",
+          "skill": "Docker"
+        }
+      ],
+      "fn": [
+        {
+          "doc_id": "JD-11",
+          "skill": "Unit Testing (PyTest)"
+        },
+        {
+          "doc_id": "JD-11",
+          "skill": "RESTful API"
+        },
+        {
+          "doc_id": "JD-13",
+          "skill": "Authentication (JWT/Bcrypt)"
+        },
+        {
+          "doc_id": "JD-13",
+          "skill": "Database Migration (ORM)"
+        },
+        {
+          "doc_id": "JD-14",
+          "skill": "Redis"
+        },
+        {
+          "doc_id": "JD-14",
+          "skill": "OOP"
+        },
+        {
+          "doc_id": "JD-15",
+          "skill": "Unit Testing (PyTest)"
+        }
+      ]
+    }
+  },
+  "semantic": {
+    "tp": 76,
+    "fp": 18,
+    "fn": 3,
+    "micro": {
+      "precision": 80.85,
+      "recall": 96.2,
+      "f1": 87.86
+    },
+    "macro": {
+      "precision": 82.83,
+      "recall": 95.56,
+      "f1": 87.96
+    },
+    "per_skill": {
+      "SKL-01": {
+        "tp": 10,
+        "fp": 4,
+        "fn": 0,
+        "precision": 71.43,
+        "recall": 100.0,
+        "f1": 83.33
+      },
+      "SKL-02": {
+        "tp": 4,
+        "fp": 3,
+        "fn": 1,
+        "precision": 57.14,
+        "recall": 80.0,
+        "f1": 66.67
+      },
+      "SKL-03": {
+        "tp": 9,
+        "fp": 1,
+        "fn": 0,
+        "precision": 90.0,
+        "recall": 100.0,
+        "f1": 94.74
+      },
+      "SKL-04": {
+        "tp": 10,
+        "fp": 3,
+        "fn": 0,
+        "precision": 76.92,
+        "recall": 100.0,
+        "f1": 86.96
+      },
+      "SKL-05": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 0,
+        "precision": 88.89,
+        "recall": 100.0,
+        "f1": 94.12
+      },
+      "SKL-06": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "SKL-07": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 85.71,
+        "recall": 100.0,
+        "f1": 92.31
+      },
+      "SKL-08": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 85.71,
+        "recall": 100.0,
+        "f1": 92.31
+      },
+      "SKL-09": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "precision": 83.33,
+        "recall": 100.0,
+        "f1": 90.91
+      },
+      "SKL-10": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 100.0,
+        "recall": 66.67,
+        "f1": 80.0
+      },
+      "SKL-11": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "precision": 71.43,
+        "recall": 100.0,
+        "f1": 83.33
+      },
+      "SKL-12": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "precision": 83.33,
+        "recall": 100.0,
+        "f1": 90.91
+      }
+    },
+    "errors": {
+      "fp": [
+        {
+          "doc_id": "JD-02",
+          "skill": "FastAPI"
+        },
+        {
+          "doc_id": "JD-03",
+          "skill": "Python"
+        },
+        {
+          "doc_id": "JD-03",
+          "skill": "FastAPI"
+        },
+        {
+          "doc_id": "JD-03",
+          "skill": "Database Migration (ORM)"
+        },
+        {
+          "doc_id": "JD-04",
+          "skill": "RESTful API"
+        },
+        {
+          "doc_id": "JD-04",
+          "skill": "Linux / Bash"
+        },
+        {
+          "doc_id": "JD-04",
+          "skill": "PostgreSQL"
+        },
+        {
+          "doc_id": "JD-08",
+          "skill": "RESTful API"
+        },
+        {
+          "doc_id": "JD-09",
+          "skill": "Python"
+        },
+        {
+          "doc_id": "JD-10",
+          "skill": "Redis"
+        },
+        {
+          "doc_id": "JD-11",
+          "skill": "Python"
+        },
+        {
+          "doc_id": "JD-11",
+          "skill": "Git"
+        },
+        {
+          "doc_id": "JD-12",
+          "skill": "Database Migration (ORM)"
+        },
+        {
+          "doc_id": "JD-12",
+          "skill": "Docker"
+        },
+        {
+          "doc_id": "JD-13",
+          "skill": "RESTful API"
+        },
+        {
+          "doc_id": "JD-14",
+          "skill": "Authentication (JWT/Bcrypt)"
+        },
+        {
+          "doc_id": "JD-14",
+          "skill": "FastAPI"
+        },
+        {
+          "doc_id": "JD-15",
+          "skill": "Python"
+        }
+      ],
+      "fn": [
+        {
+          "doc_id": "JD-01",
+          "skill": "FastAPI"
+        },
+        {
+          "doc_id": "JD-11",
+          "skill": "Unit Testing (PyTest)"
+        },
+        {
+          "doc_id": "JD-15",
+          "skill": "Unit Testing (PyTest)"
+        }
+      ]
+    }
+  },
+  "delta": {
+    "micro_precision": -17.78,
+    "micro_recall": 5.06,
+    "micro_f1": -6.88,
+    "macro_precision": -15.98,
+    "macro_recall": 5.98,
+    "macro_f1": -5.49
+  }
+}

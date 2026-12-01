@@ -1,0 +1,619 @@
+/* SkillGap Analyzer — Modern Developer-Centric Ultra-Vibrant Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Vibrant Accent Palette */
+  --primary-indigo: #4f46e5;
+  --primary-violet: #7c3aed;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 40%),
+    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.10) 0px, transparent 40%),
+    radial-gradient(at 50% 40%, rgba(139, 92, 246, 0.07) 0px, transparent 45%),
+    radial-gradient(at 0% 80%, rgba(14, 165, 233, 0.10) 0px, transparent 45%),
+    radial-gradient(at 100% 80%, rgba(244, 63, 94, 0.08) 0px, transparent 40%),
+    linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+  background-attachment: fixed;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* Monospaced utility for technical badges, code & URLs */
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* Clean focus rings & hidden scrollbar utility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Top Multi-Color Gradient Beam */
+.top-gradient-beam {
+  height: 3px;
+  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 20%, #ec4899 40%, #f59e0b 60%, #10b981 80%, #06b6d4 100%);
+  background-size: 200% 100%;
+  animation: beamGlow 6s linear infinite alternate;
+}
+
+@keyframes beamGlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Glassmorphism & Soft Card Elevation */
+.glass-surface {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-surface:hover {
+  border-color: rgba(199, 210, 254, 0.9);
+  box-shadow: 0 8px 28px -4px rgba(99, 102, 241, 0.08), 0 3px 8px -2px rgba(99, 102, 241, 0.04);
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+/* Segmented Pill Tab Bar */
+.nav-pill-container {
+  background: rgba(241, 245, 249, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.tab-btn {
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  font-weight: 600;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #7c3aed 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -1px rgba(79, 70, 229, 0.35), 0 2px 6px -1px rgba(79, 70, 229, 0.2);
+}
+
+.tab-btn.active i {
+  color: #ffffff !important;
+}
+
+.tab-btn.active span:last-child {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+.tab-btn.inactive {
+  color: #475569;
+}
+
+.tab-btn.inactive:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.05);
+}
+
+.tab-content {
+  animation: tabFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Quick Skill Chip Button */
+.skill-chip {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  user-select: none;
+}
+
+.skill-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -2px rgba(99, 102, 241, 0.18);
+}
+
+.skill-chip:active {
+  transform: scale(0.96);
+}
+
+/* Modern Card Hover Elevation */
+.interactive-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2.5px);
+  box-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.08);
+}
+
+/* Hero Cards Aesthetic Gradients */
+.hero-gradient-profile {
+  background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 55%, #0f172a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient-profile::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.32) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-gradient-profile::before {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: 20%;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.20) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-gradient-catalog {
+  background: linear-gradient(135deg, #064e3b 0%, #065f46 45%, #0f172a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient-catalog::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.32) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-gradient-analysis {
+  background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 50%, #0f172a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient-analysis::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.32) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-gradient-neo4j {
+  background: linear-gradient(135deg, #071f38 0%, #0c2b4e 45%, #05192d 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient-neo4j::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.35) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-gradient-neo4j::before {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: 20%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Neo4j Cypher Code Viewer */
+.cypher-editor {
+  background: #090e17;
+  border: 1px solid #1e293b;
+  border-radius: 1.25rem;
+  color: #f1f5f9;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.cypher-kw { color: #38bdf8; font-weight: 700; }
+.cypher-fn { color: #818cf8; font-weight: 600; }
+.cypher-lbl { color: #34d399; font-weight: 600; }
+.cypher-rel { color: #f472b6; font-weight: 600; }
+.cypher-prop { color: #fbbf24; }
+.cypher-str { color: #a7f3d0; }
+.cypher-num { color: #fb7185; font-weight: 600; }
+.cypher-comm { color: #64748b; font-style: italic; }
+.cypher-param { color: #c084fc; font-weight: 600; }
+
+/* Cypher Code Viewer with Line Numbers */
+.cypher-container {
+  position: relative;
+  border-radius: 1.25rem;
+  background: #090e17;
+  border: 1px solid #1e293b;
+  overflow: hidden;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.cypher-code-wrapper {
+  display: flex;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  max-height: 380px;
+}
+
+.cypher-line-numbers {
+  padding: 1.25rem 0.75rem 1.25rem 1rem;
+  color: #475569;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid #1e293b;
+  background: rgba(15, 23, 42, 0.6);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.cypher-code-body {
+  padding: 1.25rem 1.5rem;
+  color: #f1f5f9;
+  white-space: pre;
+  flex: 1;
+}
+
+/* Neo4j Live Results Table */
+.neo4j-table-wrapper {
+  max-height: 380px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border-radius: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.neo4j-table {
+  width: 100%;
+  font-size: 0.75rem;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.neo4j-table th {
+  background: #f8fafc;
+  color: #1e293b;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 2px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.neo4j-table td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.neo4j-table tr:hover td {
+  background: #f8fafc;
+}
+
+/* Category Filter Tabs for Neo4j */
+.neo-cat-tab {
+  transition: all 0.2s ease;
+}
+
+.neo-cat-tab.active {
+  background: #082f49;
+  color: #38bdf8;
+  border-color: #0284c7;
+}
+
+.neo-cat-tab.inactive {
+  background: #ffffff;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+.neo-cat-tab.inactive:hover {
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+/* Neo4j Visual Relation Card & Canvas Highlights */
+.visual-relation-flow {
+  background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9) 0%, rgba(2, 6, 23, 0.98) 100%);
+}
+
+.neo4j-node-pulse {
+  animation: neo4jPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes neo4jPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(56, 189, 248, 0);
+  }
+}
+
+.hero-gradient-roadmap {
+  background: linear-gradient(135deg, #451a03 0%, #292524 50%, #0f172a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient-roadmap::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Cockpit Metric Card (Weighted Coverage) */
+.cockpit-card {
+  background: linear-gradient(145deg, #0a0d18 0%, #141738 55%, #161f48 100%);
+  border: 1px solid rgba(99, 102, 241, 0.40);
+  box-shadow: 0 14px 34px -4px rgba(79, 70, 229, 0.30);
+  position: relative;
+  overflow: hidden;
+}
+
+.cockpit-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #a855f7, #38bdf8, #10b981);
+}
+
+/* Circular Progress Dial for Coverage Score */
+.circular-progress {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.circular-progress-bg {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+.circular-progress-bar {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+/* Category Color Badges */
+.badge-cat-language {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+.badge-cat-framework {
+  background-color: #d1fae5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+.badge-cat-database {
+  background-color: #e0f2fe;
+  color: #075985;
+  border-color: #bae6fd;
+}
+.badge-cat-api {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border-color: #c7d2fe;
+}
+.badge-cat-vcs {
+  background-color: #ffedd5;
+  color: #9a3412;
+  border-color: #fed7aa;
+}
+.badge-cat-devops {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+.badge-cat-caching {
+  background-color: #ffe4e6;
+  color: #9f1239;
+  border-color: #fecdd3;
+}
+.badge-cat-security {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+  border-color: #e9d5ff;
+}
+.badge-cat-testing {
+  background-color: #ccfbf1;
+  color: #115e59;
+  border-color: #99f6e4;
+}
+.badge-cat-architecture {
+  background-color: #fae8ff;
+  color: #86198f;
+  border-color: #f5d0fe;
+}
+
+/* Proficiency Level Card Accents */
+.level-card-4 {
+  border-left: 4px solid #10b981 !important;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.07) 0%, rgba(255, 255, 255, 0.95) 15%, #ffffff 100%);
+}
+.level-card-3 {
+  border-left: 4px solid #6366f1 !important;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.07) 0%, rgba(255, 255, 255, 0.95) 15%, #ffffff 100%);
+}
+.level-card-2 {
+  border-left: 4px solid #0ea5e9 !important;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.07) 0%, rgba(255, 255, 255, 0.95) 15%, #ffffff 100%);
+}
+.level-card-1 {
+  border-left: 4px solid #94a3b8 !important;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.07) 0%, rgba(255, 255, 255, 0.95) 15%, #ffffff 100%);
+}
+
+/* Level preview indicator dots */
+.level-meter-bar {
+  height: 4px;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+}
+
+/* Floating Toast Notification Container & Animation */
+#toastContainer {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.8);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Print Optimization for Academic Readiness Report */
+@media print {
+  header, footer, nav, button, select, #skillForm, #alertBox, #toastContainer, .no-print, #analysisToolbar {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .tab-content {
+    display: block !important;
+  }
+
+  #profileTab, #catalogTab, #roadmapTab {
+    display: none !important;
+  }
+
+  #analysisTab {
+    display: block !important;
+  }
+
+  #scoreCardsContainer, #analysisDetailsSection, #sideBySideSection {
+    display: block !important;
+  }
+
+  .print-header {
+    display: block !important;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+  }
+}
+
+.print-header {
+  display: none;
+}

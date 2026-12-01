@@ -1,0 +1,723 @@
+================================================================================
+RANGKUMAN MATERI PRESENTASI PPT: BEDAH KUERI NEO4J & ALUR FLOW GRAF
+Mata Kuliah : Basis Data Graf (Graph Database)
+Topik       : Pengenalan Proyek SkillGap Analyzer, Pemodelan Labeled Property 
+              Graph (LPG), Alur Traversal Multi-Hop, dan Bedah Kueri Cypher
+Format      : Siap Pakai untuk Slide PowerPoint (Slide 1 - 16) + Speaker Notes
+              + PANDUAN PENEMPATAN GAMBAR & SCREENSHOT PENAMPAKAN KUERI
+Versi       : 2.1 (Dilengkapi Panduan Visual, Layout Screenshot, & Anotasi Callout)
+================================================================================
+
+PETUNJUK PENGGUNAAN DOKUMEN INI:
+- Setiap bagian "SLIDE" dapat langsung disalin ke satu lembar slide PowerPoint.
+- "POIN TAMPILAN SLIDE" : Teks ringkas, poin visual, dan diagram untuk audiens.
+- "PANDUAN VISUAL & SCREENSHOT": Lokasi pengambilan gambar di aplikasi web/Neo4j,
+                                rekomendasi tata letak (layout), dan elemen yang
+                                harus diberi sorotan (kotak merah / panah).
+- "NARASI / SPEAKER NOTES" : Skrip kata demi kata apa yang harus Anda ucapkan 
+                            saat presentasi di depan kelas/dosen.
+- "KODE CYPHER & BEDAH" : Potongan kueri dan penjelasan logikanya untuk slide teknis.
+
+--------------------------------------------------------------------------------
+CHECKLIST ASET GAMBAR / SCREENSHOT YANG PERLU DISIAPKAN:
+(Buka aplikasi web di http://localhost:8000 -> Klik Tab "5. Query Graf Neo4j")
+--------------------------------------------------------------------------------
+[ ] ASET 1 : Hero Header Tab 5 Neo4j Explorer (Statistik Simpul, Relasi, O(k))
+[ ] ASET 2 : Tampilan Kanvas Interaktif Full Graf (User, JobRole, Skill, Resource)
+[ ] ASET 3 : Split Screenshot Kueri 1 (Kode Cypher + Simpul Merah Gap + Tabel Hasil)
+[ ] ASET 4 : Split Screenshot Kueri 2 (Kode Cypher + Tabel Gap Tambahan Preferred)
+[ ] ASET 5 : Split Screenshot Kueri 3 (Kode Cypher + Tabel Hasil dengan Bukti GitHub)
+[ ] ASET 6 : Split Screenshot Kueri 4 (Lintasan 2-Hop + Simpul Amber Resource Belajar)
+[ ] ASET 7 : Screenshot Kueri 5 (Klausa WITH / Agregasi + Tabel Skor Dual-Coverage)
+[ ] ASET 8 : Screenshot Kueri 6 (Tabel Sentralitas In-Degree Pasar: Git, SQL, API)
+[ ] ASET 9 : Screenshot Kueri 7 (Tabel Rekomendasi Alternatif Karir Jaccard)
+[ ] ASET 10: Screenshot Tombol "Unduh Skrip .cypher" / Tampilan DDL Constraints di Neo4j
+--------------------------------------------------------------------------------
+
+================================================================================
+BAGIAN 1: PENGENALAN PROYEK & LATAR BELAKANG
+================================================================================
+
+================================================================================
+SLIDE 1: JUDUL & IDENTITAS PRESENTASI
+================================================================================
+[POIN TAMPILAN SLIDE]
+* JUDUL: Analisis Kesenjangan Keterampilan (Skill Gap) Menggunakan Basis Data Graf Neo4j
+* SUBJUDUL: Pemodelan Labeled Property Graph (LPG), Traversal Multi-Hop, dan Bedah Kueri Cypher Deterministik
+* STUDI KASUS: Platform SkillGap Analyzer — Pemetaan Portofolio Mahasiswa vs Kebutuhan Industri IT
+* MATA KULIAH: Basis Data Graf (Graph Database)
+* FOKUS PRESENTASI:
+  - Latar Belakang Masalah & Alasan Pemilihan Basis Data Graf
+  - Desain Simpul (Nodes) & Relasi Berproperti (Edges)
+  - Alur Flow Data Graf dari Ingestion ke Rekomendasi
+  - Bedah 7 Kueri Cypher Inti & Analisis Kompleksitas O(k)
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 1]
+- Tata Letak (Layout): Hero Cover Slide (Judul di kiri/tengah, Gambar di kanan atau latar belakang semi-transparan).
+- Gambar yang Dipasang:
+  * Logo Neo4j (resmi) berdampingan dengan tangkapan layar artistik (close-up) dari Canvas Graph Visualizer SkillGap Analyzer.
+  * Sumber Gambar: Buka aplikasi -> Tab 5 -> Perbesar (zoom in) kanvas graf sehingga terlihat simpul User berwarna ungu, JobRole hijau, dan Skill biru/merah yang saling terhubung.
+- Anotasi / Callout: Tidak perlu anotasi rumit, cukup badge teks elegan di pojok atas: "Neo4j Cypher 5.x | Labeled Property Graph".
+
+[NARASI / SPEAKER NOTES]
+"Selamat pagi/siang Bapak/Ibu Dosen pengampu dan rekan-rekan mahasiswa. 
+Pada pertemuan Basis Data Graf kali ini, saya akan mempresentasikan penerapan teknologi basis data graf—khususnya Neo4j dengan bahasa kueri Cypher—dalam sebuah proyek bernama 'SkillGap Analyzer'.
+
+Sebelum kita membedah sintaks kueri dan logikanya, saya akan memberikan konteks singkat mengenai latar belakang proyek: masalah nyata apa yang sedang kita selesaikan, dan mengapa masalah ini secara fundamental paling tepat diselesaikan menggunakan Graf ketimbang basis data relasional biasa. Setelah itu, kita akan fokus mendalam pada alur flow pemrosesan data dan bedah teknis kueri Cypher-nya."
+
+
+================================================================================
+SLIDE 2: LATAR BELAKANG MASALAH: JURANG KURIKULUM VS INDUSTRI IT
+================================================================================
+[POIN TAMPILAN SLIDE]
+* MASALAH NYATA (PAIN POINTS) MAHASISWA & FRESH GRADUATES:
+  1. Asimetri Informasi Kurikulum vs Lowongan Industri:
+     - Kampus mengajarkan mata kuliah konseptual/umum: "Basis Data", "PBO", "Jaringan".
+     - Industri menuntut keahlian spesifik konkret: "PostgreSQL Indexing", "FastAPI", "Docker", "RESTful API".
+     - Mahasiswa tidak tahu secara presisi gap teknis apa yang belum mereka miliki.
+  2. Bias Klaim Resume & Ketiadaan Bukti Nyata:
+     - CV pelamar sering berisi tumpukan keyword ("bisa Python", "paham SQL") tanpa bukti artefak koding konkret.
+  3. Algoritma ATS Komersial yang "Black-Box":
+     - Platform pencocokan kerja komersial sering memakai AI generatif yang rentan halusinasi dan formulanya tidak transparan.
+  4. Kebingungan Menentukan Prioritas Belajar:
+     - Mahasiswa tahu mereka punya kekurangan, tapi bingung: mana yang harus dipelajari duluan? (Syarat Wajib vs Nilai Tambah) dan materi apa yang harus dibaca?
+
+* PERSONA TARGET:
+  "Rian" — Mahasiswa Informatika Semester 7 yang ingin melamar posisi Junior Backend Developer, memiliki dasar pemrograman namun bingung menyelaraskan portofolionya dengan standar industri.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 2]
+- Tata Letak (Layout): 2 Kolom (Kiri: 4 Poin Masalah, Kanan: Ilustrasi Infografis / Mockup Persona).
+- Gambar yang Dipasang:
+  * Screenshot perbandingan nyata: Kiri = Potongan silabus kuliah umum (kata "Basis Data"), Kanan = Potongan lowongan kerja riil (kata "PostgreSQL, Indexing, ORM, RESTful API").
+  * Atau screenshot profil pengguna "Rian" dari Tab 1 aplikasi yang menunjukkan daftar skill mandiri yang masih belum terverifikasi.
+- Anotasi / Callout: Kotak merah pada kata lowongan industri "FastAPI, PostgreSQL, Docker" dengan panah tanda tanya (❓) untuk mempertegas kebingungan mahasiswa.
+
+[NARASI / SPEAKER NOTES]
+"Mari kita mulai dari latar belakang masalahnya. Di dunia nyata, hampir seluruh mahasiswa tingkat akhir dan lulusan baru rumpun informatika menghadapi masalah 'jurang asimetri informasi'.
+Di kampus, kita diajarkan konsep teoritis seperti Basis Data atau Pemrograman Berorientasi Objek. Namun ketika membuka lowongan Junior Backend Developer di industri, persyaratannya sangat spesifik: FastAPI, PostgreSQL Indexing, Docker, JWT Auth, dan RESTful API. Mahasiswa sering bingung: 'Apakah ilmu saya sudah cukup? Di mana persisnya kekurangan saya?'
+
+Masalah diperparah karena platform rekrutmen saat ini bersifat 'black-box'—memberi persentase kecocokan tanpa transparansi formula. Selain itu, banyak pelamar sekadar mengklaim keyword di resume tanpa bukti portofolio konkret, dan ketika menyadari kekurangannya, mereka tidak tahu materi apa yang harus dipelajari terlebih dahulu. Inilah masalah yang mendasari lahirnya SkillGap Analyzer."
+
+
+================================================================================
+SLIDE 3: SOLUSI PROYEK & MENGAPA HARUS BERBASIS GRAF (THE "WHY GRAPH" BRIDGE)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* APA ITU SKILLGAP ANALYZER?
+  Platform evaluasi kesenjangan kompetensi deterministik berbasis bukti (evidence-backed) yang memetakan modal portofolio mahasiswa terhadap kebutuhan riil industri secara objektif.
+
+* MENGAPA HARUS MENGGUNAKAN BASIS DATA GRAF (NEO4J)?
+  1. Hubungan Kompetensi Bersifat 'Natural Network' (Bukan Baris-Kolom):
+     - Seorang User memiliki BANYAK Skill.
+     - Suatu Posisi (JobRole) mensyaratkan BANYAK Skill dengan bobot berbeda.
+     - Suatu Skill terhubung ke BANYAK Modul Bahan Ajar (LearningResource).
+     - Struktur ini adalah jaringan multidimensional N:M:N yang murni sebuah GRAF.
+  2. Keterbatasan Fatal Basis Data Relasional (SQL):
+     - Membutuhkan 5 hingga 6 JOIN tabel asosiatif (junction tables) yang berat.
+     - Kompleksitas pencarian relasional adalah O(N log N) per join, lambat untuk penelusuran berantai.
+  3. Keunggulan Unik Neo4j:
+     - Relasi adalah entitas tingkat pertama (First-Class Citizen) yang memiliki atribut (bobot, level, link bukti).
+     - Penelusuran berbasis 'Index-Free Adjacency' O(k) — pointer fisik antar simpul yang sangat cepat.
+     - Kueri Cypher sangat deklaratif: mengekspresikan lintasan pola seperti menggambar diagram.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 3]
+- Tata Letak (Layout): Kolom Kiri: Penjelasan Solusi, Kolom Kanan: Tangkapan Layar Hero Card Tab 5.
+- Gambar yang Dipasang:
+  * Screenshot Banner Hero Card Tab 5 di aplikasi web (`hero-gradient-neo4j`) yang menampilkan:
+    - Judul: "Eksplorasi Kueri Graf Neo4j (Cypher)"
+    - Deskripsi: "Labeled Property Graph (LPG) dan kueri Neo4j Cypher"
+    - Mini-Stat: "Mesin Kueri: Neo4j Cypher 5.x", "Kompleksitas: O(k) Sub-milidetik".
+- Anotasi / Callout: Lingkari badge "Kompleksitas: O(k) Sub-milidetik" dan "Neo4j Cypher 5.x" dengan kotak sorotan warna cyan terang.
+
+[NARASI / SPEAKER NOTES]
+"Untuk menyelesaikan masalah tersebut, kami membangun SkillGap Analyzer. Namun, pertanyaan paling kritis bagi kelas Basis Data Graf adalah: 'Mengapa kita tidak menyelesaikannya dengan MySQL atau PostgreSQL biasa? Mengapa harus Neo4j?'
+
+Jawabannya: Karena data kompetensi pada hakikatnya adalah JARINGAN (Network), bukan tabel baris-kolom.
+Bayangkan: Mahasiswa terhubung ke banyak keahlian. Keahlian terhubung ke banyak posisi dengan bobot berbeda. Keahlian yang kurang terhubung lagi ke modul-modul belajar terkurasi. 
+Jika kita memaksakan model ini ke database relasional (SQL), kita harus membuat banyak tabel perantara atau junction table. Untuk mengetahui modul remedial apa yang harus dipelajari seorang mahasiswa, SQL harus melakukan 5 kali JOIN tabel beruntun.
+Di Neo4j, relasi bukanlah foreign key, melainkan objek nyata yang bisa menyimpan atribut bobot dan link bukti GitHub. Menelusuri jalur dari posisi kerja ke modul belajar di Neo4j hanyalah lompatan pointer fisik atau Index-Free Adjacency dengan kompleksitas O(k), bukan pencarian tabel O(N log N). Inilah alasan mendasar mengapa graf adalah solusi paling tepat dan elegan."
+
+
+================================================================================
+BAGIAN 2: MODEL DATA & ARSITEKTUR ALUR FLOW GRAF
+================================================================================
+
+================================================================================
+SLIDE 4: MODEL DATA: LABELED PROPERTY GRAPH (LPG) & ONTOLOGI
+================================================================================
+[POIN TAMPILAN SLIDE]
+* 5 SIMPUL (NODES):
+  1. (:User)              -> Atribut: id, name, target_career
+  2. (:JobRole)           -> Atribut: id, title, seniority, sector
+  3. (:Skill)             -> Atribut: id, canonical_name, category
+  4. (:SkillAlias)        -> Atribut: alias_text, language
+  5. (:LearningResource)  -> Atribut: id, title, resource_type, difficulty, estimated_hours
+
+* 4 RELASI BERPROPERTI (EDGES WITH PROPERTIES):
+  1. (:User)-[:POSSESSES {level: 1..5, verification_status, evidence_url}]->(:Skill)
+  2. (:JobRole)-[:REQUIRES {importance: 'Mandatory'|'Preferred', weight: 2|1}]->(:Skill)
+  3. (:Skill)-[:HAS_RESOURCE]->(:LearningResource)
+  4. (:Skill)-[:HAS_ALIAS]->(:SkillAlias)
+
+* DIAGRAM KONSEPTUAL ONTO-GRAPH:
+  (:User) ---[:POSSESSES]---> (:Skill) <---[:REQUIRES]--- (:JobRole)
+                                 |
+                          [:HAS_RESOURCE]
+                                 v
+                        (:LearningResource)
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 4]
+- Tata Letak (Layout): Split-Screen 45% Kiri (Teks Entitas), 55% Kanan (Gambar Graf Canvas).
+- Gambar yang Dipasang:
+  * Tangkapan layar Kanvas Graf dari Tab 5 aplikasi web (`#neo4jCanvas`) yang menampilkan seluruh simpul:
+    - Simpul User (Lingkaran Ungu/Indigo `#4f46e5`)
+    - Simpul JobRole (Lingkaran Hijau/Emerald `#059669`)
+    - Simpul Skill Matched (Lingkaran Biru `#0284c7`)
+    - Simpul Skill Gap (Lingkaran Merah `#e11d48`)
+    - Simpul Resource Belajar (Lingkaran Oranye/Amber `#d97706`)
+    - Legenda warna di bawah kanvas.
+- Anotasi / Callout: Berikan panah berlabel pada garis relasi:
+  * Panah 1 ke garis ungu: "Relasi POSSESSES (Menyimpan atribut level & GitHub URL)"
+  * Panah 2 ke garis hijau: "Relasi REQUIRES (Menyimpan bobot Mandatory w=2)"
+
+[NARASI / SPEAKER NOTES]
+"Mari kita bedah model datanya. Kami menerapkan paradigma Labeled Property Graph (LPG). Model kami memiliki 5 simpul utama dan 4 relasi.
+Perhatikan keistimewaan relasi berproperti di sini:
+Pada relasi [:REQUIRES], kami menyimpan atribut 'importance' yang bernilai 'Mandatory' atau 'Preferred', serta 'weight' bernilai 2 atau 1.
+Sedangkan pada relasi [:POSSESSES], kami menyimpan tingkat kemahiran 'level' dari 1 sampai 5, status verifikasi 'verification_status', dan atribut krusial yaitu 'evidence_url' yang berisi tautan repositori GitHub nyata mahasiswa.
+Dengan menyimpan atribut langsung pada relasi, kueri graf kita nantinya dapat memfilter jalur secara langsung tanpa membutuhkan tabel pivot sama sekali."
+
+
+================================================================================
+SLIDE 5: ARSITEKTUR ALUR FLOW PIPELINE TRAVERSAL GRAF
+================================================================================
+[POIN TAMPILAN SLIDE]
+* 6 TAHAP PIPELINE PEMROSESAN GRAF (END-TO-END FLOW):
+
+  [Tahap 1: Ingestion & Schema Constraints]
+    -> Sinkronisasi data via sintaks MERGE & aktivasi Unique Constraints pada id simpul.
+           |
+           v
+  [Tahap 2: Anchor Binding (Simpul Sasaran)]
+    -> Kueri menargetkan anchor simpul aktif: (:User {id: $u}) dan (:JobRole {id: $r}).
+           |
+           v
+  [Tahap 3: Set Difference Traversal (Kueri 1 & 2)]
+    -> Deteksi Gap: Mencari simpul (:Skill) yang ditunjuk JobRole tetapi NOT EXISTS ditunjuk User.
+    -> Terpecah menjadi Mandatory Gap (Bobot 2) dan Preferred Gap (Bobot 1).
+           |
+           v
+  [Tahap 4: Path Intersection & Evidence Trace (Kueri 3)]
+    -> Deteksi Terpenuhi: Mencari simpul (:Skill) yang ditunjuk bersama oleh User dan JobRole.
+    -> Ekstraksi properti evidence_url untuk pembuktian portofolio GitHub.
+           |
+           v
+  [Tahap 5: Multi-Hop Remediation Traversal (Kueri 4)]
+    -> Dari simpul Gap Skill, graf melompat 2-hop ke simpul (:LearningResource).
+    -> Menyusun daftar bahan ajar terkurasi berurutan berdasarkan durasi jam dan prioritas.
+           |
+           v
+  [Tahap 6: In-Graph Aggregation & Centrality (Kueri 5, 6, 7)]
+    -> Menghitung skor Simple & Weighted Coverage di memori graf.
+    -> Menghitung In-Degree Centrality dan skor kesamaan Jaccard lintas posisi karir.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 5]
+- Tata Letak (Layout): Diagram Alur Vertikal di sisi kiri, di sisi kanan ditaruh tangkapan layar antarmuka pilihan target posisi dan tombol-tombol skenario kueri.
+- Gambar yang Dipasang:
+  * Screenshot bagian Controls di Tab 5:
+    1. Selector Posisi: Tombol "Backend Dev" aktif berwarna biru cyan.
+    2. Category Filter Tabs: "Semua (9)", "1. Gap & Bukti (3)", "2. Aksi & Metrik (3)", "3. Struktur & DDL (3)".
+    3. Grid 9 tombol preset kueri Cypher.
+- Anotasi / Callout: Berikan panah nomor 1 sampai 6 yang menghubungkan kotak diagram alur di sisi kiri langsung ke tombol-tombol preset kueri yang bersesuaian di sisi kanan.
+
+[NARASI / SPEAKER NOTES]
+"Slide ini adalah diagram arsitektur alur flow data graf sistem kami dari awal hingga akhir.
+Ketika sistem menerima permintaan analisis untuk seorang mahasiswa dan target posisi tertentu, pemrosesan berjalan melalui 6 tahapan terstruktur:
+Pertama, Anchor Binding: graf mengunci simpul User dan JobRole sasaran.
+Kedua, percabangan logika: mesin graf secara simultan mengeksekusi 'Set Difference' untuk menemukan skill yang hilang, dan 'Path Intersection' untuk menarik skill yang sudah dikuasai beserta link repositori kodenya.
+Ketiga, dari titik skill yang hilang tersebut, graf melakukan 'Multi-Hop Traversal' sejauh 2-hop menuju simpul LearningResource untuk mengambil materi belajar remedial.
+Dan terakhir, seluruh kalkulasi skor ketercakupan dan analisis sentralitas pasar dihitung langsung di dalam engine Neo4j. Sekarang, mari kita bedah kueri Cypher-nya satu per satu."
+
+
+================================================================================
+SLIDE 6: SKEMA DDL: UNIQUENESS CONSTRAINTS & INDEKS B-TREE CYPHER
+================================================================================
+[POIN TAMPILAN SLIDE]
+* Mengapa DDL Krusial di Neo4j?
+  - Menjamin integritas referensial dan mencegah duplikasi data simpul.
+  - Secara otomatis menciptakan indeks internal berkecepatan tinggi pada properti kunci.
+  - Memastikan pencarian titik awal traversal (Anchor Node Lookup) selesai dalam waktu O(1).
+
+* KUERI CYPHER DDL:
+  CREATE CONSTRAINT user_id_unique IF NOT EXISTS FOR (u:User) REQUIRE u.id IS UNIQUE;
+  CREATE CONSTRAINT skill_id_unique IF NOT EXISTS FOR (s:Skill) REQUIRE s.id IS UNIQUE;
+  CREATE CONSTRAINT job_role_id_unique IF NOT EXISTS FOR (jr:JobRole) REQUIRE jr.id IS UNIQUE;
+  CREATE CONSTRAINT resource_id_unique IF NOT EXISTS FOR (r:LearningResource) REQUIRE r.id IS UNIQUE;
+
+  CREATE INDEX skill_category_idx IF NOT EXISTS FOR (s:Skill) ON (s.category);
+  CREATE INDEX alias_text_idx IF NOT EXISTS FOR (a:SkillAlias) ON (a.alias_text);
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 6]
+- Tata Letak (Layout): 2 Kolom (Kiri: Kode DDL Cypher dalam dark-theme code block, Kanan: Screenshot Tabel Skema DDL).
+- Gambar yang Dipasang:
+  * Buka aplikasi web Tab 5 -> Klik tombol preset "8. Skema Batasan & Indeks (DDL Schema)".
+  * Screenshot tabel pratinjau hasil di bawah editor kueri yang menampilkan:
+    - Kolom: "Tipe DDL", "Nama Skema / Batasan", "Simpul Target", "Properti", "Status Integritas".
+    - Badge: "4 Constraints, 3 Index Terkonfigurasi".
+    - Baris data: `user_id_unique`, `skill_id_unique`, `ACTIVE (UNIQUE)`, `ONLINE (FAST LOOKUP)`.
+- Anotasi / Callout: Kotak merah pada baris status "ACTIVE (UNIQUE)" dan "ONLINE (FAST LOOKUP)" untuk memperlihatkan integritas indeks aktif.
+
+[NARASI / SPEAKER NOTES]
+"Sebagai fondasi, kita mendefinisikan DDL di Neo4j. Kami menetapkan 4 batasan keunikan (Unique Constraints) untuk id User, Skill, JobRole, dan LearningResource.
+Mengapa ini penting? Di Neo4j, ketika kita membuat constraint 'REQUIRE u.id IS UNIQUE', engine graf secara otomatis membangun indeks B-Tree internal. 
+Hasilnya: saat kueri analitik dijalankan, sistem dapat menemukan simpul awal atau anchor node dalam waktu instan O(1). Dari anchor node tersebut, proses traversal menelusuri sisi/edge tidak lagi membutuhkan pencarian indeks, melainkan langsung membaca pointer memori fisik melalui mekanisme Index-Free Adjacency."
+
+
+================================================================================
+BAGIAN 3: BEDAH KUERI CYPHER & TRAVERSAL (THE CORE ENGINE)
+================================================================================
+
+================================================================================
+SLIDE 7: KUERI 1 - DETEKSI KESENJANGAN WAJIB (MANDATORY GAP VIA NOT EXISTS)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Menemukan keterampilan mutlak (Weight = 2) yang belum dikuasai mahasiswa.
+* KONSEP GRAF: Set Difference / Negasi Graf menggunakan pola 'WHERE NOT EXISTS'.
+
+* KODE KUERI CYPHER:
+  MATCH (jr:JobRole {id: $job_role_id})-[r:REQUIRES {importance: 'Mandatory'}]->(s:Skill)
+  WHERE NOT EXISTS {
+      MATCH (u:User {id: $user_id})-[p:POSSESSES]->(s)
+      WHERE p.level >= 1
+  }
+  RETURN s.id AS SkillID,
+         s.canonical_name AS MissingSkill,
+         s.category AS Category,
+         r.weight AS Weight,
+         'Mandatory Gap' AS GapType
+  ORDER BY r.weight DESC, s.canonical_name ASC;
+
+* BEDAH LOGIKA PER KLAUSA:
+  1. MATCH (jr)-[r:REQUIRES {importance: 'Mandatory'}]->(s): Filter syarat wajib dari posisi target.
+  2. WHERE NOT EXISTS { MATCH (u)-[p:POSSESSES]->(s) WHERE p.level >= 1 }: Short-circuit eliminasi simpul yang sudah dikuasai.
+  3. ORDER BY r.weight DESC: Pengurutan deterministik prioritas industri.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 7]
+- Tata Letak (Layout): 3 Panel (Kiri: Kode Cypher dengan syntax highlighting, Kanan Atas: Kanvas Graf Fokus Simpul Merah, Kanan Bawah: Tabel Hasil Pratinjau).
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Pilih "Backend Dev" -> Klik preset "1. Gap Wajib (Mandatory)".
+  * Screenshot 1: Editor kode Cypher di panel kiri.
+  * Screenshot 2: Kanvas visualizer di kanan yang menampilkan simpul-simpul MERAH (`skill_gap`) seperti "PostgreSQL", "RESTful API", "Authentication & Authorization".
+  * Screenshot 3: Tabel hasil di bawahnya dengan badge "3 Kesenjangan Wajib Ditemukan", kolom: Skill ID, Keterampilan Hilang, Kategori, Bobot ("Bobot 2"), Tipe Gap ("Mandatory Gap").
+- Anotasi / Callout:
+  * Kotak kuning pada baris Cypher: `WHERE NOT EXISTS { MATCH (u)-[p:POSSESSES]->(s) }`.
+  * Panah merah dari baris kueri tersebut menunjuk langsung ke simpul merah di kanvas graf (membuktikan bahwa simpul merah adalah simpul tanpa garis panah dari User).
+
+[NARASI / SPEAKER NOTES]
+"Kueri pertama adalah inti dari Gap Analysis: Deteksi Kesenjangan Keterampilan Wajib.
+Secara logika matematika, kueri ini melakukan operasi Set Difference: Himpunan_Kebutuhan_Wajib dikurangi Himpunan_Keahlian_Mahasiswa.
+Di Cypher, kita mengekspresikannya melalui klausa MATCH yang digabungkan dengan WHERE NOT EXISTS.
+Engine Neo4j akan mengidentifikasi semua simpul Skill yang dihubungkan oleh relasi [:REQUIRES {importance: 'Mandatory'}]. Kemudian, sub-kueri WHERE NOT EXISTS mengevaluasi apakah simpul User memiliki relasi [:POSSESSES] ke simpul Skill itu dengan level minimal 1. 
+Jika lintasan tersebut tidak ditemukan, simpul Skill langsung dikembalikan sebagai 'Mandatory Gap'. 
+Pola ini jauh lebih cepat daripada query SQL NOT IN atau LEFT JOIN NULL karena Neo4j melakukan 'short-circuit pruning': begitu ada satu relasi kecocokan terdeteksi, evaluasi pada simpul tersebut langsung berhenti."
+
+
+================================================================================
+SLIDE 8: KUERI 2 - DETEKSI KESENJANGAN TAMBAHAN (PREFERRED GAP)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Mendeteksi keterampilan sekunder/nilai tambah (nice-to-have, Weight = 1) yang belum dimiliki.
+* KONSEP GRAF: Property-Filtered Edge Traversal untuk Pemisahan Hierarki Belajar.
+
+* KODE KUERI CYPHER:
+  MATCH (jr:JobRole {id: $job_role_id})-[r:REQUIRES {importance: 'Preferred'}]->(s:Skill)
+  WHERE NOT EXISTS {
+      MATCH (u:User {id: $user_id})-[p:POSSESSES]->(s)
+      WHERE p.level >= 1
+  }
+  RETURN s.id AS SkillID,
+         s.canonical_name AS PreferredSkill,
+         s.category AS Category,
+         r.weight AS Weight,
+         'Preferred Gap' AS GapType
+  ORDER BY r.weight DESC, s.canonical_name ASC;
+
+* PERAN STRATEGIS DALAM SISTEM:
+  - Menyaring r.importance = 'Preferred' dengan bobot w=1.
+  - Memisahkan syarat kelulusan minimal (Mandatory) dari faktor diferensiasi kompetitif (Preferred).
+  - Mencegah fenomena 'learning fatigue' melalui kurikulum belajar berfase.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 8]
+- Tata Letak (Layout): Split-Screen 50:50 (Kiri: Kode Cypher + Penjelasan, Kanan: Screenshot Tabel Hasil Preferred Gap).
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Klik preset "2. Gap Tambahan (Preferred)".
+  * Screenshot tabel hasil eksekusi live yang menampilkan:
+    - Badge: "X Kesenjangan Tambahan Ditemukan".
+    - Baris data: "Docker" (DevOps, Bobot 1), "Redis" (NoSQL / In-Memory DB, Bobot 1), "Unit Testing & PyTest" (Testing, Bobot 1).
+- Anotasi / Callout:
+  * Kotak merah pada kata `{importance: 'Preferred'}` di kode kueri.
+  * Lingkari nilai "Bobot 1" di tabel hasil untuk memperlihatkan kontras bobot dibanding Kueri 1 (Bobot 2).
+
+[NARASI / SPEAKER NOTES]
+"Kueri kedua menyasar relasi [:REQUIRES] dengan atribut 'Preferred'. Logikanya identik dengan Kueri 1, tetapi target filternya berbeda.
+Mengapa pemisahan kueri ini sangat penting dalam sistem kami?
+Di industri IT, pelamar magang tidak diharapkan langsung menguasai seluruh teknologi tingkat lanjut seperti caching Redis atau kontainerisasi Docker. Keterampilan tersebut bernilai bobot 1 (Preferred), sedangkan fondasi seperti sintaks bahasa pemrograman dan database berbobot 2 (Mandatory).
+Dengan memisahkan kueri ini di level graf, sistem dapat membuat rencana belajar berfase (phased remediation): mahasiswa menyelesaikan gap dari Kueri 1 terlebih dahulu, baru kemudian melanjutkan ke gap dari Kueri 2."
+
+
+================================================================================
+SLIDE 9: KUERI 3 - KETERAMPILAN TERPENUHI & VERIFIKASI BUKTI PORTOFOLIO
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Menemukan titik temu keahlian mahasiswa dan kebutuhan posisi, lengkap dengan link repositori GitHub.
+* KONSEP GRAF: Graph Path Intersection (Dua Jalur Bertemu pada Satu Simpul yang Sama).
+
+* KODE KUERI CYPHER:
+  MATCH (u:User {id: $user_id})-[p:POSSESSES]->(s:Skill)
+  MATCH (jr:JobRole {id: $job_role_id})-[r:REQUIRES]->(s)
+  RETURN s.id AS SkillID,
+         s.canonical_name AS MatchedSkill,
+         s.category AS Category,
+         p.level AS UserLevel,
+         p.verification_status AS VerificationStatus,
+         p.evidence_url AS GitHubEvidence,
+         r.importance AS RequirementImportance,
+         r.weight AS Weight
+  ORDER BY r.importance DESC, p.level DESC;
+
+* VISUALISASI PERTEMUAN JALUR (PATH INTERSECTION):
+  (:User {id: 1}) =====[:POSSESSES {level: 3, evidence_url: 'github.com/.../api'}]=====> (:Skill: "FastAPI")
+                                                                                           ^
+  (:JobRole {id: 1}) ==[:REQUIRES {importance: 'Mandatory', weight: 2}]==================|
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 9]
+- Tata Letak (Layout): 2 Kolom (Kiri: Kode Cypher & Diagram Panah Konvergensi, Kanan: Screenshot Tabel Hasil Live).
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Klik preset "3. Keterampilan Terpenuhi".
+  * Screenshot tabel hasil live yang menampilkan kolom:
+    - "Keterampilan Cocok" (misal: Python, FastAPI, Git)
+    - "Level Pengguna" (Level 3, Level 2)
+    - "Status Verifikasi" (Evidence-Backed / Verified)
+    - "Bukti GitHub" (Tautan riil: `https://github.com/rian-dev/fastapi-crud`)
+- Anotasi / Callout:
+  * Kotak hijau tebal pada kolom "Bukti GitHub" dan "Status Verifikasi".
+  * Berikan callout teks besar: "FIRST-CLASS CITIZEN EVIDENCE: Link GitHub tersimpan langsung di sisi relasi [:POSSESSES]!"
+
+[NARASI / SPEAKER NOTES]
+"Kueri ketiga mendemonstrasikan pencocokan positif atau Graph Intersection.
+Perhatikan bahwa kedua klausa MATCH bertemu pada satu simpul yang sama, yaitu (s:Skill).
+Di sinilah keunggulan utama Labeled Property Graph terlihat nyata. 
+Dari sisi [:POSSESSES], kita bisa langsung menarik atribut 'p.verification_status' dan 'p.evidence_url' yang berisi tautan repositori GitHub nyata milik mahasiswa.
+Artinya, sistem tidak sekadar menyatakan bahwa skill mahasiswa cocok di atas kertas, tetapi graf menyediakan 'jejak audit artefak riil' (provenance trail) yang membuktikan keahlian tersebut. Ini menyelesaikan masalah klaim sepihak pada resume yang sering menjadi keluhan perekrut kerja."
+
+
+================================================================================
+SLIDE 10: KUERI 4 - MULTI-HOP TRAVERSAL JALUR REMEDIASI BELAJAR (2-HOP)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Menghubungkan langsung kesenjangan skill ke modul dan bahan ajar terkurasi secara otomatis.
+* KONSEP GRAF: Multi-Hop Traversal (Penelusuran Jalur 2-Hop Tanpa Tabel Perantara).
+
+* ALUR LINTASAN 2-HOP:
+  Hop-1: (:JobRole) ---[:REQUIRES]---> (gap:Skill [belum dimiliki User])
+  Hop-2: (gap:Skill) ---[:HAS_RESOURCE]---> (:LearningResource)
+
+* KODE KUERI CYPHER:
+  MATCH (jr:JobRole {id: $job_role_id})-[r:REQUIRES]->(gap:Skill)
+  WHERE NOT EXISTS {
+      MATCH (u:User {id: $user_id})-[p:POSSESSES]->(gap)
+      WHERE p.level >= 1
+  }
+  MATCH (gap)-[:HAS_RESOURCE]->(res:LearningResource)
+  RETURN gap.canonical_name AS TargetGapSkill,
+         r.importance AS Priority,
+         res.title AS ModuleTitle,
+         res.resource_type AS ResourceType,
+         res.difficulty AS DifficultyLevel,
+         res.estimated_hours AS EstimatedHours,
+         res.resource_url AS LearningURL
+  ORDER BY r.importance DESC, res.estimated_hours ASC;
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 10]
+- Tata Letak (Layout): Kiri: Kode Cypher + Diagram Jalur 2-Hop, Kanan Atas: Gambar Simpul Oranye di Kanvas, Kanan Bawah: Tabel Modul Belajar.
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Klik preset "4. Traversal Jalur Belajar".
+  * Screenshot Kanvas: Zoom in pada simpul merah (Gap Skill) yang memancarkan garis putus-putus ke simpul ORANYE/AMBER (`:LearningResource`).
+  * Screenshot Tabel Hasil: Kolom: Keterampilan Gap, Prioritas (Mandatory), Judul Materi ("PostgreSQL Tutorial for Beginners"), Tipe (Documentation / Video), Durasi ("8 Jam"), Tautan Belajar.
+- Anotasi / Callout:
+  * Lingkari baris kedua `MATCH (gap)-[:HAS_RESOURCE]->(res:LearningResource)` di kode Cypher.
+  * Berikan panah berlabel "Hop 1" (JobRole ke Gap Skill) dan "Hop 2" (Gap Skill ke Learning Resource) pada tangkapan layar kanvas graf.
+
+[NARASI / SPEAKER NOTES]
+"Kueri keempat adalah bukti nyata keunggulan penelusuran graf multi-hop.
+Perhatikan bagaimana kueri ini mengalir:
+Pada Hop pertama, graf mencari simpul gap:Skill yang disyaratkan oleh JobRole namun belum dimiliki oleh User.
+Lalu, tanpa perlu kembali ke aplikasi atau menjalankan kueri kedua, mesin graf langsung melanjutkan perjalanan pada Hop kedua melalui relasi [:HAS_RESOURCE] menuju simpul (:LearningResource).
+Keluaran kueri ini langsung berisi judul materi belajar, tingkat kesulitan, estimasi durasi belajar dalam satuan jam, dan URL materi.
+Jika kita ingin melakukan hal yang sama di SQL relasional, kita harus menyambungkan 5 tabel sekaligus. Di Neo4j, ini hanyalah penelusuran pointer fisik berantai yang dieksekusi secara instan."
+
+
+================================================================================
+SLIDE 11: KUERI 5 - KALKULASI METRIK DETERMINISTIK DUAL-COVERAGE DI MESIN GRAF
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Menghitung skor Simple Coverage & Weighted Coverage langsung di dalam engine Neo4j.
+* KONSEP GRAF: In-Graph Pipeline Aggregation Menggunakan WITH, OPTIONAL MATCH, dan Coalesce.
+
+* KODE KUERI CYPHER:
+  MATCH (jr:JobRole {id: $job_role_id})-[r:REQUIRES]->(s:Skill)
+  WITH jr, count(s) AS total_skills, sum(r.weight) AS total_weight
+  OPTIONAL MATCH (u:User {id: $user_id})-[p:POSSESSES]->(matched:Skill)<-[r_matched:REQUIRES]-(jr)
+  WHERE p.level >= 1
+  WITH jr, total_skills, total_weight,
+       count(matched) AS matched_skills,
+       coalesce(sum(r_matched.weight), 0) AS matched_weight
+  RETURN jr.title AS TargetRole,
+         matched_skills,
+         total_skills,
+         round((toFloat(matched_skills) / total_skills) * 100, 2) AS SimpleCoverageScore,
+         matched_weight,
+         total_weight,
+         round((toFloat(matched_weight) / total_weight) * 100, 2) AS WeightedCoverageScore;
+
+* DUA FORMULA MATEMATIS YANG DIEKSEKUSI DI MEMORI GRAF:
+  1. Simple Coverage   = (matched_skills / total_skills) * 100%
+  2. Weighted Coverage = (matched_weight / total_weight) * 100%
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 11]
+- Tata Letak (Layout): 2 Kolom Seimbang (Kiri: Kode Cypher dengan sorotan klausa agregasi WITH, Kanan: Screenshot Tabel Metrik & Kartu Skor).
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Klik preset "5. Metrik Dual-Coverage".
+  * Screenshot tabel pratinjau yang menampilkan:
+    - Badge: "Dual-Score: 60.0% (Weighted) | 62.5% (Simple)".
+    - Kolom tabel: Target Posisi ("Junior Backend Developer"), Keterampilan Cocok ("5 Skill"), Total Syarat ("8 Skill"), Skor Simple Coverage ("62.5%"), Bobot Terpenuhi ("12 Poin"), Total Bobot ("20 Poin"), Skor Weighted Coverage ("60.0%").
+- Anotasi / Callout:
+  * Kotak kuning pada klausa `round((toFloat(matched_weight) / total_weight) * 100, 2)`.
+  * Panah menunjuk ke nilai skor di tabel: "Zero Client-Side Calculation: Komputasi matematis dieksekusi 100% di memori Neo4j".
+
+[NARASI / SPEAKER NOTES]
+"Kueri kelima menunjukkan bahwa Neo4j bukan sekadar penyimpan struktur graf, melainkan mesin analitik kuantitatif.
+Kueri ini menghitung dua skor deterministik sekaligus:
+Klausa WITH pertama menghitung penyebut: berapa total skill dan total bobot yang disyaratkan oleh lowongan.
+Kemudian klausa OPTIONAL MATCH digunakan agar kueri tidak mengembalikan nol baris jika mahasiswa sama sekali belum memiliki kecocokan (matched = 0).
+Fungsi 'coalesce(sum(r_matched.weight), 0)' menjamin nilai tidak menjadi NULL saat tidak ada kecocokan.
+Terakhir, mesin graf langsung menghitung persentase Simple Coverage (misal: 62.5%) dan Weighted Coverage (misal: 60.0%). Seluruh perhitungan matematika ini selesai di level basis data, sehingga server backend menerima data yang sudah matang dan siap disajikan."
+
+
+================================================================================
+SLIDE 12: KUERI 6 - ANALISIS SENTRALITAS PERMINTAAN PASAR (IN-DEGREE CENTRALITY)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Mengidentifikasi keterampilan yang paling banyak dibutuhkan oleh berbagai macam posisi di industri.
+* TEORI GRAF: In-Degree Centrality ($C_D^-(v)$) pada Simpul (:Skill).
+
+* KODE KUERI CYPHER:
+  MATCH (s:Skill)<-[r:REQUIRES]-(jr:JobRole)
+  RETURN s.canonical_name AS Skill,
+         s.category AS Category,
+         count(jr) AS DemandedAcrossRoles,
+         collect(DISTINCT jr.title) AS RolesRequiring,
+         round(avg(r.weight), 2) AS AverageImportanceWeight
+  ORDER BY DemandedAcrossRoles DESC, AverageImportanceWeight DESC
+  LIMIT 12;
+
+* INTERPRETASI SENTRALITAS GRAF:
+  - In-Degree tertinggi = Keterampilan Fondasi Industri (Core Transferable Skills).
+  - Contoh Hasil Temuan: 'Git', 'RESTful API', 'SQL', dan 'Docker' muncul di hampir semua lowongan teknologi.
+  - Nilai Edukasi: Memberi saran objektif kepada mahasiswa untuk mengutamakan penguasaan skill fondasi sebelum mempelajari framework tren yang sifatnya musiman.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 12]
+- Tata Letak (Layout): 2 Kolom (Kiri: Kode Cypher & Konsep In-Degree, Kanan: Screenshot Tabel Peringkat Sentralitas Pasar).
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Klik preset "7. Sentralitas Keterampilan (In-Degree)".
+  * Screenshot tabel hasil yang menampilkan:
+    - Badge: "X Keterampilan Fondasi Industri".
+    - Baris 1: Git (Version Control, "3 Posisi", Backend Dev, Frontend Dev, Data Analyst, Bobot 2.0).
+    - Baris 2: RESTful API (API Architecture, "2 Posisi", Backend Dev, Frontend Dev, Bobot 2.0).
+    - Baris 3: SQL / Database Basics ("2 Posisi", Backend Dev, Data Analyst, Bobot 2.0).
+- Anotasi / Callout:
+  * Kotak merah pada baris "Git" dan "RESTful API" yang memiliki nilai In-Degree tertinggi (3 dan 2 posisi).
+  * Catatan: "In-Degree Centrality = Mengukur fleksibilitas transferabilitas kompetensi lintas karir".
+
+[NARASI / SPEAKER NOTES]
+"Kueri keenam mengaplikasikan teori sentralitas graf murni: In-Degree Centrality.
+Dengan membalik arah relasi: 'MATCH (s:Skill)<-[r:REQUIRES]-(jr:JobRole)', kita menghitung berapa banyak simpul JobRole berbeda yang mengarahkan relasi panahnya ke suatu simpul Skill.
+Fungsi agregasi 'collect(DISTINCT jr.title)' mengumpulkan seluruh nama posisi yang membutuhkan skill tersebut ke dalam sebuah array graf.
+Skill yang memiliki nilai In-Degree tertinggi—seperti Git, SQL, Docker, dan REST API—adalah keterampilan fondasional industri. Jika seorang mahasiswa menguasai skill dengan In-Degree tinggi, kompetensinya memiliki fleksibilitas transfer yang tinggi ke berbagai bidang karir."
+
+
+================================================================================
+SLIDE 13: KUERI 7 - REKOMENDASI KARIR BERBASIS KEMIRIPAN GRAF (JACCARD MATCH)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TUJUAN: Menemukan posisi alternatif di pasar kerja yang paling cocok dengan modal skill mahasiswa saat ini.
+* TEORI GRAF: Koefisien Kemiripan Graf (Graph Overlap / Jaccard Similarity).
+
+* KODE KUERI CYPHER:
+  MATCH (u:User {id: $user_id})-[p:POSSESSES]->(s:Skill)
+  MATCH (jr:JobRole)-[r:REQUIRES]->(s)
+  WITH u, jr, count(DISTINCT s) AS matched_skills
+  MATCH (jr)-[:REQUIRES]->(all_req:Skill)
+  WITH u, jr, matched_skills, count(DISTINCT all_req) AS total_required
+  RETURN jr.id AS RoleID,
+         jr.title AS RecommendedRole,
+         jr.seniority AS Seniority,
+         matched_skills,
+         total_required,
+         round((toFloat(matched_skills) / total_required) * 100, 2) AS CompatibilityPercentage
+  ORDER BY CompatibilityPercentage DESC;
+
+* KELUARAN KUERI:
+  - Peringkat kompatibilitas mahasiswa terhadap seluruh posisi di katalog: Junior Backend, Frontend, Data Analyst.
+  - Memberikan 'jalur penyelamat karir': jika gap ke Backend terlalu jauh, mahasiswa dapat melihat posisi lain yang kompatibilitasnya lebih tinggi saat ini.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 13]
+- Tata Letak (Layout): Split-Screen 45% Kiri (Kode Cypher), 55% Kanan (Screenshot Tabel Rekomendasi Posisi).
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Klik preset "6. Rekomendasi Karir (Jaccard)".
+  * Screenshot tabel hasil:
+    - Kolom: "ID Posisi", "Posisi Rekomendasi", "Senioritas", "Skill Cocok", "Kompabilitas Graf".
+    - Baris:
+      1. Junior Backend Developer (Skill Cocok: 5 / 8, Kompatibilitas Graf: 62.5%)
+      2. Junior Frontend Developer (Skill Cocok: 3 / 7, Kompatibilitas Graf: 42.8%)
+      3. Junior Data Analyst (Skill Cocok: 2 / 6, Kompatibilitas Graf: 33.3%)
+- Anotasi / Callout: Lingkari persentase kompatibilitas teratas (62.5%) dengan panah hijau: "Rekomendasi karir instan berbasis overlap simpul graf".
+
+[NARASI / SPEAKER NOTES]
+"Kueri ketujuh memperluas fungsi analitik menjadi sistem pemberi rekomendasi (Recommender System).
+Sering kali mahasiswa hanya berfokus pada satu target—misalnya Backend Developer—padahal kombinasi skill yang mereka miliki mungkin memiliki persentase kecocokan lebih tinggi untuk posisi lain, misalnya Data Analyst.
+Kueri ini menghitung irisan simpul antara User dengan SETIAP JobRole yang ada di dalam graf, lalu membaginya dengan total kebutuhan peran tersebut.
+Hasilnya diurutkan secara menurun berdasarkan CompatibilityPercentage. Ini adalah contoh nyata bagaimana penelusuran topologi graf dapat membuka wawasan alternatif karir secara instan."
+
+
+================================================================================
+SLIDE 14: POLA DATA INGESTION IDEMPOTENSIAL (SINTAKS MERGE)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* MENGAPA SINTAKS 'MERGE' BUKAN 'CREATE'?
+  - Prinsip Idempotensi: Menjamin bahwa eksekusi skrip berkali-kali tidak akan menghasilkan duplikasi simpul atau relasi ganda di dalam graf.
+  - Menggabungkan operasi pencarian (MATCH) dan pembuatan (CREATE) dalam satu transaksi atomik.
+
+* POTONGAN POLA SKRIP INGESTION CYPHER:
+  // 1. Ingestion Simpul Pengguna
+  MERGE (u:User {id: 1})
+  SET u.name = 'Rian Pratama', u.target_career = 'Junior Backend Developer';
+
+  // 2. Ingestion Simpul Keterampilan Kanonis
+  MERGE (s:Skill {id: 'SKL-01'})
+  SET s.canonical_name = 'Python', s.category = 'Programming Language';
+
+  // 3. Ingestion Simpul Lowongan
+  MERGE (jr:JobRole {id: 1})
+  SET jr.title = 'Junior Backend Developer', jr.seniority = 'Entry-Level';
+
+  // 4. Ingestion Relasi Berbobot Secara Idempoten
+  MATCH (jr:JobRole {id: 1}), (s:Skill {id: 'SKL-01'})
+  MERGE (jr)-[r:REQUIRES]->(s)
+  SET r.importance = 'Mandatory', r.weight = 2;
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 14]
+- Tata Letak (Layout): Kiri: Potongan Kode MERGE, Kanan Atas: Screenshot Tombol "Unduh Skrip .cypher", Kanan Bawah: Screenshot Berkas .cypher yang dibuka di VS Code / Notepad.
+- Gambar yang Dipasang:
+  * Di aplikasi Tab 5 -> Pojok kanan atas banner -> Screenshot tombol cyan bertuliskan:
+    "Unduh Skrip .cypher" (`downloadFullCypherScript()`).
+  * Screenshot berkas `skillgap_knowledge_graph.cypher` yang dihasilkan saat tombol diklik, memperlihatkan ratusan baris pernyataan `MERGE` yang rapi.
+- Anotasi / Callout:
+  * Kotak merah pada kata `MERGE` vs `CREATE` dengan tulisan: "Idempotent Safe: Mencegah duplikasi data saat sinkronisasi berulang".
+
+[NARASI / SPEAKER NOTES]
+"Dalam arsitektur data graf, pipeline data ingestion harus dirancang dengan prinsip idempotensi.
+Jika kita menggunakan kata kunci 'CREATE', setiap kali skrip dijalankan ulang, Neo4j akan membuat simpul dan relasi baru, sehingga graf menjadi kotor dan analisis skor kita akan rusak akibat duplikasi.
+Oleh karena itu, kami selalu menggunakan sintaks 'MERGE'.
+Sintaks MERGE bekerja dengan logika: cari apakah pola simpul atau relasi tersebut sudah ada di graf. Jika belum ada, buat baru; jika sudah ada, gunakan yang sudah ada dan perbarui nilai propertinya menggunakan klausa SET. Hal ini menjamin integritas graf tetap konsisten 100%."
+
+
+================================================================================
+BAGIAN 4: EVALUASI TEKNIS & DEFENSE TANYA JAWAB
+================================================================================
+
+================================================================================
+SLIDE 15: KOMPARASI ILMIAH: NEO4J (CYPHER) VS RELASIONAL (SQL RDBMS)
+================================================================================
+[POIN TAMPILAN SLIDE]
+* TABEL KOMPARASI TEKNIS:
+
+  +-----------------------+-----------------------------+-----------------------------+
+  | Parameter Evaluasi    | Basis Data Relasional (SQL) | Basis Data Graf (Neo4j)     |
+  +-----------------------+-----------------------------+-----------------------------+
+  | Kompleksitas Traversal| O(N log N) per Join Table   | O(k) Index-Free Adjacency   |
+  | Skalabilitas Multi-Hop| Semakin banyak hop JOIN,    | Konstan terhadap skala DB,  |
+  |                       | performa anjlok eksponensial| hanya tergantung derajat (k)|
+  | Atribut pada Relasi   | Harus membuat Junction Table| Sisi memiliki properti      |
+  |                       | terpisah (boros tabel pivot)| langsung (First-Class)      |
+  | Sintaks Remediasi     | 5-6 Tabel INNER/LEFT JOIN   | Pola jalur visual deklaratif|
+  |                       | rumit dan rawan salah logika| (jr)-[:REQUIRES]->(s)-[:RES]|
+  | Kecepatan Eksekusi    | Ratusan milidetik           | Sub-milidetik (< 10 ms)     |
+  +-----------------------+-----------------------------+-----------------------------+
+
+* KESIMPULAN ARSITEKTURAL:
+  Kasus Skill Gap Analysis adalah masalah 'Graph Traversal'. Menyelesaikannya dengan Graf menghasilkan arsitektur yang lebih bersih, pemodelan alami, dan performa query yang jauh lebih unggul.
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 15]
+- Tata Letak (Layout): Tabel Komparasi Berwarna di tengah/atas, di bawahnya diletakkan Diagram Visual: "Pencarian B-Tree RDBMS (Lambat)" vs "Pointer Hopping Index-Free Adjacency Graf (Cepat)".
+- Gambar yang Dipasang:
+  * Diagram perbandingan arsitektural:
+    - Kiri: Skema SQL dengan 5 tabel kotak kaku dan garis-garis Foreign Key rumit.
+    - Kanan: Skema Graf Neo4j dengan lingkaran simpul dan panah langsung.
+- Anotasi / Callout: Kotak hijau pada sel "O(k) Index-Free Adjacency" dan kotak merah pada "O(N log N) per Join Table" untuk menegaskan keunggulan graf.
+
+[NARASI / SPEAKER NOTES]
+"Bapak/Ibu Dosen dan rekan-rekan sekalian, slide ini merangkum justifikasi ilmiah mengapa Neo4j adalah pilihan teknologi yang tepat.
+Di basis data relasional, menghubungkan profil mahasiswa, skill, syarat posisi, dan modul ajar memerlukan minimal 5 kali JOIN tabel melalui tabel-tabel asosiatif perantara. Setiap kali join dilakukan, sistem harus membaca indeks tabel secara independen dengan kompleksitas O(N log N).
+Sebaliknya, Neo4j menggunakan prinsip Index-Free Adjacency, di mana setiap simpul secara fisik memegang pointer langsung ke tetangganya di memori. Kompleksitasnya hanyalah O(k), di mana k adalah jumlah relasi yang menempel pada simpul tersebut, berapapun besarnya jutaan data di database. Kueri Cypher-nya pun jauh lebih mudah dibaca, ringkas, dan berjalan dalam skala sub-milidetik."
+
+
+================================================================================
+SLIDE 16: SESI TANYA JAWAB & PANDUAN MENJAWAB 5 PERTANYAAN KRITIS DOSEN
+================================================================================
+[POIN TAMPILAN SLIDE]
+* RANGKUMAN INTI:
+  - Latar Belakang: Menjembatani jurang kurikulum vs industri dengan transparansi bukti (evidence-backed).
+  - Model LPG: 5 Tipe Simpul, 4 Tipe Relasi Berbobot.
+  - Traversal Efisien: Set Difference (Gap), Intersection (Match), 2-Hop Path (Remediation).
+  - Komputasi Deterministik: Dual-Coverage Score & In-Degree Centrality langsung di level graf.
+
+* SIAP UNTUK SESI TANYA JAWAB (Q&A DEFENSE PREPARATION)
+
+[PANDUAN VISUAL & SCREENSHOT SLIDE 16]
+- Tata Letak (Layout): Split-Screen (Kiri: Rangkuman 4 Poin Kunci, Kanan: Tangkapan Layar Utuh Tab 5 Explorer Aplikasi Lengkap).
+- Gambar yang Dipasang:
+  * Screenshot utuh (Full Screen) dari Tab 5 saat aplikasi aktif berjalan, menampilkan kanvas graf aktif, tabel hasil kueri, dan tombol aksi "Salin Kueri Aktif" / "Unduh Skrip .cypher".
+- Anotasi / Callout: Teks besar di tengah kanan: "Demo Langsung Siap Diuji (Live Cypher Execution)".
+
+--------------------------------------------------------------------------------
+[CATATAN RAHASIA PRESENTER: 5 PERTANYAAN KRITIS DOSEN & CARA MENJAWABNYA]
+--------------------------------------------------------------------------------
+
+1. PERTANYAAN DOSEN:
+   "Mengapa untuk kueri pendeteksian gap Anda menggunakan 'WHERE NOT EXISTS' dan bukan 'OPTIONAL MATCH' lalu memfilter 'WHERE p IS NULL'?"
+   JAWABAN ANDA:
+   "Karena faktor efisiensi eksekusi (Execution Plan Pruning). Klausa 'WHERE NOT EXISTS' di Neo4j menerapkan short-circuit logic: begitu engine graf menemukan 1 saja relasi kecocokan [:POSSESSES], evaluasi pada simpul tersebut langsung berhenti. Sedangkan 'OPTIONAL MATCH' akan mengevaluasi seluruh baris, menyusun tabel sementara di memori, baru kemudian membuang baris non-null. Akibatnya, OPTIONAL MATCH mengonsumsi memori dan CPU yang jauh lebih besar."
+
+2. PERTANYAAN DOSEN:
+   "Mengapa atribut bobot 'importance' dan 'weight' diletakkan pada relasi [:REQUIRES] dan bukan langsung sebagai atribut simpul (:Skill)?"
+   JAWABAN ANDA:
+   "Karena bobot kepentingan keterampilan bersifat dinamis dan kontekstual terhadap posisi pekerjaan. Sebagai contoh: Skill 'Docker' berstatus Mandatory dengan bobot 2 untuk posisi DevOps Engineer, namun berstatus Preferred dengan bobot 1 untuk posisi Junior Backend Developer. Jika disimpan langsung pada simpul Skill, sifatnya menjadi statis dan tidak mampu memodelkan kebutuhan industri yang berbeda-beda."
+
+3. PERTANYAAN DOSEN:
+   "Apakah Kueri 5 (Dual-Coverage) berisiko mengalami lonjakan baris Cartesian Product saat menghitung total bobot dan bobot cocok?"
+   JAWABAN ANDA:
+   "Tidak, karena kueri kami diproteksi oleh klausa isolasi 'WITH'. Pada klausa 'WITH jr, count(s), sum(r.weight)', total syarat posisi diagregasi dan diselesaikan terlebih dahulu menjadi skalar tunggal. Baru setelah itu, kueri membuka cabang penelusuran kedua melalui 'OPTIONAL MATCH' untuk mencari keterampilan yang cocok. Hal ini mencegah perkalian baris antar cabang traversal."
+
+4. PERTANYAAN DOSEN:
+   "Apa bukti bahwa kueri graf Anda benar-benar berjalan dalam waktu sub-milidetik?"
+   JAWABAN ANDA:
+   "Pertama, kami menerapkan Unique Constraints pada setiap ID simpul yang secara otomatis menciptakan indeks B-Tree internal untuk Anchor Node Lookup O(1). Kedua, setelah simpul awal ditemukan, seluruh penelusuran hop berikutnya berjalan via Index-Free Adjacency di RAM, memotong overhead pencarian indeks sekunder."
+
+5. PERTANYAAN DOSEN:
+   "Dari sudut pandang Teori Graf, apa manfaat terbesar dari kueri In-Degree Centrality (Kueri 6) bagi mahasiswa?"
+   JAWABAN ANDA:
+   "Manfaatnya adalah mengidentifikasi 'Transferable Core Skills'. Kueri membuktikan bahwa skill seperti Git, SQL, dan RESTful API memiliki In-Degree tertinggi di seluruh posisi teknologi. Hal ini mengedukasi mahasiswa agar tidak terjebak hype mempelajari framework baru sebelum fondasi graf industri ini mereka kuasai."
+================================================================================
+                       AKHIR DARI RANGKUMAN PRESENTASI PPT
+================================================================================

@@ -1,0 +1,174 @@
+{
+  "method_name": "Rule-Based Baseline",
+  "total_documents": 15,
+  "total_decisions": 180,
+  "cohen_kappa": 0.9887,
+  "micro_average": {
+    "precision": 98.63,
+    "recall": 91.14,
+    "f1_score": 94.74
+  },
+  "macro_average": {
+    "precision": 98.81,
+    "recall": 89.58,
+    "f1_score": 93.45
+  },
+  "per_skill": {
+    "SKL-01": {
+      "name": "Python",
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    },
+    "SKL-02": {
+      "name": "FastAPI",
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    },
+    "SKL-03": {
+      "name": "PostgreSQL",
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    },
+    "SKL-04": {
+      "name": "RESTful API",
+      "tp": 9,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 90.0,
+      "f1_score": 94.74
+    },
+    "SKL-05": {
+      "name": "Git",
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    },
+    "SKL-06": {
+      "name": "OOP",
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 75.0,
+      "f1_score": 85.71
+    },
+    "SKL-07": {
+      "name": "Authentication (JWT/Bcrypt)",
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 83.33,
+      "f1_score": 90.91
+    },
+    "SKL-08": {
+      "name": "Docker",
+      "tp": 6,
+      "fp": 1,
+      "fn": 0,
+      "precision": 85.71,
+      "recall": 100.0,
+      "f1_score": 92.31
+    },
+    "SKL-09": {
+      "name": "Redis",
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 80.0,
+      "f1_score": 88.89
+    },
+    "SKL-10": {
+      "name": "Unit Testing (PyTest)",
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "precision": 100.0,
+      "recall": 66.67,
+      "f1_score": 80.0
+    },
+    "SKL-11": {
+      "name": "Database Migration (ORM)",
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 80.0,
+      "f1_score": 88.89
+    },
+    "SKL-12": {
+      "name": "Linux / Bash",
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    }
+  },
+  "error_analysis": {
+    "total_false_positives": 1,
+    "total_false_negatives": 7,
+    "false_positives": [
+      {
+        "doc_id": "JD-12",
+        "skill": "Docker",
+        "text_snippet": "Kandidat bertanggung jawab atas sinkronisasi nilai kuis siswa. Kualifikasi: Memahami bahasa pemrogra"
+      }
+    ],
+    "false_negatives": [
+      {
+        "doc_id": "JD-11",
+        "skill": "RESTful API",
+        "text_snippet": "Membangun layanan integrasi data kependudukan. Persyaratan: Mampu merancang antarmuka pertukaran dat"
+      },
+      {
+        "doc_id": "JD-11",
+        "skill": "Unit Testing (PyTest)",
+        "text_snippet": "Membangun layanan integrasi data kependudukan. Persyaratan: Mampu merancang antarmuka pertukaran dat"
+      },
+      {
+        "doc_id": "JD-13",
+        "skill": "Database Migration (ORM)",
+        "text_snippet": "Fokus pada pengamanan akses API internal dan audit trail. Syarat: Menguasai Python dan FastAPI. Mema"
+      },
+      {
+        "doc_id": "JD-13",
+        "skill": "Authentication (JWT/Bcrypt)",
+        "text_snippet": "Fokus pada pengamanan akses API internal dan audit trail. Syarat: Menguasai Python dan FastAPI. Mema"
+      },
+      {
+        "doc_id": "JD-14",
+        "skill": "OOP",
+        "text_snippet": "Menghubungkan model kecerdasan buatan dengan aplikasi web klien. Persyaratan: Menguasai Python untuk"
+      },
+      {
+        "doc_id": "JD-14",
+        "skill": "Redis",
+        "text_snippet": "Menghubungkan model kecerdasan buatan dengan aplikasi web klien. Persyaratan: Menguasai Python untuk"
+      },
+      {
+        "doc_id": "JD-15",
+        "skill": "Unit Testing (PyTest)",
+        "text_snippet": "Program pelatihan dan kerja intensif untuk lulusan baru. Materi kerja: Pemrograman backend modern, p"
+      }
+    ]
+  }
+}

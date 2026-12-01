@@ -1,0 +1,960 @@
+BLUEPRINT PROYEK SKILLGAP ANALYZER Versi: 1.0 Tanggal penyusunan: 28
+Oktober 2026 Status: Blueprint awal untuk diskusi, validasi, dan
+pengembangan bertahap
+
+======================================================================
+0. CARA MEMBACA DOKUMEN INI
+======================================================================
+
+Dokumen ini merangkum kembali diskusi SkillGap Analyzer dan menyusunnya
+menjadi blueprint yang dapat dijadikan pegangan proyek. Dokumen ini
+bukan spesifikasi final yang tidak boleh berubah. Setiap keputusan
+diberi status:
+
+-   ARAH UTAMA: sudah konsisten dengan diskusi sebelumnya.
+-   USULAN: rancangan yang masuk akal tetapi masih perlu dipilih atau
+    diuji.
+-   PERLU VALIDASI: perlu pemeriksaan literatur, data, kemampuan
+    implementasi, atau persetujuan kampus.
+
+Catatan penting: blueprint ini disusun berdasarkan konteks diskusi yang
+tersedia dan penelusuran sumber publik. Tidak ada klaim bahwa setiap
+kemungkinan fitur atau detail lama telah dipastikan sebagai keputusan
+final.
+
+====================================================================== 1.
+RINGKASAN EKSEKUTIF
+======================================================================
+
+Nama proyek: SkillGap Analyzer
+
+Jenis: Aplikasi web untuk analisis kesenjangan keterampilan dan
+perencanaan pengembangan kompetensi.
+
+Target awal: Mahasiswa Informatika, khususnya mahasiswa yang ingin
+mempersiapkan diri untuk magang atau posisi kerja tingkat pemula di
+bidang teknologi informasi.
+
+Masalah utama: Mahasiswa dapat mempelajari banyak teknologi, tetapi
+sering kesulitan menjawab: 1. Keterampilan apa yang benar-benar
+dibutuhkan untuk posisi yang dituju? 2. Keterampilan apa yang sudah
+dimiliki dan mana yang belum dikuasai? 3. Kesenjangan mana yang
+sebaiknya diprioritaskan? 4. Bagaimana mengubah hasil analisis menjadi
+rencana belajar yang realistis? 5. Bagaimana melacak kemajuan dan
+menunjukkan bukti kemampuan?
+
+Solusi yang diusulkan: SkillGap Analyzer membandingkan profil
+keterampilan pengguna dengan kebutuhan kompetensi pada posisi pekerjaan
+tertentu. Sistem menghasilkan ringkasan kecocokan, keterampilan yang
+teridentifikasi, kesenjangan keterampilan, prioritas pengembangan,
+rekomendasi sumber belajar/proyek latihan, dan pelacakan kemajuan.
+
+Nilai utama: - Mengubah kebutuhan pekerjaan menjadi daftar kompetensi
+yang lebih mudah dipahami. - Menunjukkan perbedaan antara keterampilan
+yang dimiliki dan yang dibutuhkan. - Memberi alasan yang transparan atas
+rekomendasi. - Membantu pengguna membuat rencana belajar, bukan
+menjanjikan pekerjaan. - Menjadi platform yang dapat diuji secara ilmiah
+jika dikembangkan menjadi penelitian skripsi.
+
+Batasan penting: SkillGap Analyzer bukan alat yang dapat memastikan
+seseorang kompeten hanya berdasarkan kata-kata di CV, bukan alat penentu
+kelulusan rekrutmen, dan bukan jaminan bahwa pengguna akan memperoleh
+pekerjaan.
+
+======================================================================
+2. LATAR BELAKANG DAN MASALAH
+======================================================================
+
+2.1 Konteks
+
+Kebutuhan keterampilan dalam dunia kerja berubah seiring perubahan
+teknologi dan praktik industri. Deskripsi lowongan dapat memuat
+persyaratan teknis, pengalaman, pendidikan, komunikasi, kerja tim, dan
+keterampilan lain. Informasi tersebut sering berbentuk teks tidak
+terstruktur dan menggunakan istilah yang berbeda-beda.
+
+Mahasiswa dapat memiliki pengalaman dari mata kuliah, tugas, organisasi,
+kursus, magang, dan proyek pribadi. Namun, mereka belum tentu mengetahui
+bagaimana pengalaman tersebut berkaitan dengan persyaratan posisi
+pekerjaan tertentu.
+
+2.2 Masalah yang ingin dibantu
+
+A. Informasi persyaratan kerja tersebar dan tidak selalu terstruktur. B.
+Nama keterampilan bisa ditulis dengan variasi istilah atau konteks. C.
+Pengguna belum tentu mengetahui keterampilan yang paling penting untuk
+target karier. D. Daftar keterampilan yang belum dimiliki belum otomatis
+menjadi rencana belajar. E. Penilaian keterampilan berdasarkan pengakuan
+diri saja dapat terlalu subjektif. F. Persentase kecocokan yang tidak
+transparan dapat menyesatkan pengguna.
+
+2.3 Rumusan masalah produk
+
+1.  Bagaimana menyusun data kebutuhan keterampilan dari posisi pekerjaan
+    target?
+2.  Bagaimana membandingkan keterampilan profil pengguna dengan
+    kebutuhan pekerjaan?
+3.  Bagaimana menjelaskan keterampilan yang cocok, belum ditemukan, atau
+    perlu diverifikasi?
+4.  Bagaimana menentukan prioritas pengembangan berdasarkan kebutuhan
+    posisi dan bukti kemampuan?
+5.  Bagaimana menyajikan hasil analisis dan rencana belajar secara mudah
+    dipahami?
+
+2.4 Rumusan masalah penelitian yang mungkin
+
+Pilihan A: Apakah metode semantic similarity menghasilkan identifikasi
+kesenjangan keterampilan yang lebih baik daripada pencocokan kata kunci
+pada deskripsi lowongan IT berbahasa Indonesia?
+
+Pilihan B: Seberapa akurat pendekatan normalisasi keterampilan dan
+semantic similarity dalam mencocokkan keterampilan mahasiswa dengan
+persyaratan posisi pekerjaan IT tingkat pemula?
+
+Pilihan C: Bagaimana kualitas rekomendasi prioritas keterampilan jika
+sistem mempertimbangkan relevansi terhadap posisi, tingkat kemahiran
+pengguna, dan bukti proyek?
+
+Pilihan tersebut masih berupa calon arah penelitian. Research gap harus
+dibuktikan melalui pemetaan literatur dan evaluasi dataset, bukan
+ditetapkan hanya karena idenya terlihat menarik.
+
+======================================================================
+3. VISI, MISI, DAN TUJUAN
+======================================================================
+
+Visi: Membantu mahasiswa memahami kesiapan keterampilannya terhadap
+posisi pekerjaan target dan merencanakan pengembangan kompetensi secara
+lebih terarah.
+
+Misi: 1. Menyediakan profil keterampilan yang dapat diperbarui. 2.
+Menyediakan katalog posisi pekerjaan dan kompetensi yang dibutuhkan. 3.
+Membandingkan profil dengan persyaratan posisi secara transparan. 4.
+Menampilkan kesenjangan dan alasan prioritasnya. 5. Menghubungkan
+kesenjangan dengan sumber belajar dan aktivitas praktik. 6. Memungkinkan
+pengguna melacak perkembangan. 7. Menyediakan dasar evaluasi ilmiah
+terhadap metode pencocokan yang digunakan.
+
+Tujuan produk: - Membuat proses analisis keterampilan lebih
+terstruktur. - Mengurangi kebingungan saat memilih keterampilan yang
+perlu dipelajari. - Membantu pengguna menyusun rencana belajar. -
+Mendorong pengguna melampirkan bukti kemampuan, bukan hanya mengandalkan
+klaim pribadi.
+
+Tujuan penelitian: - Menguji pendekatan analisis yang dipilih. -
+Mengukur kualitas hasil pencocokan dengan data acuan yang disiapkan
+secara jelas. - Menjelaskan keterbatasan metode dan ruang penerapannya.
+
+======================================================================
+4. PENGGUNA DAN RUANG LINGKUP
+======================================================================
+
+4.1 Pengguna utama MVP
+
+Mahasiswa Informatika yang: - sedang mempersiapkan magang; - mencari
+pekerjaan tingkat pemula; - ingin mengarah ke peran seperti Backend
+Developer, Frontend Developer, Data Analyst, QA Engineer, atau peran IT
+lain; - ingin mengetahui keterampilan yang perlu dipelajari dan
+dipraktikkan.
+
+4.2 Pengguna tambahan di masa depan
+
+-   Lulusan baru.
+-   Mentor atau dosen pembimbing karier.
+-   Pengelola program pelatihan.
+-   Admin yang mengelola data pekerjaan dan sumber belajar.
+
+4.3 Batasan MVP
+
+MVP sebaiknya berfokus pada mahasiswa Informatika dan posisi IT tingkat
+pemula. Jangan langsung mencakup semua jurusan dan semua pekerjaan
+karena definisi keterampilan, sumber data, dan evaluasinya akan terlalu
+luas.
+
+MVP tidak wajib: - mengumpulkan lowongan secara otomatis dari banyak
+situs; - menggunakan Large Language Model (LLM); - melakukan penilaian
+kompetensi secara otomatis dari video atau wawancara; - menjamin akurasi
+rekrutmen; - memberi rekomendasi pekerjaan untuk semua bidang; -
+menyediakan integrasi dengan platform kursus komersial.
+
+Data posisi dan kebutuhan keterampilan dapat dimasukkan atau
+diverifikasi secara manual terlebih dahulu. Cara ini membuat dataset
+lebih terkontrol untuk MVP dan evaluasi awal.
+
+======================================================================
+5. ALUR PENGGUNA
+======================================================================
+
+Alur utama:
+
+1.  Pengguna membuka aplikasi dan membuat akun atau masuk.
+2.  Pengguna melengkapi profil dasar.
+3.  Pengguna menambahkan keterampilan yang dimiliki.
+4.  Untuk setiap keterampilan, pengguna dapat memilih tingkat kemampuan
+    dan menambahkan bukti.
+5.  Pengguna memilih target posisi, misalnya Junior Backend Developer.
+6.  Sistem menampilkan deskripsi posisi dan kompetensi yang dibutuhkan.
+7.  Pengguna menjalankan analisis.
+8.  Sistem membandingkan profil dengan kebutuhan posisi.
+9.  Sistem menampilkan hasil:
+    -   keterampilan yang cocok;
+    -   keterampilan yang belum ditemukan dalam profil;
+    -   keterampilan yang perlu diverifikasi;
+    -   kesenjangan prioritas tinggi/sedang/rendah;
+    -   alasan atau dasar setiap rekomendasi.
+10. Pengguna membuka detail keterampilan.
+11. Sistem menampilkan rekomendasi aktivitas belajar, sumber belajar,
+    atau proyek latihan.
+12. Pengguna menambahkan aktivitas ke rencana belajar.
+13. Pengguna memperbarui progres dan menambahkan bukti.
+14. Pengguna menjalankan analisis ulang untuk melihat perubahan.
+
+Penting: “Belum ditemukan dalam profil” tidak selalu berarti “pengguna
+tidak memiliki keterampilan”. Sistem harus memberi opsi untuk menambah
+atau memverifikasi keterampilan yang belum tercatat.
+
+======================================================================
+6. MODUL DAN FITUR
+======================================================================
+
+6.1 Autentikasi dan profil pengguna Status: USULAN untuk MVP jika data
+perlu disimpan lintas sesi.
+
+Fitur: - Registrasi dan login. - Profil dasar. - Minat bidang
+pekerjaan. - Riwayat target posisi. - Pengaturan privasi.
+
+6.2 Skill Profile / Profil Keterampilan Fitur: - Menambahkan
+keterampilan. - Mengelompokkan keterampilan: bahasa pemrograman,
+framework, database, tools, metodologi, soft skills, dan kategori lain
+yang relevan. - Mencatat tingkat kemampuan. - Menyimpan deskripsi
+pengalaman. - Menambahkan tautan proyek, repositori, sertifikat, atau
+portofolio. - Memperbarui dan menghapus data keterampilan.
+
+Model tingkat kemampuan awal yang dapat diuji: 0 = belum dipelajari; 1 =
+mengenal konsep; 2 = dapat mengerjakan tugas dasar dengan panduan; 3 =
+dapat mengerjakan tugas mandiri; 4 = mampu menangani kasus lebih
+kompleks dan menjelaskan keputusan teknis.
+
+Skala ini hanya usulan. Definisi harus jelas agar pengguna tidak
+mengartikan level secara berbeda-beda. Self-assessment tetap bersifat
+indikatif, bukan bukti objektif kemampuan.
+
+6.3 Job Role / Katalog Posisi Fitur: - Daftar posisi pekerjaan. -
+Deskripsi singkat posisi. - Tingkat senioritas. - Kompetensi wajib dan
+diutamakan. - Tingkat kepentingan kompetensi. - Sumber data dan tanggal
+pengumpulan. - Kebutuhan pendidikan/pengalaman jika relevan.
+
+Contoh posisi awal: - Junior Backend Developer. - Junior Frontend
+Developer. - Junior Data Analyst. - Junior QA Engineer.
+
+Mulai dari satu sampai tiga posisi untuk prototipe awal agar kualitas
+data dan evaluasi lebih terjaga.
+
+6.4 Job Requirement Management Fitur admin: - Menambah atau mengubah
+data posisi. - Menambah daftar keterampilan yang dibutuhkan. - Menandai
+persyaratan sebagai wajib atau diutamakan. - Mencatat sumber dan tanggal
+data. - Meninjau sinonim dan istilah teknis.
+
+6.5 Skill Normalization Tujuan: Menyatukan variasi penulisan
+keterampilan yang sebenarnya merujuk pada konsep yang sama, tanpa
+menggabungkan keterampilan yang berbeda.
+
+Contoh: - “JS” dapat dipetakan ke “JavaScript” jika konteksnya jelas. -
+“Postgres” dapat dipetakan ke “PostgreSQL”. - “Java” tidak boleh
+disamakan dengan “JavaScript”. - “REST API” berhubungan dengan
+backend/API, tetapi bukan sinonim dari semua keterampilan backend.
+
+Normalisasi dapat dimulai dengan kamus alias yang dikurasi manual.
+Pendekatan lebih canggih dapat ditambahkan setelah baseline berjalan.
+
+6.6 Gap Analysis Engine Input: - profil keterampilan pengguna; - posisi
+target; - kebutuhan keterampilan posisi; - tingkat kemampuan; - bukti
+atau status verifikasi jika tersedia.
+
+Output: - kecocokan keterampilan; - keterampilan yang belum tercatat; -
+keterampilan yang perlu dikonfirmasi; - prioritas pengembangan; - alasan
+hasil.
+
+6.7 Learning Recommendation Fitur: - Sumber belajar yang berkaitan
+dengan keterampilan tertentu. - Aktivitas praktik. - Ide proyek mini. -
+Estimasi urutan belajar. - Status aktivitas: belum dimulai, berjalan,
+selesai. - Catatan atau bukti penyelesaian.
+
+Rekomendasi awal boleh berbasis aturan yang transparan. Jangan
+menggunakan AI hanya agar aplikasi terlihat modern. Kualitas dan
+relevansi rekomendasi harus dievaluasi.
+
+6.8 Learning Roadmap Fitur: - Menyusun target mingguan. - Mengurutkan
+keterampilan berdasarkan prasyarat. - Menetapkan target yang
+realistis. - Menandai progres. - Meninjau ulang prioritas setelah profil
+berubah.
+
+6.9 Dashboard Informasi: - Posisi target aktif. - Ringkasan keterampilan
+yang cocok. - Jumlah keterampilan yang belum tercatat. - Kesenjangan
+prioritas. - Aktivitas belajar berjalan. - Riwayat hasil analisis. -
+Tanggal pembaruan data kebutuhan posisi.
+
+Hindari menjadikan satu angka “readiness score” sebagai ukuran pasti
+kesiapan kerja. Jika skor ditampilkan, rumus dan keterbatasannya harus
+terlihat.
+
+6.10 Admin dan pengelolaan data Fitur: - CRUD posisi pekerjaan. - CRUD
+keterampilan dan kategori. - Pengelolaan sinonim. - Pengelolaan sumber
+belajar. - Pencatatan sumber lowongan dan tanggal pengumpulan. -
+Peninjauan data sebelum dipakai dalam analisis.
+
+6.11 Fitur masa depan, bukan syarat MVP - Ekstraksi keterampilan
+otomatis dari teks lowongan. - Ekstraksi keterampilan dari CV. -
+Semantic embeddings. - Pemetaan kompetensi ke taksonomi seperti ESCO
+bila sesuai. - Rekomendasi jalur karier. - Analisis tren permintaan
+keterampilan dari waktu ke waktu. - Integrasi portofolio atau LMS. -
+Asisten berbasis LLM untuk menjelaskan hasil dengan bahasa sederhana.
+
+======================================================================
+7. KONSEP ANALISIS DAN RUMUS DASAR
+======================================================================
+
+7.1 Prinsip
+
+Sistem perlu membedakan tiga hal: A. Skill mention: istilah keterampilan
+ditemukan di teks. B. Skill match: keterampilan pengguna cocok dengan
+kebutuhan posisi menurut aturan/model. C. Skill proficiency: tingkat
+kemampuan nyata pengguna.
+
+Ketiganya tidak sama. Menemukan kata “Python” dalam CV tidak membuktikan
+bahwa pengguna mampu menggunakan Python dengan baik.
+
+7.2 Baseline berbasis kamus/kata kunci
+
+-   Bersihkan teks seperlunya.
+-   Normalisasi variasi istilah.
+-   Cocokkan keterampilan profil dengan daftar keterampilan posisi.
+-   Beri status cocok, belum ditemukan, atau perlu ditinjau.
+-   Catat alasan setiap keputusan.
+
+Kelebihan: - mudah dipahami; - murah secara komputasi; - mudah diuji dan
+dijadikan baseline.
+
+Keterbatasan: - sensitif terhadap variasi istilah; - konteks dapat
+terlewat; - tidak otomatis memahami hubungan makna.
+
+7.3 Semantic similarity
+
+Pendekatan ini merepresentasikan teks menjadi vektor embedding dan
+membandingkan kedekatan semantik. Kemiripan semantik dapat membantu
+ketika istilah berbeda tetapi konteksnya berkaitan.
+
+Namun: - skor kemiripan bukan probabilitas kompetensi; - kemiripan
+tinggi tidak otomatis berarti dua keterampilan sama; - istilah teknis
+yang mirip belum tentu dapat dipertukarkan; - model multibahasa perlu
+diuji pada data Indonesia dan campuran Indonesia-Inggris.
+
+7.4 Formula cakupan keterampilan sederhana
+
+Sebagai baseline yang transparan, jika terdapat N keterampilan relevan
+pada posisi target dan M di antaranya cocok dengan profil, cakupan
+sederhana dapat dihitung:
+
+Coverage = (M / N) x 100%
+
+Keterbatasan: - semua keterampilan dianggap sama penting; - tidak
+menilai kedalaman penguasaan; - tidak mempertimbangkan bukti
+kemampuan; - hasil dipengaruhi kelengkapan daftar kebutuhan posisi.
+
+Karena itu, sebut angka ini “cakupan keterampilan teridentifikasi”,
+bukan “persentase peluang diterima kerja”.
+
+7.5 Cakupan berbobot
+
+Jika setiap keterampilan memiliki bobot w_i berdasarkan aturan yang
+dijelaskan, cakupan berbobot dapat dihitung:
+
+Weighted Coverage = (jumlah bobot keterampilan yang cocok / jumlah bobot
+semua keterampilan kebutuhan) x 100%
+
+Bobot harus memiliki alasan yang bisa ditelusuri, misalnya label
+wajib/diutamakan yang berasal dari lowongan atau validasi ahli. Jangan
+menetapkan bobot secara sewenang-wenang tanpa menjelaskan dasar dan
+dampaknya.
+
+7.6 Prioritas gap
+
+Prioritas dapat mempertimbangkan: - apakah keterampilan wajib atau
+diutamakan; - seberapa relevan keterampilan terhadap posisi; - tingkat
+kemampuan pengguna; - prasyarat keterampilan; - ketersediaan bukti; -
+kebutuhan waktu belajar.
+
+Rumus prioritas belum ditetapkan. Sebaiknya mulai dengan aturan
+sederhana yang dapat dijelaskan, lalu evaluasi apakah urutannya dianggap
+masuk akal oleh pengguna atau ahli.
+
+======================================================================
+8. DATA DAN SUMBER DATA
+======================================================================
+
+8.1 Data utama
+
+A. Data posisi pekerjaan: - nama posisi; - deskripsi; - tanggung
+jawab; - persyaratan; - lokasi/jenis kerja bila diperlukan; - tanggal
+dipublikasikan atau dikumpulkan; - URL sumber; - nama organisasi/situs
+sumber jika boleh disimpan; - status validasi.
+
+B. Data keterampilan: - nama kanonis; - alias; - kategori; -
+deskripsi; - keterampilan terkait; - prasyarat bila ada.
+
+C. Data profil: - pengguna; - keterampilan; - level self-assessment; -
+pengalaman; - bukti; - tanggal diperbarui.
+
+D. Data rekomendasi: - keterampilan target; - sumber belajar; - jenis
+aktivitas; - tingkat kesulitan; - prasyarat; - perkiraan durasi; -
+status peninjauan.
+
+8.2 Pengumpulan data lowongan
+
+Untuk MVP: - pilih satu sumber atau sejumlah sumber yang jelas; -
+tentukan rentang waktu pengumpulan; - tentukan posisi yang termasuk dan
+tidak termasuk; - simpan tanggal dan sumber; - hapus duplikasi; -
+anonimisasi informasi yang tidak diperlukan; - periksa izin penggunaan
+dan ketentuan situs; - jangan mengandalkan scraping yang melanggar
+ketentuan layanan.
+
+Data dapat dikurasi manual terlebih dahulu. Dataset kecil tetapi
+terdokumentasi lebih berguna daripada dataset besar yang tidak jelas
+asal-usul dan kualitasnya.
+
+8.3 Label ground truth
+
+Jika penelitian membandingkan metode, perlu data acuan untuk menilai
+apakah suatu keterampilan memang relevan terhadap lowongan/posisi.
+
+Pilihan: - anotasi oleh dua penilai atau lebih; - pedoman anotasi yang
+eksplisit; - proses menyelesaikan perbedaan pendapat; - ukuran
+kesepakatan antarpenilai bila sesuai.
+
+Jangan menggunakan output model yang sedang diuji sebagai satu-satunya
+label kebenaran untuk mengevaluasi model itu sendiri. Pseudo-label dapat
+membantu eksperimen awal, tetapi tidak setara dengan penilaian
+independen.
+
+8.4 Potensi bias data
+
+-   Lowongan tidak selalu mencantumkan semua keterampilan yang
+    dibutuhkan.
+-   Persyaratan dapat berbeda antarperusahaan untuk jabatan yang sama.
+-   Satu keterampilan yang sering disebut belum tentu paling penting.
+-   Lowongan online tidak mewakili seluruh pasar kerja.
+-   Bahasa, sektor, lokasi, dan waktu dapat memengaruhi hasil.
+-   Self-assessment mahasiswa berpotensi terlalu tinggi atau terlalu
+    rendah.
+
+======================================================================
+9. RANCANGAN TEKNIS
+======================================================================
+
+Arsitektur awal yang diusulkan:
+
+Frontend: Vue.js atau React.
+
+Backend: FastAPI (Python) atau framework backend lain yang dikuasai tim.
+
+Database: PostgreSQL atau MySQL.
+
+Analisis teks: Python; baseline berbasis kamus terlebih dahulu, kemudian
+library NLP/embedding jika diperlukan.
+
+Visualisasi: Chart.js atau pustaka grafik sejenis.
+
+Version control: Git dan GitHub.
+
+Catatan: Ini adalah rekomendasi arsitektur, bukan keputusan final. Pilih
+teknologi yang realistis untuk tim, mudah dirawat, dan sesuai waktu
+pengerjaan. Jangan menambahkan terlalu banyak layanan terpisah pada MVP.
+
+9.1 Alur data teknis
+
+1.  Admin memasukkan posisi dan kebutuhan keterampilan.
+2.  Data disimpan pada database.
+3.  Pengguna melengkapi profil keterampilan.
+4.  Backend mengambil profil dan kebutuhan posisi.
+5.  Modul normalisasi menyamakan istilah.
+6.  Mesin analisis menjalankan pencocokan.
+7.  Hasil dan alasan disimpan atau dihitung ulang.
+8.  Frontend menampilkan hasil.
+9.  Pengguna menambah aktivitas belajar dan progres.
+10. Sistem menyimpan pembaruan.
+
+9.2 Usulan struktur tabel
+
+users - id - name - email - password_hash - created_at - updated_at
+
+skills - id - canonical_name - category - description - created_at
+
+skill_aliases - id - skill_id - alias_text - language - reviewed_at
+
+job_roles - id - title - seniority - description - sector - created_at -
+updated_at
+
+job_sources - id - job_role_id - source_name - source_url -
+collected_at - published_at - source_notes
+
+job_role_skills - id - job_role_id - skill_id - importance_type -
+weight - source_id - confidence_or_review_status
+
+user_skills - id - user_id - skill_id - self_assessed_level -
+experience_notes - evidence_url - verification_status - updated_at
+
+analysis_runs - id - user_id - job_role_id - method_name -
+method_version - coverage_score - created_at
+
+analysis_results - id - analysis_run_id - skill_id - result_status -
+similarity_score - explanation - priority
+
+learning_resources - id - skill_id - title - resource_url -
+resource_type - difficulty - estimated_duration - reviewed_at
+
+learning_plans - id - user_id - job_role_id - title - start_date -
+target_date - status
+
+learning_plan_items - id - learning_plan_id - skill_id - resource_id -
+target_week - status - completion_notes - evidence_url - updated_at
+
+Skema ini bersifat konseptual. Nama kolom, normalisasi, foreign key,
+indeks, autentikasi, dan kebutuhan audit perlu disesuaikan setelah
+desain data ditinjau.
+
+======================================================================
+10. PRIVASI, KEAMANAN, DAN TATA KELOLA
+======================================================================
+
+-   Simpan password dalam bentuk hash yang aman, bukan teks biasa.
+-   Batasi akses ke data profil dan bukti portofolio.
+-   Jangan meminta data pribadi yang tidak dibutuhkan.
+-   Jelaskan tujuan pengumpulan data.
+-   Sediakan cara mengubah atau menghapus profil.
+-   Hindari menyimpan CV lengkap jika daftar keterampilan sudah cukup.
+-   Jangan menampilkan bukti atau profil pengguna kepada orang lain
+    tanpa izin.
+-   Catat sumber dan tanggal data lowongan.
+-   Berikan penjelasan bahwa hasil analisis bersifat pendukung, bukan
+    keputusan rekrutmen.
+-   Jangan memberi klaim bahwa skor menjamin kelayakan kerja.
+-   Pastikan penggunaan data sesuai kebijakan sumber dan aturan yang
+    berlaku.
+
+======================================================================
+11. RANCANGAN PENELITIAN SKRIPSI
+======================================================================
+
+11.1 Hubungan Capstone dan skripsi
+
+Capstone dapat menghasilkan aplikasi dan pengalaman implementasi.
+Skripsi membutuhkan pertanyaan penelitian, metode ilmiah, data,
+evaluasi, dan kontribusi yang jelas.
+
+Membangun aplikasi saja belum otomatis menjadi kontribusi penelitian.
+Jika kampus mengizinkan proyek Capstone dikembangkan menjadi skripsi,
+penelitian harus memperjelas apa yang diuji dan apa yang baru
+dibandingkan pekerjaan sebelumnya.
+
+11.2 Kandidat fokus penelitian
+
+Fokus yang paling realistis untuk diuji: “Perbandingan pencocokan
+berbasis kata kunci dan semantic similarity untuk identifikasi
+kesenjangan keterampilan pada lowongan kerja IT berbahasa Indonesia.”
+
+Alasan: - dapat dibandingkan secara empiris; - baseline jelas; - dapat
+dimulai dengan data terkurasi; - relevan dengan fitur utama aplikasi; -
+hasil dapat dinilai menggunakan metrik yang sesuai.
+
+Fokus alternatif: - prioritas keterampilan dengan bobot
+wajib/diutamakan; - normalisasi variasi istilah Indonesia-Inggris; -
+kualitas rekomendasi keterampilan untuk mahasiswa Informatika; -
+kontribusi bukti proyek dibandingkan self-assessment.
+
+11.3 Contoh pertanyaan penelitian
+
+RQ1: Seberapa baik pencocokan kata kunci mengidentifikasi keterampilan
+relevan dari deskripsi lowongan IT berbahasa Indonesia?
+
+RQ2: Apakah pendekatan semantic similarity meningkatkan kualitas
+identifikasi dibandingkan baseline kata kunci?
+
+RQ3: Pada jenis keterampilan atau kondisi teks apa masing-masing metode
+sering gagal?
+
+RQ4 (opsional): Bagaimana pengguna atau penilai ahli menilai kejelasan
+dan kegunaan hasil analisis?
+
+Pertanyaan akhir harus disesuaikan dengan waktu, data, arahan dosen, dan
+batas penelitian.
+
+11.4 Hipotesis calon
+
+H1: Semantic similarity dapat meningkatkan recall untuk variasi istilah
+tertentu dibandingkan pencocokan kata kunci.
+
+H2: Semantic similarity tidak selalu lebih baik untuk istilah teknis
+yang harus dibedakan secara ketat.
+
+Hipotesis harus diuji; jangan menuliskan hasil seolah sudah diketahui.
+
+11.5 Metode penelitian
+
+Tahap 1 — Studi literatur: Cari penelitian terkait skill gap, skill
+extraction, job matching, semantic similarity, dan evaluasi NLP.
+
+Tahap 2 — Definisi ruang lingkup: Tentukan posisi, sumber data, periode,
+bahasa, dan definisi keterampilan.
+
+Tahap 3 — Pengumpulan data: Kumpulkan dan dokumentasikan lowongan yang
+sesuai dengan aturan penggunaan data.
+
+Tahap 4 — Preprocessing: Pembersihan teks, penghapusan duplikasi,
+normalisasi istilah, dan penanganan bahasa campuran jika relevan.
+
+Tahap 5 — Anotasi: Susun label relevansi keterampilan dengan panduan
+anotasi. Jika memungkinkan, gunakan lebih dari satu penilai dan laporkan
+kesepakatan.
+
+Tahap 6 — Implementasi baseline: Buat pencocokan kamus/kata kunci.
+
+Tahap 7 — Implementasi metode pembanding: Tambahkan model semantic
+similarity yang sesuai dengan bahasa dan sumber daya.
+
+Tahap 8 — Evaluasi: Bandingkan kedua metode pada data uji yang sama dan
+tidak bocor ke proses pengembangan.
+
+Tahap 9 — Analisis error: Periksa false positive, false negative,
+variasi istilah, konteks, dan keterampilan yang tidak disebutkan
+eksplisit.
+
+Tahap 10 — Integrasi: Masukkan metode yang dipilih ke prototipe SkillGap
+Analyzer.
+
+Tahap 11 — Uji kegunaan: Jika termasuk dalam tujuan penelitian, lakukan
+uji pengguna dengan persetujuan dan prosedur yang sesuai.
+
+Tahap 12 — Pelaporan: Jelaskan metode, data, hasil, keterbatasan, dan
+potensi penerapan.
+
+11.6 Metrik evaluasi
+
+Untuk klasifikasi keterampilan: - Precision - Recall - F1-score
+
+Untuk ranking keterampilan: - Precision@K - Recall@K - nDCG@K atau Mean
+Average Precision jika sesuai dengan definisi tugas.
+
+Untuk semantic similarity: - jangan menilai hanya dari skor cosine; -
+evaluasi hasil pencocokan terhadap label acuan yang independen.
+
+Untuk usability: - pilih instrumen yang sesuai dengan pertanyaan
+penelitian, bukan sekadar karena mudah digunakan.
+
+Accuracy dapat menyesatkan jika kelas sangat tidak seimbang. Pilih
+metrik berdasarkan bentuk tugas dan distribusi label.
+
+11.7 Pencegahan kebocoran data
+
+-   Pisahkan data latih, validasi, dan uji jika model dilatih.
+-   Hindari deskripsi lowongan duplikat atau hampir identik tersebar di
+    train dan test.
+-   Tetapkan prosedur evaluasi sebelum melihat hasil akhir.
+-   Jangan menyusun ground truth dari output model yang sama tanpa
+    validasi independen.
+-   Catat versi model, parameter, dan proses preprocessing.
+
+======================================================================
+12. STUDI LITERATUR AWAL DAN REFERENSI
+======================================================================
+
+Daftar berikut merupakan titik awal. Periksa naskah lengkap, metadata,
+kualitas venue, metode, dan keterbatasan sebelum menjadikannya sumber
+utama proposal.
+
+1.  Bhola, A., Halder, K., Prasad, A., & Kan, M.-Y. (2020). Retrieving
+    Skills from Job Descriptions: A Language Model Based Extreme
+    Multi-label Classification Framework. Proceedings of COLING 2020,
+    5832–5842. DOI: https://doi.org/10.18653/v1/2020.coling-main.513
+    URL: https://aclanthology.org/2020.coling-main.513/ Relevansi:
+    mengekstrak keterampilan yang relevan dari deskripsi pekerjaan
+    dengan pendekatan BERT dan extreme multi-label classification. Studi
+    mereka juga menunjukkan bahwa banyak lowongan tidak mencantumkan
+    semua keterampilan relevan secara eksplisit.
+
+2.  Gugnani, A., & Misra, H. (2020). Implicit Skills Extraction Using
+    Document Embedding and Its Use in Job Recommendation. IAAI 2020.
+    URL:
+    https://research.ibm.com/publications/implicit-skills-extraction-using-document-embedding-and-its-use-in-job-recommendation
+    Relevansi: ekstraksi keterampilan eksplisit dan implisit serta
+    pencocokan semantik antara resume dan deskripsi pekerjaan.
+
+3.  Gnehm, A.-S., Bühlmann, E., Buchs, H., & Clematide, S. (2022).
+    Fine-Grained Extraction and Classification of Skill Requirements in
+    German-Speaking Job Ads. Proceedings of the Fifth Workshop on NLP
+    and Computational Social Science, 14–24. DOI:
+    https://doi.org/10.18653/v1/2022.nlpcss-1.2 URL:
+    https://aclanthology.org/2022.nlpcss-1.2/ Relevansi: ekstraksi dan
+    klasifikasi persyaratan keterampilan menggunakan model transformer
+    dan ontologi ESCO. Perlu diingat konteks bahasanya adalah iklan
+    kerja berbahasa Jerman.
+
+4.  (2021). A Survey on Skill Identification From Online Job Ads. IEEE
+    Access, 9, 118134–118153. DOI:
+    https://doi.org/10.1109/ACCESS.2021.3106120 URL:
+    https://doi.org/10.1109/ACCESS.2021.3106120 Relevansi: survei
+    sistematis terhadap 108 artikel terkait identifikasi keterampilan
+    dari iklan lowongan kerja; membantu menyusun state of the art.
+
+5.  Rikala, P., Braun, G., Järvinen, M., Stahre, J., & Hämäläinen, R.
+    (2024). Understanding and measuring skill gaps in Industry 4.0 — A
+    review. Technological Forecasting and Social Change, 201, 123206.
+    DOI: https://doi.org/10.1016/j.techfore.2024.123206 URL:
+    https://doi.org/10.1016/j.techfore.2024.123206 Relevansi: membahas
+    definisi dan pengukuran skill gap serta memperingatkan bahwa konsep
+    ini kompleks dan pengukuran perlu mempertimbangkan berbagai
+    perspektif.
+
+6.  McKenney, M. J., & Handley, H. (2020). Using the Design Science
+    Research Method (DSRM) to develop a Skills Gaps Analysis Model. IEEE
+    Engineering Management Review. DOI:
+    https://doi.org/10.1109/EMR.2020.3011704 URL:
+    https://doi.org/10.1109/EMR.2020.3011704 Relevansi: dapat ditinjau
+    untuk pendekatan pengembangan model analisis kesenjangan
+    keterampilan. Periksa naskah lengkap untuk memastikan detail metode
+    sebelum mengutip.
+
+7.  Paper internasional bertema AI-based Skill Gap Analysis Using AI in
+    Industry 4.0 (2026). IEEE Xplore record:
+    https://ieeexplore.ieee.org/abstract/document/11436391 DOI:
+    https://doi.org/10.1109/ICCCES62661.2026.11436391 Relevansi: contoh
+    sistem yang menganalisis profil dan kebutuhan peran, lalu memberi
+    rekomendasi belajar. Tinjau kualitas evaluasi dan dataset secara
+    kritis.
+
+8.  Penelitian internasional 2026 berjudul “AI-Powered Skill Gap
+    Analysis and Career Path Recommendation System Using Hybrid Semantic
+    and Ontology-Based Matching” pernah muncul dalam penelusuran awal.
+    URL yang ditemukan:
+    https://ieeexplore.ieee.org/abstract/document/11634695 Status: PERLU
+    VALIDASI bibliografi, metadata, dan naskah lengkap sebelum dikutip.
+    Jangan menjadikan hasil atau detail eksperimennya sebagai fakta
+    final sebelum pemeriksaan langsung.
+
+Catatan mengenai paper yang sangat baru: Publikasi tahun 2026 bisa
+relevan, tetapi perlu diperiksa venue, proses peer review, DOI, metadata
+resmi, dan naskah lengkapnya. Jangan menganggap paper berkualitas tinggi
+hanya karena memakai istilah AI, NLP, atau deep learning.
+
+======================================================================
+13. APA YANG SUDAH DIKETAHUI DAN APA YANG BELUM
+======================================================================
+
+Sudah menjadi arah utama: - Nama proyek: SkillGap Analyzer. - Pengguna
+awal: mahasiswa Informatika yang mempersiapkan magang atau pekerjaan IT
+tingkat pemula. - Masalah utama: perbedaan antara keterampilan yang
+dimiliki/dicatat dan keterampilan yang diperlukan untuk posisi target. -
+Fitur inti: profil keterampilan, katalog posisi, analisis gap,
+prioritas, rekomendasi belajar, dan pelacakan progres. - Proyek perlu
+dibangun berdasarkan studi literatur. - Ide umum skill gap analysis
+telah diteliti; klaim kebaruan harus spesifik.
+
+Masih perlu diputuskan: - Apakah aplikasi wajib memiliki login pada
+MVP. - Posisi pekerjaan yang pertama didukung. - Sumber dan jumlah data
+lowongan. - Apakah data dimasukkan manual atau diekstrak otomatis. -
+Model baseline dan model pembanding final. - Formula prioritas dan skor
+cakupan. - Teknologi final. - Desain UI/UX. - Skema evaluasi final. -
+Judul penelitian final. - Apakah kampus mengizinkan hasil Capstone
+dilanjutkan menjadi skripsi dan dengan persyaratan apa.
+
+Jangan menganggap semua hal yang masih terbuka sebagai keputusan yang
+sudah disepakati.
+
+======================================================================
+14. ROADMAP PENGEMBANGAN
+======================================================================
+
+Fase 1 — Fondasi konsep - Finalisasi target pengguna. - Tentukan masalah
+utama. - Batasi posisi pekerjaan. - Susun kebutuhan fungsional dan
+nonfungsional. - Buat diagram alur pengguna.
+
+Fase 2 — Studi literatur - Baca paper inti. - Catat tujuan, metode,
+dataset, metrik, hasil, keterbatasan. - Susun matriks penelitian. -
+Identifikasi celah penelitian yang didukung bukti.
+
+Fase 3 — Data dan desain - Tentukan sumber lowongan. - Buat kamus
+keterampilan. - Susun model data. - Buat wireframe dan prototipe UI. -
+Tentukan aturan normalisasi dan prioritas.
+
+Fase 4 — MVP tanpa AI kompleks - Implementasi profil keterampilan. -
+Implementasi katalog posisi. - Implementasi pencocokan berbasis kamus. -
+Tampilkan hasil dan penjelasan. - Implementasi rekomendasi berbasis
+aturan. - Implementasi pelacakan progres.
+
+Fase 5 — Evaluasi baseline - Siapkan data uji. - Buat label acuan. -
+Hitung metrik yang sesuai. - Analisis kesalahan dan keterbatasan.
+
+Fase 6 — Metode pembanding - Implementasikan semantic similarity bila
+didukung pertanyaan penelitian. - Bandingkan dengan baseline pada data
+yang sama. - Dokumentasikan konfigurasi dan hasil.
+
+Fase 7 — Penyempurnaan - Perbaiki pengalaman pengguna. - Perbaiki
+penjelasan hasil. - Periksa keamanan dan privasi. - Uji skenario
+penggunaan.
+
+Fase 8 — Dokumentasi akademik - Dokumentasikan desain dan
+implementasi. - Susun laporan Capstone. - Jika diizinkan kampus, rancang
+penelitian skripsi dengan fokus dan evaluasi yang lebih spesifik.
+
+======================================================================
+15. KRITERIA KEBERHASILAN
+======================================================================
+
+Kriteria produk: - Pengguna dapat membuat dan mengubah profil
+keterampilan. - Pengguna dapat memilih posisi target. - Sistem dapat
+menampilkan hasil analisis yang dapat ditelusuri. - Setiap keterampilan
+yang cocok atau menjadi gap memiliki alasan. - Pengguna dapat membuat
+dan memperbarui rencana belajar. - Pengguna dapat menambahkan bukti
+progres. - Sumber data kebutuhan posisi dapat ditelusuri. - Sistem tidak
+menyamakan “tidak tercatat” dengan “tidak mampu”.
+
+Kriteria penelitian: - Pertanyaan penelitian jelas. - Dataset dan proses
+pengumpulan terdokumentasi. - Label acuan memiliki definisi yang
+eksplisit. - Metode pembanding dijelaskan. - Metrik sesuai dengan
+tugas. - Evaluasi menghindari kebocoran data. - Hasil negatif atau hasil
+yang tidak sesuai harapan tetap dilaporkan. - Klaim kontribusi dibatasi
+oleh bukti. - Keterbatasan dibahas secara terbuka.
+
+======================================================================
+16. RISIKO DAN MITIGASI
+======================================================================
+
+Risiko 1: Cakupan terlalu luas. Mitigasi: mulai dari mahasiswa
+Informatika dan satu sampai tiga posisi IT.
+
+Risiko 2: Data lowongan tidak representatif. Mitigasi: dokumentasikan
+sumber, tanggal, kriteria seleksi, dan batas data.
+
+Risiko 3: Hasil semantik dianggap sebagai bukti kemampuan. Mitigasi:
+pisahkan pencocokan teks dari penilaian kompetensi; gunakan bukti proyek
+atau asesmen jika memungkinkan.
+
+Risiko 4: Rekomendasi tidak relevan. Mitigasi: gunakan sumber yang
+dikurasi, jelaskan alasan, dan evaluasi dengan pengguna/penilai.
+
+Risiko 5: Skor kecocokan menyesatkan. Mitigasi: tampilkan formula,
+batasan, serta rincian skill; hindari klaim probabilitas diterima kerja.
+
+Risiko 6: Kebaruan penelitian tidak kuat. Mitigasi: petakan literatur
+sebelum menetapkan judul; fokus pada perbandingan metode, konteks bahasa
+Indonesia, atau evaluasi yang terdefinisi.
+
+Risiko 7: Pengembangan terlalu kompleks. Mitigasi: bangun baseline
+terlebih dahulu; gunakan AI hanya jika membantu menjawab pertanyaan
+penelitian.
+
+Risiko 8: Data pribadi tidak aman. Mitigasi: minimalkan data, batasi
+akses, hash password, dan sediakan kontrol pengguna.
+
+======================================================================
+17. RENCANA KERJA PERTAMA YANG DISARANKAN
+======================================================================
+
+Langkah 1: Buat matriks literatur dari paper inti: - Bhola et
+al. (2020) - Gugnani & Misra (2020) - Gnehm et al. (2022) - A Survey on
+Skill Identification From Online Job Ads (2021) - Rikala et al. (2024)
+
+Langkah 2: Tentukan satu kasus penggunaan, misalnya mahasiswa yang
+menargetkan Junior Backend Developer.
+
+Langkah 3: Kumpulkan sampel lowongan yang dapat digunakan secara sah dan
+dokumentasikan asal-usulnya.
+
+Langkah 4: Buat daftar keterampilan kanonis beserta alias dan
+kategorinya.
+
+Langkah 5: Rancang baseline pencocokan kata kunci dan definisikan label
+relevansi.
+
+Langkah 6: Uji apakah semantic similarity benar-benar diperlukan. Jika
+diperlukan, tentukan model dan evaluasinya.
+
+Langkah 7: Buat wireframe, skema database, dan MVP.
+
+Langkah 8: Tinjau fokus penelitian dengan dosen pembimbing dan aturan
+akademik kampus sebelum menetapkan judul skripsi.
+
+======================================================================
+18. GLOSARIUM SINGKAT
+======================================================================
+
+Skill: Keterampilan atau kompetensi tertentu, misalnya SQL atau
+debugging.
+
+Skill profile: Catatan keterampilan yang dimiliki atau diklaim oleh
+pengguna beserta tingkat dan bukti pendukung.
+
+Job requirement: Persyaratan keterampilan yang berkaitan dengan posisi
+pekerjaan.
+
+Skill gap: Perbedaan antara kebutuhan keterampilan untuk tujuan tertentu
+dan keterampilan yang sudah dimiliki atau terdokumentasi.
+
+Skill extraction: Proses mengidentifikasi istilah atau konsep
+keterampilan dari teks.
+
+Normalization: Proses memetakan variasi istilah ke bentuk kanonis tanpa
+menggabungkan konsep yang berbeda.
+
+Keyword matching: Pencocokan berdasarkan istilah atau kamus
+keterampilan.
+
+Semantic similarity: Pengukuran kedekatan makna representasi teks.
+
+Embedding: Representasi numerik teks atau konsep yang dapat dibandingkan
+secara matematis.
+
+Ground truth: Label acuan yang disiapkan dengan prosedur yang dapat
+dijelaskan dan digunakan untuk mengevaluasi metode.
+
+Precision: Proporsi hasil positif yang benar di antara seluruh hasil
+yang diprediksi positif.
+
+Recall: Proporsi hasil relevan yang berhasil ditemukan oleh sistem.
+
+F1-score: Rata-rata harmonik precision dan recall.
+
+Research gap: Celah atau pertanyaan yang belum dijawab secara memadai
+oleh penelitian terdahulu, yang perlu dibuktikan melalui tinjauan
+literatur.
+
+MVP: Minimum Viable Product, versi awal dengan fitur minimum untuk
+menguji kegunaan dan alur utama.
+
+======================================================================
+19. KESIMPULAN BLUEPRINT
+======================================================================
+
+SkillGap Analyzer dirancang sebagai aplikasi pendukung pengembangan
+keterampilan yang membantu mahasiswa Informatika membandingkan profil
+keterampilan dengan kebutuhan posisi kerja target, memahami kesenjangan,
+menentukan prioritas, dan menyusun rencana belajar.
+
+Strategi pengembangan yang paling aman adalah memulai dengan cakupan
+sempit, data yang terdokumentasi, pencocokan berbasis kamus sebagai
+baseline, serta hasil yang transparan. Metode NLP atau semantic
+similarity dapat ditambahkan apabila memang dibutuhkan oleh pertanyaan
+penelitian dan dapat dievaluasi secara independen.
+
+Ide umum skill gap analysis sudah memiliki penelitian terdahulu. Oleh
+sebab itu, keberhasilan akademik proyek tidak bergantung pada banyaknya
+fitur AI, tetapi pada ketepatan masalah, kualitas data, desain evaluasi,
+kejelasan kontribusi, dan kemampuan menjelaskan keterbatasan hasil.
+
+Blueprint ini merupakan dokumen kerja awal. Setelah studi literatur dan
+diskusi dengan dosen pembimbing, revisi versi berikutnya harus
+memperbarui ruang lingkup, metode, data, arsitektur, dan target evaluasi
+berdasarkan keputusan yang benar-benar dibuat.
+
+======================================================================
+AKHIR DOKUMEN
+======================================================================

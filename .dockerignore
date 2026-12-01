@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.venv
+.git
+.gitignore
+*.db
+*.sqlite
+*.sqlite3
+.env
+node_modules
+mobile/node_modules
+mobile/.expo
+docs

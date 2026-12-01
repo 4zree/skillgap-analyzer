@@ -1,0 +1,389 @@
+================================================================================
+          PROJECT BRIEFING, EVALUASI KRITIS & SPESIFIKASI UI/UX
+                      PROYEK: SKILLGAP ANALYZER
+================================================================================
+Ditujukan Kepada : Claude AI (Anthropic) / Senior Software Architect & Lead UI/UX
+Tujuan Dokumen   : Rangkuman Lengkap, Hasil Evaluasi Sistem, Kebutuhan Pengembangan
+                   Lanjutan (Tech & Infra), dan Dokumen Spesifikasi Desain UI/UX
+Tanggal Dokumen  : 7 November 2026
+Versi Proyek     : v1.0.0 (Fase 1 s/d Fase 9 Selesai Penuh)
+Repositori File  : D:\skillgap analyzer (Arsip: skillgap_analyzer_project.zip)
+Teknologi Inti   : Python 3.15, FastAPI, SQLite/SQLAlchemy, Scikit-Learn, 
+                   Vanilla JS SPA + Tailwind CSS, React Native (Expo), Docker.
+
+================================================================================
+PANDUAN UNTUK CLAUDE AI (SYSTEM INTAKE INSTRUCTION)
+================================================================================
+Halo Claude AI, dokumen ini adalah *single source of truth* dari proyek "SkillGap 
+Analyzer" yang telah dibangun hingga Fase 9. Dokumen ini menyajikan:
+1. Konteks lengkap proyek, latar belakang arsitektur, dan capaian kode saat ini.
+2. Hasil evaluasi empiris (Rule-Based vs TF-IDF) dan status pengujian (38/38 tests).
+3. Evaluasi kritis: kelebihan, kelemahan, technical debt, dan limitasi sistem.
+4. Kebutuhan komprehensif proyek ke depan (Infrastruktur, Data, Integrasi, Tools).
+5. Spesifikasi Desain UI/UX lengkap (Design System, Wireframes, User Flows, 
+   Micro-interactions, Aksesibilitas WCAG).
+
+Gunakan dokumen ini sebagai konteks utama untuk melanjutkan iterasi berikutnya, 
+merancang antarmuka frontend tingkat lanjut (Next.js/React/Tailwind), menyempurnakan 
+layanan backend, atau memvalidasi rekayasa sistem untuk kebutuhan capstone/skripsi.
+
+
+================================================================================
+BAGIAN 1: RANGKUMAN EKSEKUTIF & STATUS PROYEK SAAT INI
+================================================================================
+
+1.1 Identitas & Misi Proyek
+SkillGap Analyzer adalah platform rekayasa perangkat lunak multi-platform (Web & Mobile)
+yang dirancang untuk mengatasi fenomena "asimetri informasi kompetensi" antara 
+kurikulum perguruan tinggi teknologi informasi dengan ekspektasi riil industri software.
+
+Berbeda dari alat komersial yang mengandalkan "Black-Box AI" (skor persentase tanpa 
+rumus jelas dan rentan halusinasi), SkillGap Analyzer mengusung paradigma:
+- Deterministik & Transparan: Setiap angka kesiapan dihitung dengan formula baku 
+  yang dapat dibongkar hingga ke tingkat variabel bobot.
+- Berbasis Bukti (*Evidence-Backed Matching*): Menolak klaim kosong dengan membedakan 
+  Level 1 (konseptual), Level 2 (praktisi), dan Level 3 (mahir), serta memvalidasi 
+  artefak koding nyata di GitHub secara otomatis.
+- Remediasi Terarah: Menyediakan rencana aksi belajar mingguan berbasis prioritas 
+  gap teknis.
+
+1.2 Rekap Capaian Fase 1 Sampai Fase 9
+Proyek telah menyelesaikan seluruh sembilan fase pengembangan:
+- FASE 1 (Fondasi Konsep)      : Persona Rian, batasan masalah, anti-black-box.
+- FASE 2 (Studi Literatur)     : Landasan ontologi kompetensi (SFIA/ESCO) & IE.
+- FASE 3 (Data & Desain DB)    : Skema 12 tabel 3NF, 29 skill kanonis, 84+ alias, 
+                                 korpus 15 lowongan acuan (JD-01 s/d JD-15).
+- FASE 4 (Implementasi MVP)    : SkillNormalizer (regex boundaries), GapAnalyzer 
+                                 (Simple & Weighted Coverage), FastAPI REST, Web SPA.
+- FASE 5 (Evaluasi Baseline)   : Benchmark kuantitatif korpus riil. Micro F1 94.74%, 
+                                 Precision 98.63%, Cohen's Kappa 0.9887.
+- FASE 6 (Metode Pembanding)   : Sentence-Level Max-P TF-IDF Cosine Similarity. 
+                                 Recall naik ke 96.20%, Precision 80.85%.
+- FASE 7 (Penyempurnaan & UU)  : PBKDF2-HMAC-SHA256 (600k iterasi), UU PDP No. 27/2022 
+                                 (Right to be Forgotten cascade delete), explainability modal.
+- FASE 8 (Dokumentasi Akademik): Naskah Capstone, metode skripsi, laporan cetak resmi 
+                                 (@media print Academic Readiness Report).
+- FASE 9 (Integrasi Eksternal) : Audit bukti repo GitHub API v3, sinkronisasi pasar 
+                                 kerja live Himalayas & FreeHire, artikel Dev.to.
+
+
+================================================================================
+BAGIAN 2: INVENTARISASI ARSITEKTUR TEKNIS SAAT INI
+================================================================================
+
+2.1 Struktur Folder Proyek
+Repositori saat ini bersih dan modular (total 78 berkas inti):
+- `backend/app/engine/`    : normalizer.py, gap_analyzer.py, semantic_matcher.py.
+- `backend/app/routes/`    : auth.py, skills.py, user_skills.py, job_roles.py, 
+                             analysis.py, learning_plans.py.
+- `backend/app/services/`  : github_service.py, job_service.py, learning_service.py.
+- `backend/app/`           : config.py, database.py, models.py, schemas.py, 
+                             security.py, seed.py, main.py.
+- `backend/data/`          : skillgap.db, test_corpus.json, benchmark results.
+- `backend/evaluation/`    : benchmark_baseline.py, benchmark_comparative.py.
+- `backend/tests/`         : 7 file pengujian otomatis (38 test cases).
+- `frontend/`              : index.html, app.js, style.css, logo.svg, nginx.conf.
+- `mobile/`                : React Native + Expo (App.js, screens/, components/).
+- `docs/`                  : Dokumentasi lengkap FASE_1 s/d FASE_9 (.md).
+- Root                     : Dockerfile, docker-compose.yml, requirements.txt, run.py.
+
+2.2 Basis Data Relasional 3NF (12 Tabel di SQLite3)
+1. `users`              : ID, nama, email, password_hash, target_career, is_active.
+2. `skills`             : ID kanonis, nama, kategori, deskripsi.
+3. `skill_aliases`      : Mapping variasi penulisan leksikal ke skill kanonis.
+4. `job_roles`          : Peran karir (Backend, Frontend, Data Analyst).
+5. `job_sources`        : Data sumber lowongan riil & lowongan live eksternal.
+6. `job_role_skills`    : Relasi peran vs skill (importance: Mandatory/Preferred).
+7. `user_skills`        : Level pengguna (1-3), evidence_url, status verifikasi.
+8. `analysis_runs`      : Riwayat eksekusi analisis, skor coverage, metode.
+9. `analysis_results`   : Breakdown status (Matched, Needs Verification, Missing Gap) 
+                          dan prioritas (High, Medium, Low) per skill.
+10. `learning_resources`: Bahan ajar kurasi (dokumentasi, tutorial, kursus).
+11. `learning_plans`    : Kurikulum remedial 4-minggu per peran target.
+12. `learning_plan_items`: Milestone mingguan per skill dengan status centang.
+
+2.3 Hasil Pengujian Kualitas Perangkat Lunak (QA)
+- Pengujian Otomatis PyTest : 38 Passed dari 38 Tests (100% Pass Rate).
+  Mencakup otentikasi JWT, hash PBKDF2, right-to-be-forgotten, isolasi peran, 
+  matriks gap coverage, regex collision checks, dan integrasi API eksternal.
+- Evaluasi Komparatif Korpus (15 Lowongan Industri):
+  * Rule-Based Baseline : Precision 98.63%, Recall 91.14%, Micro F1 94.74%.
+  * Semantic TF-IDF     : Precision 80.85%, Recall 96.20%, Micro F1 87.86%.
+
+
+================================================================================
+BAGIAN 3: EVALUASI KRITIS SISTEM (KELEBIHAN, KELEMAHAN & GAP)
+================================================================================
+
+3.1 Kelebihan Sistem Saat Ini (Strengths)
+1. Keandalan & Presisi Tinggi: Metode kamus normalisasi menghasilkan presisi 
+   hampir sempurna (98.6%), menghilangkan bahaya halusinasi rekomendasi.
+2. Responsivitas Sangat Cepat: Waktu komputasi gap analysis di bawah 15 milidetik 
+   karena logika deterministik tanpa beban inferensi LLM berat.
+3. Transparansi Formula Penuh: Pengguna dapat mengaudit setiap persentase skor 
+   melalui visual breakdown modal yang menampilkan pembilang, penyebut, dan bobot.
+4. Kepatuhan Regulasi Nyata: Fitur "Right to be Forgotten" menghapus akun dan data 
+   terkait secara fisik (hard-delete cascade), sesuai UU PDP No. 27/2022.
+5. Verifikasi Bukti Riil: Integrasi GitHub API v3 mencegah mahasiswa hanya sekadar 
+   mengklaim keahlian tanpa portofolio kode nyata.
+
+3.2 Kelemahan & Keterbatasan Sistem (Weaknesses & Limitations)
+1. Basis Data Masih Lokal: Menggunakan SQLite lokal berkas tunggal (`skillgap.db`). 
+   Belum siap untuk konkurensi ratusan pengguna aktif secara simultan.
+2. Proses Asinkron Masih In-Process: Panggilan eksternal ke GitHub dan API lowongan 
+   masih berjalan di dalam worker FastAPI utama. Jika API eksternal mengalami latensi, 
+   request pengguna dapat tertahan tanpa background task queue mandiri.
+3. Batasan Rate-Limit GitHub: Audit repositori masih menggunakan panggilan publik 
+   tanpa token OAuth pengguna, sehingga dibatasi 60 request per jam per IP.
+4. Input Portofolio Masih Berupa Link Repositori: Belum dapat mem-parsing file 
+   CV/Resume (format PDF atau DOCX) secara otomatis menjadi profil keterampilan.
+5. Antarmuka Web Masih Vanilla JS: Meskipun cepat dan ringan, kode antarmuka di 
+   `frontend/app.js` sudah mencapai 66 KB dalam satu berkas, menjadikannya rentan 
+   terhadap masalah keterpeliharaan (*maintainability*) jika fitur terus bertambah.
+6. Belum Tersedia Dasbor Institusi/Kampus: Sistem berfokus 100% pada mahasiswa 
+   individual, belum memiliki peran Akun Dosen/Kaprodi/Career Center untuk memantau 
+   kesiapan angkatan mahasiswa secara agregat.
+
+
+================================================================================
+BAGIAN 4: KEBUTUHAN PROYEK UNTUK PENGEMBANGAN LANJUTAN
+================================================================================
+
+Untuk membawa proyek ini dari status MVP Akademik menjadi platform produksi 
+skala kampus atau komersial, berikut adalah daftar kebutuhan yang harus dipenuhi:
+
+4.1 Kebutuhan Infrastruktur & Arsitektur Cloud
+1. Managed Database: Migrasi dari SQLite ke PostgreSQL 16 (misalnya Supabase, 
+   Neon, AWS RDS, atau Railway PostgreSQL) dengan pooling koneksi PgBouncer.
+2. Background Job & Message Broker: Implementasi Redis + Celery / ARQ / BullMQ 
+   untuk menangani:
+   - Sinkronisasi periodik lowongan pasar kerja (cron job setiap 6 jam).
+   - Verifikasi repositori GitHub asinkron dengan webhook notifikasi.
+3. Penyimpanan Bukti Berkas (Object Storage): AWS S3 / Cloudflare R2 / MinIO 
+   untuk menampung berkas sertifikat kelulusan kursus (PDF/JPG) bagi keterampilan 
+   yang tidak memiliki repositori GitHub (misal: sertifikat SQL atau AWS).
+4. CI/CD & Monitoring:
+   - GitHub Actions pipeline: Linting (Ruff/Flake8), PyTest, Trivy Security Scan.
+   - Observabilitas: Sentry untuk error logging, Prometheus + Grafana untuk metrik API.
+
+4.2 Kebutuhan Fitur & Rekayasa Perangkat Lunak
+1. Modul Parser CV/Resume Otomatis (PDF to Skills):
+   - Layanan ekstraksi teks dari PDF menggunakan PyMuPDF / pdfplumber.
+   - Pemanfaatan regex SkillNormalizer yang sudah ada untuk mengonversi teks CV 
+     menjadi profil user_skills dalam 1-klik.
+2. Sistem Autentikasi OAuth 2.0 Penuh:
+   - "Login with Google" (khusus email kampus .ac.id).
+   - "Login with GitHub" yang otomatis menyimpan token untuk menghindari rate-limit 
+     dan menarik repositori mahasiswa secara instan.
+3. Hybrid AI Recommender (LLM Guardrailed Guidance):
+   - Mempertahankan kalkulasi skor pada GapAnalyzer deterministik (Rule-Based).
+   - Menggunakan LLM (Claude API / Gemini API) HANYA untuk menyusun narasi saran 
+     pembelajaran mingguan yang dipersonalisasi berdasarkan gap prioritas tertinggi.
+4. Dasbor Career Center Kampus (Multi-Tenancy):
+   - Akun Admin Perguruan Tinggi: Heatmap kesiapan angkatan, kompetensi paling 
+     banyak hilang pada kurikulum, ekspor laporan akreditasi program studi.
+
+4.3 Kebutuhan Tim & Peran Pengembang
+- 1 Backend Engineer (FastAPI, PostgreSQL, Redis, Celery).
+- 1 Frontend / Fullstack Engineer (Next.js 14 / React, Tailwind CSS, TypeScript).
+- 1 UI/UX Product Designer (Figma Design System, User Testing, Prototyping).
+- 1 QA / AI Engineer (Evaluasi benchmark, kurasi korpus lowongan, prompt engineering).
+
+
+================================================================================
+BAGIAN 5: SPESIFIKASI LENGKAP DESAIN UI/UX (DESIGN SYSTEM & USER FLOW)
+================================================================================
+
+5.1 Filosofi Desain UI/UX
+- "Clarity Over Mystery" : Setiap skor kesiapan harus dapat dibedah asal-usulnya. 
+  Tidak ada animasi lingkaran persentase tanpa tombol penjelas formula.
+- "Actionable Empathy"  : Mahasiswa semester akhir rentan merasa cemas (*imposter 
+  syndrome*) ketika melihat banyak skill yang belum dikuasai. Desain harus 
+  mengedepankan nada membangun, membagi beban ke dalam milestone kecil 4 minggu, 
+  dan menonjolkan keahlian yang sudah berhasil dicocokkan.
+- "Professional Academic Aesthetic": Perpaduan estetika perkakas modern (ala 
+  Linear, Raycast, GitHub) dengan formalitas akademik yang rapi saat dicetak.
+
+5.2 Design System & Visual Tokens
+
+A. Palet Warna (Color Palette):
+- Primary (Brand Identity - Karir & Kecerdasan):
+  * Deep Indigo: #4F46E5 (Indigo 600) - Tombol utama, active tab, brand logo.
+  * Slate Dark : #0F172A (Slate 900) - Teks heading, sidebar header.
+- Secondary (Pertumbuhan & Keterampilan):
+  * Cyan / Teal: #0D9488 (Teal 600) - Indikator progres, tag teknologi.
+- Semantic Status Colors:
+  * Matched (Sukses/Tercapai)      : Emerald (#059669 / Emerald 600, Bg: #ECFDF5)
+  * Needs Verification (Perhatian) : Amber (#D97706 / Amber 600, Bg: #FFFBEB)
+  * Missing Gap (Kurang/Kritis)    : Rose/Crimson (#E11D48 / Rose 600, Bg: #FFF1F2)
+  * Mandatory Badge                : Indigo Tint (#EEF2FF, Text: #4338CA)
+  * Preferred Badge                : Slate Tint (#F1F5F9, Text: #475569)
+- Netral (Surfaces & Background):
+  * App Background   : #F8FAFC (Slate 50)
+  * Card Surface     : #FFFFFF (Pure White)
+  * Border Divider   : #E2E8F0 (Slate 200)
+  * Text Muted / Sub : #64748B (Slate 500)
+
+B. Tipografi (Typography Scale):
+- Font Family: `Inter`, `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `sans-serif`.
+- Code / Token Font: `JetBrains Mono`, `Fira Code`, `monospace`.
+- Skala Ukuran:
+  * H1 / Page Title      : 28px (Bold, tracking-tight, Line Height 36px)
+  * H2 / Section Title   : 20px (Semi-bold, Line Height 28px)
+  * H3 / Card Title      : 16px (Semi-bold, Line Height 24px)
+  * Body Regular         : 14px (Regular, Line Height 20px)
+  * Small / Badge Text   : 12px (Medium, Line Height 16px)
+  * Stat Number / Score  : 36px (Extra-bold, tracking-tight)
+
+C. Radius Sudut & Bayangan (Border Radius & Shadows):
+- Radius Kartu         : `rounded-2xl` (16px) untuk kartu besar, `rounded-xl` (12px) 
+                         untuk kartu modular.
+- Radius Tombol/Input  : `rounded-lg` (8px).
+- Box Shadow           : `shadow-sm` untuk kartu default, `shadow-md` untuk hover card, 
+                         `shadow-2xl` untuk dialog modal.
+
+5.3 Peta Alur Pengguna (User Journey Map)
+Alur pengguna dirancang linear namun fleksibel:
+1. Registrasi / Masuk (Login):
+   Input email & sandi -> Validasi PBKDF2 -> Terbit JWT token -> Masuk dashboard.
+2. Pengisian Profil Keterampilan (Tab 1):
+   Pilih skill dari katalog 29 kanonis -> Tentukan level kemahiran (1, 2, atau 3) -> 
+   Masukkan link repositori GitHub -> Klik "Audit GitHub" -> Status otomatis 
+   berubah menjadi "Verified Evidence" jika artefak kode terdeteksi.
+3. Pemilihan Karir Target (Tab 2):
+   Pilih "Junior Backend Developer" (atau Frontend / Data Analyst) -> Lihat daftar 
+   keahlian wajib vs diutamakan -> Opsi: Pantau lowongan pasar kerja live.
+4. Eksekusi Analisis Kesenjangan (Tab 3):
+   Sistem menjalankan GapAnalyzer deterministik -> Tampil kartu skor Simple Coverage 
+   dan Weighted Coverage -> Pengguna dapat klik "Bongkar Formula Transparan" untuk 
+   melihat perhitungannya -> Pengguna memfilter daftar gap prioritas Tinggi/Sedang.
+5. Eksekusi Remediasi Belajar (Tab 4):
+   Buka roadmap 4 minggu -> Pelajari materi -> Buka artikel tutorial Dev.to 
+   langsung di kartu -> Centang capaian mingguan.
+6. Penyerahan Laporan Akademik:
+   Klik "Cetak Laporan Kesiapan Akademik" di Tab 3 -> Tampilan otomatis beralih ke 
+   tata letak formal A4 siap cetak PDF dengan kolom tanda tangan dosen pembimbing.
+
+5.4 Rincian Wireframe & Spesifikasi Antarmuka Layar (Screen-by-Screen)
+
+LAYAR 1: DASHBOARD & PROFIL KOMPETENSI (Tab 1)
+- Header Bar:
+  Logo SkillGap Analyzer, pill indikator target karir ("Junior Backend Developer"), 
+  status login pengguna ("Rian"), dan menu setelan akun (termasuk tombol UU PDP 
+  "Hapus Akun Permanen").
+- Bagian Kiri (Form Input Cepat):
+  Dropdown pencarian skill dengan auto-complete, radio group level kemahiran 
+  (Level 1: Konsep, Level 2: Praktisi, Level 3: Mahir), input URL repositori bukti.
+- Bagian Kanan (Daftar Skill Pengguna Aktif):
+  Grid kartu skill dengan badge kategori, bintang indikator level, tautan bukti 
+  eksternal, tombol "Audit GitHub" dengan status badge animasi (Pending / Verified), 
+  dan tombol hapus skill.
+
+LAYAR 2: KATALOG POSISI & PASAR KERJA (Tab 2)
+- Header Tab:
+  Selector 3 peran karir (Backend, Frontend, Data Analyst) dalam bentuk pill tab besar.
+- Toolbar:
+  Search bar pencarian lowongan, tombol sinkronisasi "Pantau Lowongan Live (API)".
+- Kartu Detail Posisi:
+  Deskripsi ringkas peran, ringkasan jumlah skill wajib vs diutamakan, tag chip 
+  berwarna untuk masing-masing kompetensi.
+- Modal Lowongan Live:
+  Daftar lowongan kerja aktual hasil tarikan Himalayas & FreeHire lengkap dengan 
+  nama perusahaan, lokasi, rentang gaji (jika ada), dan tombol "Simpan ke Korpus".
+
+LAYAR 3: MESIN ANALISIS KESENJANGAN & KESIAPAN (Tab 3 - Core Screen)
+- Kartu Ringkasan Eksekutif (Atas):
+  Grid 2 Kolom menampilkan:
+  * Kartu 1: Skor Simple Coverage (misal: 66.7%) + progress bar + rasio skill matched.
+  * Kartu 2: Skor Weighted Coverage (misal: 72.2%) + bobot wajib w=2 vs diutamakan w=1.
+  * Tombol Aksi: "Bongkar Formula Transparan" (Membuka modal matematika interaktif) 
+    dan "Cetak Laporan Akademik" (Membuka print preview).
+- Filter Kategori & Status (Tengah):
+  Pill filter: [Semua], [Matched], [Needs Verification], [Missing Gap], [Prioritas Tinggi].
+- Tabel Analisis Kesenjangan (Bawah):
+  Kolom: Keterampilan, Kategori, Tingkat Kebutuhan (Mandatory/Preferred), Level Anda, 
+  Status Evaluasi, Prioritas Aksi, Rekomendasi Langkah.
+
+LAYAR 4: ROADMAP BELAJAR 4-MINGGU TERARAH (Tab 4)
+- Timeline Vertikal Interaktif:
+  * Minggu 1: Fondasi Bahasa & Framework (Target: Menyelesaikan gap prioritas tinggi).
+  * Minggu 2: Basis Data & Arsitektur API (Target: ORM, Migration, Indexing).
+  * Minggu 3: Keamanan & Pengujian Otomatis (Target: JWT, PyTest, Docker).
+  * Minggu 4: Integrasi Proyek Akhir & Portofolio Repositori.
+- Setiap Item Milestone Menyediakan:
+  Checkbox centang penyelesaian (menyimpan ke tabel `learning_plan_items`), 
+  tautan dokumentasi resmi, dan tombol "Baca Panduan Komunitas di Dev.to" yang 
+  menampilkan artikel terpopuler.
+
+LAYAR 5: MODAL RINCIAN FORMULA TRANSPARAN (Explainability Modal)
+- Header: "Bedah Transparansi Perhitungan Skor Kesiapan"
+- Kotak Formula 1 (Simple Coverage):
+  Menampilkan rumus matematika KaTeX: (Matched / Total Required) x 100%
+  Menampilkan substitusi angka aktual pengguna: (8 / 12) x 100% = 66.67%
+- Kotak Formula 2 (Weighted Coverage):
+  Menampilkan rumus: (Total Bobot Matched / Total Bobot Kebutuhan) x 100%
+  Menampilkan tabel rincian pembobotan: Skill Mandatory bernilai 2, Preferred bernilai 1.
+- Disclaimer Akademik:
+  Catatan kaki transparan: "Skor ini merefleksikan cakupan kompetensi teridentifikasi 
+  secara matematis, bukan jaminan penerimaan kerja."
+
+LAYAR 6: DOKUMEN CETAK RESMI (@media print - Academic Readiness Report)
+- Desain tata letak A4 monokrom dan aksen gelap formal.
+- Header resmi surat akademik (Kop dokumen Capstone / Jurusan Informatika).
+- Data identitas mahasiswa (Nama, NIM, Program Studi, Tanggal Evaluasi).
+- Tabel hasil audit kompetensi komprehensif.
+- Kolom legalitas tanda tangan ganda: Mahasiswa Yang Dinilai dan Dosen Pembimbing/Penguji.
+
+5.5 Pedoman Aksesibilitas (WCAG 2.1 Level AA) & Responsivitas
+1. Rasio Kontras Teks:
+   - Teks normal pada latar belakang putih memiliki rasio kontras >= 4.5:1 (Slate 900 
+     dan Slate 700 memenuhi rasio > 7:1).
+   - Teks badge warna (Emerald, Amber, Rose) menggunakan kombinasi warna gelap 
+     di atas latar belakang pastel 50/100 (misal: Emerald 800 di atas Emerald 50).
+2. Keyboard Navigasi Penuh:
+   - Seluruh tombol, input formulir, dan tab navigasi dapat diakses menggunakan 
+     tombol `Tab`, `Enter`, dan `Space`.
+   - Focus ring tegas (`focus:ring-2 focus:ring-indigo-500 focus:outline-none`).
+3. Responsivitas Layar (Breakpoints):
+   - Mobile (< 640px)   : Tata letak kartu tunggal vertikal, floating action button, 
+                          navigasi tab bawah.
+   - Tablet (640-1024px): Grid 2 kolom, tabel scroll horizontal dengan freeze header.
+   - Desktop (> 1024px) : Dashboard layar penuh dengan sidebar / topbar terstruktur.
+
+
+================================================================================
+BAGIAN 6: INSTRUKSI KHUSUS PENGGUNAAN PROMPTS UNTUK CLAUDE AI
+================================================================================
+
+Ketika Anda memberikan file ini kepada Claude AI, Anda dapat menyertakan instruksi 
+berikut sesuai kebutuhan task yang ingin Anda kerjakan:
+
+[CONTOH PROMPT UNTUK CLAUDE AI]
+--------------------------------------------------------------------------------
+"Halo Claude, saya melampirkan berkas BRIEFING_DAN_EVALUASI_PROYEK_CLAUDE_AI.txt 
+dan arsip skillgap_analyzer_project.zip yang berisi seluruh source code proyek 
+SkillGap Analyzer (FastAPI + Vanilla JS SPA + React Native Expo).
+
+Tolong pelajari seluruh dokumen spesifikasi dan evaluasi tersebut. Saat ini saya 
+ingin Anda membantu saya untuk:
+[PILIH SALAH SATU ATAU KOMBINASIKAN]:
+1. [FRONTEND UPGRADE]: Merancang ulang frontend SPA saat ini menjadi aplikasi 
+   Next.js 14 (App Router) + TypeScript + Tailwind CSS + shadcn/ui dengan 
+   menerapkan seluruh spesifikasi Design System pada Bagian 5.
+2. [BACKEND & CLOUD]: Membuatkan konfigurasi migrasi dari SQLite ke PostgreSQL 16 
+   lengkap dengan Alembic migration script dan task queue asinkron menggunakan 
+   Redis + Celery untuk sinkronisasi live jobs.
+3. [AI RESUME PARSER]: Membuatkan modul PDF CV parser menggunakan Python yang 
+   dapat mengekstrak teks riwayat hidup dan memetakannya langsung ke 29 skill 
+   kanonis kita menggunakan SkillNormalizer.
+4. [FIGMA / UI TOKENS]: Membuatkan spesifikasi variabel CSS dan token JSON untuk 
+   diimpor ke Figma Tokens sesuai dengan palet warna dan tipografi di Bagian 5.
+
+Tolong berikan respons terstruktur, kode produksi yang bersih, dan penjelasan 
+langkah demi langkah."
+--------------------------------------------------------------------------------
+
+================================================================================
+                    AKHIR DOKUMEN BRIEFING & EVALUASI
+                   PROYEK AKHIR: SKILLGAP ANALYZER v1.0
+================================================================================

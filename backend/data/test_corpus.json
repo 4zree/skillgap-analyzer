@@ -1,0 +1,137 @@
+[
+  {
+    "id": "JD-01",
+    "company_type": "Fintech Startup",
+    "title": "Junior Backend Engineer",
+    "text": "Kami mencari Junior Backend Engineer untuk bergabung dengan tim core banking kami. Kualifikasi: Memiliki pemahaman kuat tentang pemrograman Python. Berpengalaman membangun RESTful API dengan FastAPI. Menguasai basis data relasional PostgreSQL termasuk query join dan indexing. Terbiasa menggunakan Git untuk kolaborasi tim. Memahami konsep OOP dan clean code. Nilai tambah jika familiar dengan Docker container dan Redis cache.",
+    "annotator_a_skills": ["SKL-01", "SKL-02", "SKL-03", "SKL-04", "SKL-05", "SKL-06", "SKL-08", "SKL-09"],
+    "annotator_b_skills": ["SKL-01", "SKL-02", "SKL-03", "SKL-04", "SKL-05", "SKL-06", "SKL-08", "SKL-09"],
+    "gold_truth_skills": ["SKL-01", "SKL-02", "SKL-03", "SKL-04", "SKL-05", "SKL-06", "SKL-08", "SKL-09"]
+  },
+  {
+    "id": "JD-02",
+    "company_type": "Software House",
+    "title": "Junior Python Developer",
+    "text": "Dibutuhkan Junior Python Developer untuk proyek otomasi dan microservice. Syarat: Lulusan baru Teknik Informatika dipersilakan melamar. Menguasai sintaks dasar Python 3. Mampu membuat REST API yang aman menggunakan autentikasi JWT token dan password hashing. Terbiasa menggunakan ORM seperti SQLAlchemy untuk migrasi skema database. Mampu bekerja di lingkungan terminal Linux dan bash command line.",
+    "annotator_a_skills": ["SKL-01", "SKL-04", "SKL-07", "SKL-11", "SKL-12"],
+    "annotator_b_skills": ["SKL-01", "SKL-04", "SKL-07", "SKL-11", "SKL-12"],
+    "gold_truth_skills": ["SKL-01", "SKL-04", "SKL-07", "SKL-11", "SKL-12"]
+  },
+  {
+    "id": "JD-03",
+    "company_type": "Edutech Scale-up",
+    "title": "Backend Developer (Entry Level / Internship)",
+    "text": "Program magang dan full-time junior backend developer. Tanggung jawab: Mengembangkan API backend untuk platform pembelajaran digital. Kebutuhan teknis: Memahami konsep dasar web services dan arsitektur REST. Menguasai database Postgres atau MySQL. Wajib familiar dengan Git repository di GitHub. Nilai plus jika pernah menulis automated unit test dengan pytest dan memahami dasar-dasar containerisasi Docker.",
+    "annotator_a_skills": ["SKL-03", "SKL-04", "SKL-05", "SKL-08", "SKL-10"],
+    "annotator_b_skills": ["SKL-03", "SKL-04", "SKL-05", "SKL-08", "SKL-10"],
+    "gold_truth_skills": ["SKL-03", "SKL-04", "SKL-05", "SKL-08", "SKL-10"]
+  },
+  {
+    "id": "JD-04",
+    "company_type": "E-Commerce Enterprise",
+    "title": "Junior Backend API Specialist",
+    "text": "Membantu tim checkout dalam pemeliharaan layanan API. Kualifikasi: Pengalaman dengan framework Python modern (FastAPI / Flask). Pemahaman mendalam mengenai caching berkecepatan tinggi menggunakan Redis database. Kemampuan melakukan database migration dan modeling data relasional. Mengerti implementasi otorisasi dan otentikasi pengguna berbasis JSON Web Token (JWT). Berpengalaman dengan sistem kontrol versi Git.",
+    "annotator_a_skills": ["SKL-01", "SKL-02", "SKL-05", "SKL-07", "SKL-09", "SKL-11"],
+    "annotator_b_skills": ["SKL-01", "SKL-02", "SKL-05", "SKL-07", "SKL-09", "SKL-11"],
+    "gold_truth_skills": ["SKL-01", "SKL-02", "SKL-05", "SKL-07", "SKL-09", "SKL-11"]
+  },
+  {
+    "id": "JD-05",
+    "company_type": "Logistics Technology",
+    "title": "Junior Backend Engineer (Logistics)",
+    "text": "Kandidat akan bertanggung jawab atas sistem pelacakan pengiriman barang. Persyaratan: Menguasai prinsip Pemrograman Berorientasi Objek (PBO / OOP). Mampu menulis unit testing untuk memastikan kode minim bug sebelum rilis produksi. Terbiasa bekerja dengan basis data PostgreSQL untuk menyimpan transaksi logistik. Memahami cara deploy aplikasi menggunakan Dockerfile sederhana di server Linux Ubuntu.",
+    "annotator_a_skills": ["SKL-03", "SKL-06", "SKL-08", "SKL-10", "SKL-12"],
+    "annotator_b_skills": ["SKL-03", "SKL-06", "SKL-08", "SKL-10", "SKL-12"],
+    "gold_truth_skills": ["SKL-03", "SKL-06", "SKL-08", "SKL-10", "SKL-12"]
+  },
+  {
+    "id": "JD-06",
+    "company_type": "Digital Agency",
+    "title": "Junior Web Service Engineer",
+    "text": "Membangun endpoint integrasi untuk berbagai klien corporate web. Syarat: Menguasai pembuatan RESTful web services dengan Python. Berpengalaman dengan psql dan optimasi query relasional. Mampu menggunakan Git branching dan pull request dalam tim. Familiar dengan arsitektur microservices dan integrasi Redis untuk session storage.",
+    "annotator_a_skills": ["SKL-01", "SKL-03", "SKL-04", "SKL-05", "SKL-09"],
+    "annotator_b_skills": ["SKL-01", "SKL-03", "SKL-04", "SKL-05", "SKL-09"],
+    "gold_truth_skills": ["SKL-01", "SKL-03", "SKL-04", "SKL-05", "SKL-09"]
+  },
+  {
+    "id": "JD-07",
+    "company_type": "Healthtech Platform",
+    "title": "Junior Python / Backend Engineer",
+    "text": "Membantu pembuatan fitur konsultasi medis online. Kualifikasi: Memiliki pemahaman Python 3 yang solid. Mampu mengimplementasikan REST API menggunakan FastAPI. Memahami enkripsi data medis dan manajemen otentikasi login pengguna menggunakan bcrypt dan token JWT. Menguasai skema database migration dengan Alembic / SQLAlchemy. Nilai plus jika pernah mengoperasikan server CLI Linux.",
+    "annotator_a_skills": ["SKL-01", "SKL-02", "SKL-04", "SKL-07", "SKL-11", "SKL-12"],
+    "annotator_b_skills": ["SKL-01", "SKL-02", "SKL-04", "SKL-07", "SKL-11", "SKL-12"],
+    "gold_truth_skills": ["SKL-01", "SKL-02", "SKL-04", "SKL-07", "SKL-11", "SKL-12"]
+  },
+  {
+    "id": "JD-08",
+    "company_type": "IoT & Smart Systems",
+    "title": "Junior Backend Data Collector",
+    "text": "Mengumpulkan telemetri perangkat IoT ke server backend. Syarat: Memahami bahasa pemrograman Python. Terbiasa mengelola in-memory caching Redis untuk data sensor real-time. Memahami penyimpanan relasional PostgreSQL. Familiar dengan Git version control. Nilai plus jika terbiasa membuat unit test pengujian unit otomatis dan konfigurasi kontainer Docker.",
+    "annotator_a_skills": ["SKL-01", "SKL-03", "SKL-05", "SKL-08", "SKL-09", "SKL-10"],
+    "annotator_b_skills": ["SKL-01", "SKL-03", "SKL-05", "SKL-08", "SKL-09", "SKL-10"],
+    "gold_truth_skills": ["SKL-01", "SKL-03", "SKL-05", "SKL-08", "SKL-09", "SKL-10"]
+  },
+  {
+    "id": "JD-09",
+    "company_type": "SaaS B2B",
+    "title": "Junior Cloud Backend Developer",
+    "text": "Membangun sistem backend B2B multi-tenant. Kualifikasi: Paham konsep Object Oriented Programming (OOP). Menguasai pembuatan REST API modular dengan FastAPI framework. Berpengalaman dengan database PostgreSQL dan pengelolaan migrasi database via ORM. Mengerti keamanan web dasar seperti hashing kata sandi dan manajemen session JWT. Terbiasa bekerja menggunakan terminal Linux.",
+    "annotator_a_skills": ["SKL-02", "SKL-03", "SKL-04", "SKL-06", "SKL-07", "SKL-11", "SKL-12"],
+    "annotator_b_skills": ["SKL-02", "SKL-03", "SKL-04", "SKL-06", "SKL-07", "SKL-11", "SKL-12"],
+    "gold_truth_skills": ["SKL-02", "SKL-03", "SKL-04", "SKL-06", "SKL-07", "SKL-11", "SKL-12"]
+  },
+  {
+    "id": "JD-10",
+    "company_type": "Media & Streaming Startup",
+    "title": "Backend Engineering Intern / Junior",
+    "text": "Kami mencari talenta muda yang bersemangat di bidang backend engineering. Kualifikasi: Memiliki pemahaman sintaks Python. Familiar dengan RESTful API architecture. Menggunakan Git VCS untuk kolaborasi kode. Memahami pengujian unit dengan py-test. Nilai tambah besar jika memahami kontainerisasi Docker dan caching performa tinggi.",
+    "annotator_a_skills": ["SKL-01", "SKL-04", "SKL-05", "SKL-08", "SKL-09", "SKL-10"],
+    "annotator_b_skills": ["SKL-01", "SKL-04", "SKL-05", "SKL-08", "SKL-10"],
+    "gold_truth_skills": ["SKL-01", "SKL-04", "SKL-05", "SKL-08", "SKL-10"]
+  },
+  {
+    "id": "JD-11",
+    "company_type": "GovTech Initiative",
+    "title": "Junior Backend Programmer",
+    "text": "Membangun layanan integrasi data kependudukan. Persyaratan: Mampu merancang antarmuka pertukaran data JSON berbasis protokol HTTP (API). Menyimpan rekam data pada sistem basis data tabel terelasi dengan query SQL kompleks (PostgreSQL). Menguasai pembungkusan aplikasi dalam wadah terisolasi (container virtualization) agar mudah dideploy. Terbiasa melakukan pengujian kode secara terisolasi sebelum push ke repositori.",
+    "annotator_a_skills": ["SKL-03", "SKL-04", "SKL-08", "SKL-10"],
+    "annotator_b_skills": ["SKL-03", "SKL-04", "SKL-08", "SKL-10"],
+    "gold_truth_skills": ["SKL-03", "SKL-04", "SKL-08", "SKL-10"]
+  },
+  {
+    "id": "JD-12",
+    "company_type": "E-Learning Platform",
+    "title": "Junior Web API Engineer",
+    "text": "Kandidat bertanggung jawab atas sinkronisasi nilai kuis siswa. Kualifikasi: Memahami bahasa pemrograman Python. Wajib menguasai pembuatan endpoint REST API dan keamanan login dengan token web berbasis tanda tangan digital (JWT). Menggunakan Git untuk versioning. Catatan: Pelamar tidak diwajibkan memahami Docker karena infrastruktur dikelola sepenuhnya oleh tim DevOps cloud.",
+    "annotator_a_skills": ["SKL-01", "SKL-04", "SKL-05", "SKL-07"],
+    "annotator_b_skills": ["SKL-01", "SKL-04", "SKL-05", "SKL-07"],
+    "gold_truth_skills": ["SKL-01", "SKL-04", "SKL-05", "SKL-07"]
+  },
+  {
+    "id": "JD-13",
+    "company_type": "Cybersecurity & Audit",
+    "title": "Junior Security Backend Specialist",
+    "text": "Fokus pada pengamanan akses API internal dan audit trail. Syarat: Menguasai Python dan FastAPI. Memahami mekanisme otentikasi aman termasuk enkripsi password satu arah dan proteksi token akses. Terbiasa memanipulasi basis data terstruktur Postgres dan migrasi skema tabel. Menguasai perintah navigasi konsol shell berbasis sistem operasi Unix/Linux.",
+    "annotator_a_skills": ["SKL-01", "SKL-02", "SKL-03", "SKL-07", "SKL-11", "SKL-12"],
+    "annotator_b_skills": ["SKL-01", "SKL-02", "SKL-03", "SKL-07", "SKL-11", "SKL-12"],
+    "gold_truth_skills": ["SKL-01", "SKL-02", "SKL-03", "SKL-07", "SKL-11", "SKL-12"]
+  },
+  {
+    "id": "JD-14",
+    "company_type": "AI & Data Solutions",
+    "title": "Junior Backend for Machine Learning",
+    "text": "Menghubungkan model kecerdasan buatan dengan aplikasi web klien. Persyaratan: Menguasai Python untuk backend service. Mampu menyajikan prediksi model melalui jalur komunikasi RESTful API. Memahami penyimpanan sementara pada RAM server berkecepatan tinggi untuk menyimpan hasil prediksi terakhir. Menguasai arsitektur berorientasi objek dalam merancang kode yang modular dan rapi.",
+    "annotator_a_skills": ["SKL-01", "SKL-04", "SKL-06", "SKL-09"],
+    "annotator_b_skills": ["SKL-01", "SKL-04", "SKL-06", "SKL-09"],
+    "gold_truth_skills": ["SKL-01", "SKL-04", "SKL-06", "SKL-09"]
+  },
+  {
+    "id": "JD-15",
+    "company_type": "Agritech Startup",
+    "title": "Backend Engineering Trainee",
+    "text": "Program pelatihan dan kerja intensif untuk lulusan baru. Materi kerja: Pemrograman backend modern, pembuatan query database PostgreSQL, kolaborasi tim menggunakan Git, dan otomasi pengujian perangkat lunak agar sistem irigasi pintar berjalan tanpa gangguan.",
+    "annotator_a_skills": ["SKL-03", "SKL-05", "SKL-10"],
+    "annotator_b_skills": ["SKL-03", "SKL-05", "SKL-10"],
+    "gold_truth_skills": ["SKL-03", "SKL-05", "SKL-10"]
+  }
+]

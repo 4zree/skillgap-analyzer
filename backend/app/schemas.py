@@ -1,0 +1,277 @@
+from pydantic import BaseModel, HttpUrl, Field, ConfigDict
+from typing import List, Optional, Dict, Any
+from datetime import datetime, date
+
+# --- Skill Schemas ---
+class SkillBase(BaseModel):
+    id: str
+    canonical_name: str
+    category: str
+    description: Optional[str] = None
+
+class SkillAliasBase(BaseModel):
+    alias_text: str
+    language: Optional[str] = "mixed"
+
+class LearningResourceBase(BaseModel):
+    id: int
+    title: str
+    resource_url: str
+    resource_type: str
+    difficulty: str
+    estimated_hours: int
+    model_config = ConfigDict(from_attributes=True)
+
+class SkillResponse(SkillBase):
+    aliases: List[SkillAliasBase] = []
+    learning_resources: List[LearningResourceBase] = []
+    model_config = ConfigDict(from_attributes=True)
+
+# --- User Skill Schemas ---
+class UserSkillCreate(BaseModel):
+    skill_input: str = Field(..., description="Bisa berupa nama kanonis atau alias (misal: 'postgres')")
+    self_assessed_level: int = Field(..., ge=0, le=4, description="Level kemahiran 0 s/d 4")
+    experience_notes: Optional[str] = None
+    evidence_url: Optional[str] = None
+
+class UserSkillUpdate(BaseModel):
+    self_assessed_level: Optional[int] = Field(None, ge=0, le=4)
+    experience_notes: Optional[str] = None
+    evidence_url: Optional[str] = None
+
+class UserSkillResponse(BaseModel):
+    id: int
+    user_id: int
+    skill_id: str
+    canonical_name: str
+    category: str
+    self_assessed_level: int
+    experience_notes: Optional[str]
+    evidence_url: Optional[str]
+    verification_status: str
+    updated_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+# --- Zero-Retention CV PDF Parser Schemas ---
+class CVExtractedSkillItem(BaseModel):
+    skill_id: str
+    canonical_name: str
+    category: str
+    already_in_profile: bool = False
+    suggested_level: int = 2
+
+class CVParseResponse(BaseModel):
+    filename: str
+    page_count: int
+    extracted_text_length: int
+    detected_skills: List[CVExtractedSkillItem]
+    detected_github_urls: List[str] = []
+    zero_retention_notice: str
+
+class CVBatchImportItem(BaseModel):
+    skill_id: str
+    self_assessed_level: int = Field(..., ge=1, le=4)
+    experience_notes: Optional[str] = None
+    evidence_url: Optional[str] = None
+
+class CVBatchImportRequest(BaseModel):
+    items: List[CVBatchImportItem] = Field(..., min_length=1, max_length=50)
+
+class CVBatchImportResponse(BaseModel):
+    imported_count: int
+    updated_count: int
+    skills: List[UserSkillResponse]
+
+# --- Job Role & Requirements ---
+class JobRoleSkillItem(BaseModel):
+    skill_id: str
+    canonical_name: str
+    category: str
+    importance_type: str
+    weight: int
+    description: Optional[str]
+
+class JobSourceResponse(BaseModel):
+    source_name: str
+    source_url: Optional[str]
+    collected_at: date
+    published_at: Optional[date]
+    source_notes: Optional[str]
+
+class JobRoleResponse(BaseModel):
+    id: int
+    title: str
+    seniority: str
+    description: Optional[str]
+    sector: Optional[str]
+    requirements: List[JobRoleSkillItem] = []
+    sources: List[JobSourceResponse] = []
+    model_config = ConfigDict(from_attributes=True)
+
+# --- Analysis Schemas ---
+class AnalysisRunRequest(BaseModel):
+    job_role_id: int = 1
+    method_name: Optional[str] = "Rule-Based Baseline"
+
+class CustomJDAnalysisRequest(BaseModel):
+    job_title: str = Field(..., min_length=2, max_length=150)
+    company: Optional[str] = Field(None, max_length=150)
+    job_description: str = Field(..., min_length=15, max_length=20000)
+    method_name: Optional[str] = "Rule-Based Baseline"
+
+class AnalysisResultDetail(BaseModel):
+    skill_id: str
+    canonical_name: str
+    category: str
+    result_status: str # 'Matched', 'Missing Gap', 'Needs Verification'
+    user_level: int
+    required_importance: str
+    weight: int
+    priority_level: str # 'High', 'Medium', 'Low', 'None'
+    explanation: str
+    evidence_url: Optional[str] = None
+    verification_status: Optional[str] = None
+
+class AnalysisRunResponse(BaseModel):
+    id: int
+    job_role_title: str
+    method_name: str
+    simple_coverage_score: float
+    weighted_coverage_score: float
+    total_matched_skills: int
+    total_gap_skills: int
+    created_at: datetime
+    details: List[AnalysisResultDetail]
+    coverage_breakdown: Optional[Dict[str, Any]] = None
+
+class CustomJDAnalysisResponse(BaseModel):
+    job_title: str
+    company: Optional[str] = None
+    method_name: str
+    extracted_skill_ids: List[str]
+    simple_coverage_score: float
+    weighted_coverage_score: float
+    total_matched_skills: int
+    total_gap_skills: int
+    created_at: datetime
+    details: List[AnalysisResultDetail]
+    coverage_breakdown: Optional[Dict[str, Any]] = None
+
+# --- Learning Plan Schemas ---
+class LearningPlanItemCreate(BaseModel):
+    skill_id: str
+    target_week: int = 1
+    resource_id: Optional[int] = None
+    completion_notes: Optional[str] = None
+
+class LearningPlanItemUpdate(BaseModel):
+    status: Optional[str] = None # 'To Do', 'In Progress', 'Completed'
+    completion_notes: Optional[str] = None
+    evidence_url: Optional[str] = None
+    sync_to_profile: bool = True
+
+class LearningPlanItemResponse(BaseModel):
+    id: int
+    skill_id: str
+    canonical_name: str
+    resource_title: Optional[str]
+    resource_url: Optional[str]
+    resource_type: Optional[str]
+    target_week: int
+    status: str
+    completion_notes: Optional[str]
+    evidence_url: Optional[str]
+    profile_synced: bool = False
+    synced_user_level: Optional[int] = None
+
+class LearningPlanResponse(BaseModel):
+    id: int
+    title: str
+    job_role_title: str
+    start_date: date
+    target_date: Optional[date]
+    status: str
+    items: List[LearningPlanItemResponse] = []
+    model_config = ConfigDict(from_attributes=True)
+
+# --- User & Auth Schemas (Fase 7: Security & Governance) ---
+class UserRegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=150)
+    email: str = Field(..., min_length=5, max_length=191)
+    password: str = Field(..., min_length=6, max_length=100)
+    target_career: Optional[str] = "Junior Backend Developer"
+
+class UserLoginRequest(BaseModel):
+    email: str
+    password: str
+
+class UserUpdateRequest(BaseModel):
+    name: Optional[str] = Field(None, min_length=2, max_length=150)
+    target_career: Optional[str] = Field(None, max_length=100)
+
+class UserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    target_career: str
+    is_active: Optional[int] = 1
+    created_at: datetime
+    updated_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    user: UserResponse
+
+class PrivacyPolicyResponse(BaseModel):
+    title: str
+    version: str
+    last_updated: str
+    disclaimer: str
+    data_retention_policy: str
+    user_rights: List[str]
+    anonymization_status: str
+
+# --- External API Integration Schemas ---
+class GitHubVerificationResponse(BaseModel):
+    is_valid: bool
+    owner: Optional[str] = None
+    repo: Optional[str] = None
+    confidence_score: int
+    status: str
+    primary_language: Optional[str] = None
+    is_fork: Optional[bool] = False
+    stars: Optional[int] = 0
+    last_pushed: Optional[str] = None
+    verified_artifacts: List[str] = []
+    message: str
+
+class LiveJobItem(BaseModel):
+    source_name: str
+    title: str
+    company: Optional[str] = None
+    url: str
+    description: Optional[str] = None
+    published_at: Optional[Any] = None
+    categories: List[str] = []
+
+class JobSyncResponse(BaseModel):
+    status: str
+    synced_jobs_count: int
+    role_title: str
+    extracted_skills_frequency: Dict[str, int] = {}
+    message: str
+
+class DevToArticleItem(BaseModel):
+    id: Optional[int] = None
+    title: str
+    description: Optional[str] = None
+    url: str
+    readable_publish_date: Optional[str] = None
+    reading_time_minutes: Optional[int] = None
+    tags: List[str] = []
+    reactions_count: Optional[int] = 0
+    author: Optional[str] = None
+

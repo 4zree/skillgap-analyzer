@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+skillgap.db
+backend/data/*.db
+
+# Secrets and environment variables
+.env
+
+# Generated binary / presentation / archive artifacts
+*.pptx
+*.docx
+*.zip
+extracted_template_media/
+
+# Testing cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node & Mobile
+node_modules/
+mobile/node_modules/
+mobile/.expo/
+.npm
+
+# OS / Editor
+.DS_Store
+Thumbs.db
