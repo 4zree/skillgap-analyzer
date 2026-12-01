@@ -6,7 +6,7 @@ from backend.app.database import get_db
 from backend.app.models import User, JobRole, Skill, UserSkill, AnalysisRun, AnalysisResult
 from backend.app.schemas import (
     AnalysisRunRequest, AnalysisRunResponse, AnalysisResultDetail,
-    CustomJDAnalysisRequest, CustomJDAnalysisResponse
+    CustomJDAnalysisRequest, CustomJDAnalysisResponse, CrossRoleFitItem
 )
 from backend.app.engine.gap_analyzer import evaluate_skill_gap
 from backend.app.engine.normalizer import SkillNormalizer
@@ -27,6 +27,29 @@ def _build_user_skills_payload(db: Session, user_id: int) -> List[dict]:
         }
         for us in user_skills_records
     ]
+
+def _compute_run_deltas(db: Session, user_id: int, job_role_id: int, current_run: AnalysisRun) -> dict:
+    """Menghitung selisih skor terhadap eksekusi analisis sebelumnya untuk posisi yang sama."""
+    prev_run = (
+        db.query(AnalysisRun)
+        .filter(
+            AnalysisRun.user_id == user_id,
+            AnalysisRun.job_role_id == job_role_id,
+            AnalysisRun.id < current_run.id,
+        )
+        .order_by(AnalysisRun.id.desc())
+        .first()
+    )
+    if not prev_run:
+        return {}
+    prev_simple = float(prev_run.simple_coverage_score)
+    prev_weighted = float(prev_run.weighted_coverage_score)
+    return {
+        "previous_simple_score": prev_simple,
+        "previous_weighted_score": prev_weighted,
+        "simple_delta": round(float(current_run.simple_coverage_score) - prev_simple, 2),
+        "weighted_delta": round(float(current_run.weighted_coverage_score) - prev_weighted, 2),
+    }
 
 @router.post("/run", response_model=AnalysisRunResponse, status_code=status.HTTP_201_CREATED)
 def execute_gap_analysis(
@@ -105,6 +128,7 @@ def execute_gap_analysis(
 
     db.commit()
     db.refresh(run_record)
+    deltas = _compute_run_deltas(db, current_user.id, job_role.id, run_record)
 
     return AnalysisRunResponse(
         id=run_record.id,
@@ -116,7 +140,8 @@ def execute_gap_analysis(
         total_gap_skills=run_record.total_gap_skills,
         created_at=run_record.created_at,
         details=detail_responses,
-        coverage_breakdown=eval_result.coverage_breakdown
+        coverage_breakdown=eval_result.coverage_breakdown,
+        **deltas
     )
 
 @router.post("/custom-jd", response_model=CustomJDAnalysisResponse)
@@ -298,6 +323,7 @@ def get_latest_analysis(
         "disclaimer": "Skor ini merefleksikan cakupan kompetensi teridentifikasi secara transparan, bukan jaminan penerimaan kerja."
     }
 
+    deltas = _compute_run_deltas(db, current_user.id, job_role_id, last_run)
     return AnalysisRunResponse(
         id=last_run.id,
         job_role_title=last_run.job_role.title,
@@ -308,5 +334,38 @@ def get_latest_analysis(
         total_gap_skills=last_run.total_gap_skills,
         created_at=last_run.created_at,
         details=detail_responses,
-        coverage_breakdown=breakdown
+        coverage_breakdown=breakdown,
+        **deltas
     )
+
+@router.get("/cross-role-fit", response_model=List[CrossRoleFitItem])
+def get_cross_role_fit(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Menghitung ringkasan kecocokan profil pengguna di seluruh posisi katalog secara deterministik."""
+    user_skills = _build_user_skills_payload(db, current_user.id)
+    roles = db.query(JobRole).order_by(JobRole.id.asc()).all()
+    results: List[CrossRoleFitItem] = []
+
+    for role in roles:
+        required_skills = [
+            {
+                "skill_id": jrs.skill.id,
+                "canonical_name": jrs.skill.canonical_name,
+                "category": jrs.skill.category,
+                "importance_type": jrs.importance_type,
+                "weight": jrs.weight,
+            }
+            for jrs in role.requirements
+        ]
+        eval_res = evaluate_skill_gap(required_skills, user_skills, method_name="Rule-Based Baseline")
+        results.append(CrossRoleFitItem(
+            job_role_id=role.id,
+            title=role.title,
+            simple_coverage_score=eval_res.simple_coverage,
+            weighted_coverage_score=eval_res.weighted_coverage,
+            total_matched_skills=eval_res.total_matched,
+            total_required_skills=len(required_skills),
+        ))
+    return results

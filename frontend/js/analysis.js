@@ -60,10 +60,29 @@ function renderAnalysisResults(data) {
   document.getElementById("scoreCardsContainer").classList.remove("hidden");
   document.getElementById("analysisDetailsSection").classList.remove("hidden");
 
-  // Numeric Scores
+  // Numeric Scores with Smooth Count-Up
   const totalReq = data.details ? data.details.length : 0;
-  document.getElementById("simpleScore").textContent = `${data.simple_coverage_score}%`;
+  animateCounter(document.getElementById("simpleScore"), data.simple_coverage_score, "%");
   document.getElementById("simpleScoreSub").textContent = `${data.total_matched_skills} dari ${totalReq} Keahlian Cocok`;
+
+  // Progress Delta Badges (Simple & Weighted)
+  const renderDeltaBadge = (elId, deltaVal, darkCard = false) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (deltaVal === null || deltaVal === undefined || Math.abs(deltaVal) < 0.01) {
+      el.classList.add("hidden");
+      return;
+    }
+    const isPositive = deltaVal > 0;
+    const sign = isPositive ? "+" : "";
+    const arrow = isPositive ? "↑" : "↓";
+    el.textContent = `${arrow} ${sign}${deltaVal}%`;
+    el.className = isPositive
+      ? (darkCard ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40" : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200")
+      : (darkCard ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40" : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200");
+  };
+  renderDeltaBadge("simpleDeltaBadge", data.simple_delta, false);
+  renderDeltaBadge("weightedDeltaBadge", data.weighted_delta, true);
 
   // Update Simple Coverage Progress Bar
   const simpleBar = document.getElementById("simpleProgressBar");
@@ -71,7 +90,7 @@ function renderAnalysisResults(data) {
     simpleBar.style.width = `${Math.min(Math.max(data.simple_coverage_score, 0), 100)}%`;
   }
 
-  document.getElementById("weightedScore").textContent = `${data.weighted_coverage_score}%`;
+  animateCounter(document.getElementById("weightedScore"), data.weighted_coverage_score, "%");
 
   // Circular Gauge Stroke Update
   const svgGauge = document.getElementById("svgGaugeBar");
@@ -90,7 +109,7 @@ function renderAnalysisResults(data) {
     const pct = data.weighted_coverage_score;
     if (pct >= 85) {
       badgeEl.textContent = "Siap Wawancara / Magang Penuh";
-      badgeEl.className = "mt-2.5 inline-flex items-center text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shadow-xs";
+      badgeEl.className = "mt-2.5 inline-flex items-center text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shadow-xs readiness-celebrate";
     } else if (pct >= 60) {
       badgeEl.textContent = "Kandidat Potensial (Progres Baik)";
       badgeEl.className = "mt-2.5 inline-flex items-center text-[10px] font-bold px-3 py-1 rounded-full bg-violet-500/30 text-violet-200 border border-violet-400/40 shadow-xs";
@@ -171,17 +190,21 @@ function renderAnalysisResults(data) {
         : `<span class="text-slate-400 italic text-[11px]">Belum dicatat</span>`;
 
       const rowBg = idx % 2 === 1 ? "bg-slate-50/40" : "bg-white";
+      const safeVerif = item.verification_status || (item.evidence_url ? "Evidence-Backed" : "Self-Reported");
 
       return `
-        <tr class="${rowBg} hover:bg-indigo-50/30 transition">
+        <tr onclick="toggleMatrixExplainRow(${idx})" class="${rowBg} hover:bg-indigo-50/40 transition cursor-pointer group" title="Klik untuk melihat penjelasan detail">
           <td class="py-3 px-3">
-            <span class="font-extrabold text-slate-900 text-xs">${item.canonical_name}</span>
+            <div class="flex items-center space-x-1.5">
+              <i id="matrixChevron-${idx}" class="fa-solid fa-chevron-right text-[9px] text-slate-400 group-hover:text-indigo-500 transition-transform"></i>
+              <span class="font-extrabold text-slate-900 text-xs">${item.canonical_name}</span>
+            </div>
           </td>
           <td class="py-3 px-3 text-slate-500 text-[11px] font-medium">${item.category}</td>
           <td class="py-3 px-3 text-center">${reqBadge}</td>
           <td class="py-3 px-3 text-center">${userLevelStr}</td>
           <td class="py-3 px-3 text-center">${statusBadge}</td>
-          <td class="py-3 px-3 text-right">
+          <td class="py-3 px-3 text-right" onclick="event.stopPropagation()">
             ${item.result_status !== 'Matched' ? (
               learningPlanSkillIds.has(item.skill_id) ? `
                 <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -199,9 +222,27 @@ function renderAnalysisResults(data) {
             `}
           </td>
         </tr>
+        <tr id="matrixExplainRow-${idx}" class="hidden bg-slate-50/80">
+          <td colspan="6" class="px-4 py-3 border-b border-slate-200/70">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-700">
+              <div class="space-y-1">
+                <p class="leading-relaxed"><strong class="text-slate-900">Analisis:</strong> ${item.explanation}</p>
+                <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                  <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-semibold">Status Bukti: ${safeVerif}</span>
+                  ${item.evidence_url ? `<a href="${item.evidence_url}" target="_blank" class="text-indigo-600 hover:underline font-mono-tech"><i class="fa-brands fa-github mr-1"></i>Lihat Repositori</a>` : ''}
+                </div>
+              </div>
+              <button type="button" onclick="openDevtoModal('${item.skill_id}', '${item.canonical_name}')" class="shrink-0 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold py-1 px-2.5 rounded-lg text-[10px] transition inline-flex items-center space-x-1">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Tutorial Dev.to</span>
+              </button>
+            </div>
+          </td>
+        </tr>
       `;
     }).join("");
   }
+  updateJourneyStepper();
 
   // Render High Priority Cards
   const highListEl = document.getElementById("highPriorityList");
@@ -435,20 +476,31 @@ function printReadinessReport() {
 }
 
 
+function toggleMatrixExplainRow(idx) {
+  const row = document.getElementById(`matrixExplainRow-${idx}`);
+  const chevron = document.getElementById(`matrixChevron-${idx}`);
+  if (!row) return;
+  const isHidden = row.classList.contains("hidden");
+  row.classList.toggle("hidden", !isHidden);
+  if (chevron) {
+    chevron.style.transform = isHidden ? "rotate(90deg)" : "rotate(0deg)";
+  }
+}
+
 // ============================================================================
 // CUSTOM JOB DESCRIPTION ANALYZER & LIVE JOB MATCHING
 // ============================================================================
 function toggleCustomJDPanel(forceOpen = null) {
-  const body = document.getElementById("customJDPanelBody");
+  const wrapper = document.getElementById("customJDPanelWrapper");
   const btn = document.getElementById("btnToggleCustomJD");
-  if (!body || !btn) return;
+  if (!wrapper || !btn) return;
 
-  const shouldOpen = forceOpen !== null ? forceOpen : body.classList.contains("hidden");
+  const shouldOpen = forceOpen !== null ? forceOpen : !wrapper.classList.contains("is-open");
   if (shouldOpen) {
-    body.classList.remove("hidden");
+    wrapper.classList.add("is-open");
     btn.innerHTML = `<i class="fa-solid fa-chevron-up text-[10px]"></i><span>Tutup Panel JD</span>`;
   } else {
-    body.classList.add("hidden");
+    wrapper.classList.remove("is-open");
     btn.innerHTML = `<i class="fa-solid fa-chevron-down text-[10px]"></i><span>Buka Panel JD Kustom</span>`;
   }
 }

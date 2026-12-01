@@ -3,11 +3,14 @@ function selectTargetRole(roleId) {
   
   [1, 2, 3].forEach(id => {
     const btn = document.getElementById(`roleBtn-${id}`);
+    const badge = document.getElementById(`roleFitBadge-${id}`);
     if (btn) {
       if (id === selectedRoleId) {
         btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-1.5 bg-emerald-600 text-white";
+        if (badge) badge.className = "bg-emerald-700/80 text-white text-[10px] px-1.5 py-0.2 rounded-full font-mono";
       } else {
         btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200";
+        if (badge) badge.className = "bg-slate-200 text-slate-600 text-[10px] px-1.5 py-0.2 rounded-full font-mono";
       }
     }
   });
@@ -73,6 +76,8 @@ async function loadJobRole(roleId = selectedRoleId) {
     const prefCountBadge = document.getElementById("catalogPrefCountBadge");
     if (prefCountBadge) prefCountBadge.textContent = `${preferred.length} Keahlian`;
 
+    loadCrossRoleFit();
+
     const breakdownSubEl = document.getElementById("jobRoleBreakdownSub");
     if (breakdownSubEl) breakdownSubEl.textContent = `(${mandatory.length} Wajib + ${preferred.length} Diutamakan)`;
 
@@ -112,6 +117,22 @@ async function loadJobRole(roleId = selectedRoleId) {
 }
 
 
+async function loadCrossRoleFit() {
+  try {
+    const res = await apiFetch(`${API_BASE}/analysis/cross-role-fit`);
+    if (!res.ok) return;
+    const fits = await res.json();
+    fits.forEach((f) => {
+      const badge = document.getElementById(`roleFitBadge-${f.job_role_id}`);
+      if (badge) {
+        badge.textContent = `${f.total_required_skills} Skill • ${Math.round(f.weighted_coverage_score)}% Fit`;
+      }
+    });
+  } catch (e) {
+    // Non-blocking preview enhancement
+  }
+}
+
 // --- Modal 5: Live Job Market (Himalayas & FreeHire) ---
 function openLiveJobsModal() {
   const modal = document.getElementById("liveJobsModal");
@@ -132,11 +153,13 @@ async function fetchLiveMarketJobs() {
   const q = queryInput ? queryInput.value.trim() : "backend";
 
   if (container) {
-    container.innerHTML = `
-      <div class="text-center py-10 text-slate-400 text-xs">
-        <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-500 block mb-2"></i>
-        Mengambil lowongan kerja live dari API...
-      </div>`;
+    container.innerHTML = Array.from({ length: 3 }).map(() => `
+      <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2">
+        <div class="h-3 w-20 rounded-full skeleton-shimmer"></div>
+        <div class="h-4 w-3/4 rounded-lg skeleton-shimmer"></div>
+        <div class="h-3 w-1/3 rounded-lg skeleton-shimmer"></div>
+      </div>
+    `).join("");
   }
 
   try {

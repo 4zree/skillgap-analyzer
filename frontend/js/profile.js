@@ -85,6 +85,15 @@ function handleLevelChange(level) {
     tag.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
     tag.textContent = "Diakui Matched (Expert)";
   }
+
+  const meterWrap = document.getElementById("levelMeterSegments");
+  if (meterWrap) {
+    const colorMap = { 1: "bg-slate-400", 2: "bg-sky-500", 3: "bg-indigo-600", 4: "bg-emerald-500" };
+    const activeColor = colorMap[lvl] || "bg-sky-500";
+    Array.from(meterWrap.children).forEach((seg, idx) => {
+      seg.className = `level-meter-bar ${idx < lvl ? activeColor : "bg-slate-200"}`;
+    });
+  }
 }
 
 // --- Live Normalizer Helper ---
@@ -142,6 +151,7 @@ async function loadUserSkills() {
     renderQuickChips();
     filterUserSkills();
     updateRadarChart(skills);
+    updateJourneyStepper();
 
   } catch (err) {
     showAlert(err.message, "error");

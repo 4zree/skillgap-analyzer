@@ -192,3 +192,82 @@ function showConfirmModal({ title = "Konfirmasi Tindakan", message = "Apakah And
   });
 }
 
+function animateCounter(element, targetVal, suffix = "%", duration = 550) {
+  if (!element) return;
+  const end = Number(targetVal) || 0;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || duration <= 0) {
+    element.textContent = `${end}${suffix}`;
+    return;
+  }
+
+  const start = parseFloat((element.textContent || "0").replace(/[^0-9.-]/g, "")) || 0;
+  if (Math.abs(end - start) < 0.01) {
+    element.textContent = `${end}${suffix}`;
+    return;
+  }
+
+  const startTime = performance.now();
+  const decimals = String(end).includes(".") ? 1 : 0;
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = start + (end - start) * eased;
+    element.textContent = `${t < 1 ? current.toFixed(decimals) : end}${suffix}`;
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function initModalDismissHandlers() {
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll('[id$="Modal"]:not(.hidden)').forEach((modal) => {
+      modal.classList.add("hidden");
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    const target = e.target;
+    if (target && target.id && target.id.endsWith("Modal") && !target.classList.contains("hidden")) {
+      target.classList.add("hidden");
+    }
+  });
+}
+
+function markAnalysisTabUpdated() {
+  const dot = document.getElementById("analysisSyncDot");
+  if (!dot) return;
+  dot.classList.remove("hidden");
+  setTimeout(() => dot.classList.add("hidden"), 5000);
+}
+
+function updateJourneyStepper() {
+  const hasSkills = userSkillsCache.length > 0;
+  const hasVerified = userSkillsCache.some(s => s.verification_status === "Verified" || s.verification_status === "Evidence-Backed");
+  const hasAnalysis = Boolean(latestAnalysisData && latestAnalysisData.details && latestAnalysisData.details.length > 0);
+  const hasRoadmap = learningPlanSkillIds.size > 0;
+
+  const steps = [
+    { id: "journeyStep1", done: hasSkills },
+    { id: "journeyStep2", done: hasVerified },
+    { id: "journeyStep3", done: hasAnalysis },
+    { id: "journeyStep4", done: hasRoadmap },
+  ];
+
+  steps.forEach((st) => {
+    const el = document.getElementById(st.id);
+    if (!el) return;
+    const iconEl = el.querySelector(".journey-step-icon");
+    if (st.done) {
+      el.className = "flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 transition cursor-pointer hover:bg-emerald-100 whitespace-nowrap";
+      if (iconEl) iconEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i>`;
+    } else {
+      el.className = "flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap";
+      if (iconEl) iconEl.innerHTML = `<i class="fa-regular fa-circle text-slate-400"></i>`;
+    }
+  });
+}
+

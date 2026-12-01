@@ -20,7 +20,7 @@
   <!-- Chart.js for Interactive Radar & Gauge Charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Custom Modern Colorful CSS -->
-  <link rel="stylesheet" href="/static/style.css?v=20261201">
+  <link rel="stylesheet" href="/static/style.css?v=20261202-1">
 </head>
 <body class="selection:bg-indigo-500 selection:text-white">
 
@@ -86,6 +86,7 @@
         <button onclick="switchTab('analysisTab')" id="nav-analysisTab" class="tab-btn inactive py-2 px-3.5 rounded-xl flex items-center space-x-1.5 whitespace-nowrap">
           <i class="fa-solid fa-chart-line text-xs text-violet-600"></i>
           <span>3. Analisis Gap</span>
+          <span id="analysisSyncDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-ping" title="Skor analisis baru saja diperbarui"></span>
           <span class="hidden xl:inline-flex ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-violet-100/80 text-violet-800 font-bold">Dual-Metric</span>
         </button>
         <button onclick="switchTab('roadmapTab')" id="nav-roadmapTab" class="tab-btn inactive py-2 px-3.5 rounded-xl flex items-center space-x-1.5 whitespace-nowrap">
@@ -103,7 +104,36 @@
   </header>
 
   <!-- Main Application Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Compact 4-Step Readiness Journey Bar -->
+    <div id="journeyStepper" class="no-print glass-surface px-3.5 py-2 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center space-x-1.5">
+        <i class="fa-solid fa-route text-indigo-600"></i>
+        <span>Alur Kesiapan:</span>
+      </span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="switchTab('profileTab')" id="journeyStep1" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap">
+          <span class="journey-step-icon"><i class="fa-regular fa-circle text-slate-400"></i></span>
+          <span>1. Input / Impor Skill</span>
+        </button>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 hidden sm:inline"></i>
+        <button type="button" onclick="switchTab('profileTab')" id="journeyStep2" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap">
+          <span class="journey-step-icon"><i class="fa-regular fa-circle text-slate-400"></i></span>
+          <span>2. Bukti Portofolio</span>
+        </button>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 hidden sm:inline"></i>
+        <button type="button" onclick="switchTab('analysisTab')" id="journeyStep3" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap">
+          <span class="journey-step-icon"><i class="fa-regular fa-circle text-slate-400"></i></span>
+          <span>3. Analisis Gap</span>
+        </button>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 hidden sm:inline"></i>
+        <button type="button" onclick="switchTab('roadmapTab')" id="journeyStep4" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap">
+          <span class="journey-step-icon"><i class="fa-regular fa-circle text-slate-400"></i></span>
+          <span>4. Roadmap Belajar</span>
+        </button>
+      </div>
+    </div>
 
     <!-- ALERT BANNER (Fallback notification bar) -->
     <div id="alertBox" class="hidden mb-6 p-4 rounded-2xl flex items-center justify-between text-xs font-medium shadow-xs transition-all">
@@ -244,6 +274,12 @@
                   <span id="levelDesc" class="font-bold text-sky-900">Level 2: Praktisi Terbimbing</span>
                 </div>
                 <span id="levelBadgeTag" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Diakui Matched</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1 mt-1.5" id="levelMeterSegments">
+                <div class="level-meter-bar bg-sky-500"></div>
+                <div class="level-meter-bar bg-sky-500"></div>
+                <div class="level-meter-bar bg-slate-200"></div>
+                <div class="level-meter-bar bg-slate-200"></div>
               </div>
 
               <p class="text-[11px] text-slate-500 mt-1.5 flex items-center">
@@ -419,17 +455,17 @@
           <button onclick="selectTargetRole(1)" id="roleBtn-1" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-1.5 bg-emerald-600 text-white">
             <i class="fa-solid fa-server text-[10px]"></i>
             <span>Junior Backend Developer</span>
-            <span class="bg-emerald-700/80 text-[10px] px-1.5 py-0.2 rounded-full font-mono">12 Skill / w=20</span>
+            <span id="roleFitBadge-1" class="bg-emerald-700/80 text-[10px] px-1.5 py-0.2 rounded-full font-mono">12 Skill / w=20</span>
           </button>
           <button onclick="selectTargetRole(2)" id="roleBtn-2" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
             <i class="fa-solid fa-palette text-[10px]"></i>
             <span>Junior Frontend Developer</span>
-            <span class="bg-slate-200 text-slate-600 text-[10px] px-1.5 py-0.2 rounded-full font-mono">10 Skill / w=16</span>
+            <span id="roleFitBadge-2" class="bg-slate-200 text-slate-600 text-[10px] px-1.5 py-0.2 rounded-full font-mono">10 Skill / w=16</span>
           </button>
           <button onclick="selectTargetRole(3)" id="roleBtn-3" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
             <i class="fa-solid fa-chart-line text-[10px]"></i>
             <span>Junior Data Analyst</span>
-            <span class="bg-slate-200 text-slate-600 text-[10px] px-1.5 py-0.2 rounded-full font-mono">10 Skill / w=16</span>
+            <span id="roleFitBadge-3" class="bg-slate-200 text-slate-600 text-[10px] px-1.5 py-0.2 rounded-full font-mono">10 Skill / w=16</span>
           </button>
         </div>
       </div>
@@ -632,7 +668,9 @@
           </div>
         </div>
 
-        <div id="customJDPanelBody" class="hidden p-5 sm:p-6 space-y-4 bg-white">
+        <div id="customJDPanelWrapper" class="accordion-grid">
+          <div class="accordion-inner">
+            <div id="customJDPanelBody" class="p-5 sm:p-6 space-y-4 bg-white">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="customJdTitle" class="block text-[11px] font-bold text-slate-700 mb-1">Judul Posisi Target <span class="text-rose-500">*</span></label>
@@ -663,6 +701,8 @@
               <span>Ekstrak & Analisis Gap JD Ini</span>
             </button>
           </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -681,7 +721,10 @@
           
           <div class="mt-4 flex items-center justify-between z-10">
             <div>
-              <span id="weightedScore" class="text-4xl sm:text-5xl font-extrabold text-white font-mono-tech tracking-tight">0%</span>
+              <div class="flex items-baseline space-x-2">
+                <span id="weightedScore" class="text-4xl sm:text-5xl font-extrabold text-white font-mono-tech tracking-tight">0%</span>
+                <span id="weightedDeltaBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+              </div>
               <p id="weightedScoreSub" class="text-xs text-indigo-200 mt-1 font-medium">Proporsi Bobot Persyaratan</p>
               <div id="readinessBadge" class="mt-2.5 inline-flex items-center text-[10px] font-bold px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">
                 Tahap Penilaian
@@ -724,7 +767,10 @@
             <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-lg border border-indigo-100 font-mono-tech">M / N</span>
           </div>
           <div class="mt-4">
-            <span id="simpleScore" class="text-4xl sm:text-5xl font-extrabold text-slate-900 font-mono-tech tracking-tight">0%</span>
+            <div class="flex items-baseline space-x-2">
+              <span id="simpleScore" class="text-4xl sm:text-5xl font-extrabold text-slate-900 font-mono-tech tracking-tight">0%</span>
+              <span id="simpleDeltaBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+            </div>
             <p id="simpleScoreSub" class="text-xs text-slate-600 mt-1 font-semibold">0 dari 12 Keahlian Cocok</p>
             <!-- Progress Bar -->
             <div class="w-full bg-slate-100 rounded-full h-2.5 mt-3 overflow-hidden border border-slate-200">
@@ -1806,13 +1852,13 @@
     </div>
   </div>
 
-  <script src="/static/js/state.js?v=20261201-3"></script>
-  <script src="/static/js/auth.js?v=20261201-3"></script>
-  <script src="/static/js/profile.js?v=20261201-3"></script>
-  <script src="/static/js/catalog.js?v=20261201-3"></script>
-  <script src="/static/js/analysis.js?v=20261201-3"></script>
-  <script src="/static/js/roadmap.js?v=20261201-3"></script>
-  <script src="/static/js/neo4j.js?v=20261201-3"></script>
-  <script src="/static/app.js?v=20261201-3"></script>
+  <script src="/static/js/state.js?v=20261202-1"></script>
+  <script src="/static/js/auth.js?v=20261202-1"></script>
+  <script src="/static/js/profile.js?v=20261202-1"></script>
+  <script src="/static/js/catalog.js?v=20261202-1"></script>
+  <script src="/static/js/analysis.js?v=20261202-1"></script>
+  <script src="/static/js/roadmap.js?v=20261202-1"></script>
+  <script src="/static/js/neo4j.js?v=20261202-1"></script>
+  <script src="/static/app.js?v=20261202-1"></script>
 </body>
 </html>

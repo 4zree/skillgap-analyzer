@@ -143,6 +143,18 @@ class AnalysisRunResponse(BaseModel):
     created_at: datetime
     details: List[AnalysisResultDetail]
     coverage_breakdown: Optional[Dict[str, Any]] = None
+    previous_simple_score: Optional[float] = None
+    previous_weighted_score: Optional[float] = None
+    simple_delta: Optional[float] = None
+    weighted_delta: Optional[float] = None
+
+class CrossRoleFitItem(BaseModel):
+    job_role_id: int
+    title: str
+    simple_coverage_score: float
+    weighted_coverage_score: float
+    total_matched_skills: int
+    total_required_skills: int
 
 class CustomJDAnalysisResponse(BaseModel):
     job_title: str

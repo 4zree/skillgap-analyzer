@@ -27,6 +27,7 @@ function switchTab(tabId) {
 
 // Initial Boot Sequence
 document.addEventListener("DOMContentLoaded", () => {
+  initModalDismissHandlers();
   loadUserProfile();
   loadUserSkills();
   loadJobRole();

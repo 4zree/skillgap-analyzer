@@ -22,9 +22,14 @@ async function loadLearningPlan(roleId = selectedRoleId) {
     const completedCount = plan.items.filter(i => i.status === "Completed").length;
     const pct = Math.round((completedCount / plan.items.length) * 100);
 
-    document.getElementById("roadmapProgressPct").textContent = `${pct}% Selesai`;
+    const pctEl = document.getElementById("roadmapProgressPct");
+    if (pctEl) {
+      pctEl.textContent = `${pct}% Selesai`;
+      pctEl.classList.toggle("readiness-celebrate", pct === 100);
+    }
     document.getElementById("roadmapProgressBar").style.width = `${pct}%`;
     document.getElementById("roadmapItemsCount").textContent = `${plan.items.length} Modul Terjadwal (${completedCount} Selesai)`;
+    updateJourneyStepper();
 
     container.innerHTML = plan.items.map((item) => {
       const statusBadges = {
@@ -130,6 +135,7 @@ async function handleUpdatePlanItemStatus(itemId, newStatus) {
     if (data.profile_synced) {
       await loadUserSkills();
       await handleRunAnalysis(true);
+      markAnalysisTabUpdated();
       showToast(
         `Modul "${data.canonical_name}" selesai! Profil skill disinkronkan ke Level ${data.synced_user_level} dan analisis Tab 3 diperbarui.`,
         "success",
@@ -204,11 +210,13 @@ async function openDevtoModal(skillId, skillName) {
   modal.classList.remove("hidden");
 
   if (container) {
-    container.innerHTML = `
-      <div class="text-center py-10 text-slate-400 text-xs">
-        <i class="fa-solid fa-spinner fa-spin text-2xl text-indigo-500 block mb-2"></i>
-        Memuat artikel tutorial dari Dev.to...
-      </div>`;
+    container.innerHTML = Array.from({ length: 3 }).map(() => `
+      <div class="p-3 rounded-2xl border border-slate-200 bg-white space-y-2">
+        <div class="h-4 w-4/5 rounded-lg skeleton-shimmer"></div>
+        <div class="h-3 w-full rounded-lg skeleton-shimmer"></div>
+        <div class="h-2.5 w-1/2 rounded-lg skeleton-shimmer"></div>
+      </div>
+    `).join("");
   }
 
   try {
