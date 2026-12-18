@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # Stage 2: Production
 FROM python:3.11-slim as production
@@ -21,7 +21,6 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH=/root/.local/bin:$PATH \
     PYTHONPATH=/app \
     SQLITE_DB_PATH=/data/skillgap.db \
     PORT=8000
@@ -29,15 +28,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /data
+    && mkdir -p /data \
+    && chmod 777 /data
 
-# Salin package Python dari stage builder
-COPY --from=builder /root/.local /root/.local
+# Salin package Python ke /usr/local agar bisa diakses user non-root (HF Spaces)
+COPY --from=builder /install /usr/local
 
 # Salin kode aplikasi
 COPY backend /app/backend
 COPY frontend /app/frontend
 COPY run.py /app/run.py
+RUN chmod -R a+rX /app
 
 # Healthcheck endpoint (mengikuti variabel lingkungan PORT dinamis)
 HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \

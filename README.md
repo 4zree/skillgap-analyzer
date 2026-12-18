@@ -1,3 +1,13 @@
+---
+title: SkillGap Analyzer
+emoji: 🎯
+colorFrom: indigo
+colorTo: purple
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # SkillGap Analyzer v1.1.0
 
 Platform analisis kesenjangan keterampilan (*Skill Gap Analysis*) berbasis bukti untuk mahasiswa IT dan *fresh graduate* — memetakan profil kompetensi ke standar industri secara **deterministik, transparan, dan dapat diaudit** tanpa skor *black-box*.
