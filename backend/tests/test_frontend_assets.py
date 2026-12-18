@@ -18,9 +18,13 @@ def test_frontend_index_and_modular_js_assets_served():
         "/static/js/catalog.js",
         "/static/js/analysis.js",
         "/static/js/roadmap.js",
+        "/static/js/assessment.js",
         "/static/js/neo4j.js",
         "/static/app.js",
     ]
+    assert "skillAssessmentModal" in html
+    assert "assessHistoryWrap" in html
+    assert "moduleLessonModal" in html
     for script_path in expected_scripts:
         assert script_path in html
         js_res = client.get(script_path)

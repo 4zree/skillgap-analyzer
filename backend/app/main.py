@@ -4,12 +4,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from backend.app.config import settings
-from backend.app.database import engine, Base, SessionLocal
+from backend.app.database import engine, Base, SessionLocal, ensure_schema_migrations
 from backend.app.seed import seed_database
-from backend.app.routes import skills, user_skills, job_roles, analysis, learning_plans, auth, neo4j_graph
+from backend.app.routes import skills, user_skills, job_roles, analysis, learning_plans, auth, neo4j_graph, assessments
 
-# Pastikan tabel database tercipta
+# Pastikan tabel database tercipta & migrasi kolom baru aman
 Base.metadata.create_all(bind=engine)
+ensure_schema_migrations(engine)
 
 # Jalankan seeder data jika database masih kosong
 db_session = SessionLocal()
@@ -50,6 +51,7 @@ app.include_router(job_roles.router, prefix=settings.API_PREFIX)
 app.include_router(analysis.router, prefix=settings.API_PREFIX)
 app.include_router(learning_plans.router, prefix=settings.API_PREFIX)
 app.include_router(neo4j_graph.router, prefix=settings.API_PREFIX)
+app.include_router(assessments.router, prefix=settings.API_PREFIX)
 
 @app.get("/health", tags=["System"])
 def health_check():

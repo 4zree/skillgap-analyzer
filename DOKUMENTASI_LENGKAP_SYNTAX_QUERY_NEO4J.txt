@@ -1650,6 +1650,23 @@ JAWABAN ANDA:
 - Short-Circuit Evaluation: Logika pemutusan pemrosesan awal segera setelah kondisi terpenuhi.
 - Uniqueness Constraint: Aturan integritas yang memastikan suatu properti simpul bernilai unik.
 
+--------------------------------------------------------------------------------
+7.5 ADDENDUM PEMBARUAN v1.1.0: SINKRONISASI LEVEL EFEKTIF & HASIL TES (FASE 11)
+--------------------------------------------------------------------------------
+Sejak pembaruan fitur Uji Skill (Tab 1) dan Checkpoint (Tab 4), skema relasi
+[:POSSESSES] pada backend/app/routes/neo4j_graph.py diselaraskan penuh dengan
+GapAnalyzer (Tab 3):
+1. Properti Tambahan pada Relasi [:POSSESSES]:
+   - p.level         : Level Efektif (menggunakan tested_level bila sudah tes,
+                       atau self_assessed_level bila belum pernah dites).
+   - p.claimed_level : Klaim awal pengguna (self_assessed_level).
+   - p.tested_level  : Hasil Tes Verifikasi pemahaman (1-4 atau null).
+2. Ambang Kecocokan Kueri & Graf:
+   - Kueri Gap (Mandatory, Preferred, Learning Path) dan Coverage Metrics
+     memakai batas `WHERE p.level >= 2` sehingga skill dengan Level Efektif 1
+     (Needs Verification / Overclaim) otomatis diklasifikasikan sebagai
+     simpul `skill_gap` dan terhubung ke [:HAS_RESOURCE] untuk remediasi.
+
 ================================================================================
                     AKHIR DARI DOKUMEN SPESIFIKASI RESMI
 ================================================================================

@@ -13,4 +13,11 @@ __pycache__
 node_modules
 mobile/node_modules
 mobile/.expo
+mobile
 docs
+*.docx
+*.pptx
+*.zip
+proposal_assets
+report_assets
+extracted_template_media

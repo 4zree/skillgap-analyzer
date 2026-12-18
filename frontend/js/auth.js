@@ -38,6 +38,18 @@ function updateAuthUIState(user) {
       if (nameEl) nameEl.textContent = user.name;
       if (emailEl) emailEl.textContent = user.email;
       if (careerEl) careerEl.textContent = `Target: ${user.target_career || "Junior Backend Developer"}`;
+
+      const isDemoUser = (user.email || "").trim().toLowerCase() === "rian@mahasiswa.ac.id";
+      const deleteBtn = document.getElementById("btnDeleteAccount");
+      const demoHint = document.getElementById("demoAccountDeleteHint");
+      if (deleteBtn) {
+        deleteBtn.disabled = isDemoUser;
+        deleteBtn.classList.toggle("opacity-50", isDemoUser);
+        deleteBtn.classList.toggle("cursor-not-allowed", isDemoUser);
+      }
+      if (demoHint) {
+        demoHint.classList.toggle("hidden", !isDemoUser);
+      }
     } else {
       loggedInPanel.classList.add("hidden");
       guestPanel.classList.remove("hidden");

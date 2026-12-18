@@ -24,6 +24,7 @@ class User(Base):
     user_skills = relationship("UserSkill", back_populates="user", cascade="all, delete-orphan")
     analysis_runs = relationship("AnalysisRun", back_populates="user", cascade="all, delete-orphan")
     learning_plans = relationship("LearningPlan", back_populates="user", cascade="all, delete-orphan")
+    test_attempts = relationship("SkillTestAttempt", back_populates="user", cascade="all, delete-orphan")
 
 
 class Skill(Base):
@@ -39,6 +40,7 @@ class Skill(Base):
     job_role_skills = relationship("JobRoleSkill", back_populates="skill")
     user_skills = relationship("UserSkill", back_populates="skill")
     learning_resources = relationship("LearningResource", back_populates="skill", cascade="all, delete-orphan")
+    questions = relationship("SkillQuestion", back_populates="skill", cascade="all, delete-orphan")
 
 
 class SkillAlias(Base):
@@ -119,6 +121,10 @@ class UserSkill(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     skill_id = Column(String(50), ForeignKey("skills.id", ondelete="RESTRICT"), nullable=False, index=True)
     self_assessed_level = Column(Integer, nullable=False, default=1) # 0 to 4
+    tested_level = Column(Integer, nullable=True) # 1 to 4 (hasil tes verifikasi, Opsi 2)
+    last_test_score = Column(Numeric(5, 2), nullable=True)
+    last_tested_at = Column(DateTime, nullable=True)
+    retake_unlocked_at = Column(DateTime, nullable=True)
     experience_notes = Column(Text, nullable=True)
     evidence_url = Column(Text, nullable=True)
     verification_status = Column(String(30), default="Self-Reported")
@@ -161,6 +167,7 @@ class AnalysisResult(Base):
     skill_id = Column(String(50), ForeignKey("skills.id", ondelete="RESTRICT"), nullable=False, index=True)
     result_status = Column(String(30), nullable=False) # 'Matched', 'Missing Gap', 'Needs Verification'
     user_level = Column(Integer, default=0)
+    tested_level = Column(Integer, nullable=True)
     required_importance = Column(String(20), nullable=False)
     priority_level = Column(String(20), nullable=False) # 'High', 'Medium', 'Low', 'None'
     explanation = Column(Text, nullable=False)
@@ -227,6 +234,10 @@ class LearningPlanItem(Base):
     status = Column(String(30), default="To Do") # 'To Do', 'In Progress', 'Completed'
     completion_notes = Column(Text, nullable=True)
     evidence_url = Column(Text, nullable=True)
+    checkpoint_passed = Column(Integer, default=0, nullable=False)
+    checkpoint_score = Column(Numeric(5, 2), nullable=True)
+    checkpoint_passed_at = Column(DateTime, nullable=True)
+    checkpoint_payload_json = Column(Text, nullable=True)
     updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     learning_plan = relationship("LearningPlan", back_populates="items")
@@ -235,4 +246,54 @@ class LearningPlanItem(Base):
 
     __table_args__ = (
         CheckConstraint("status IN ('To Do', 'In Progress', 'Completed')", name="chk_item_status"),
+    )
+
+
+class SkillQuestion(Base):
+    __tablename__ = "skill_questions"
+
+    id = Column(String(60), primary_key=True, index=True)
+    skill_id = Column(String(50), ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True)
+    difficulty_level = Column(Integer, nullable=False) # 1 to 4
+    question_type = Column(String(30), nullable=False, default="scenario") # concept, scenario, code_debug, architecture
+    question_text = Column(Text, nullable=False)
+    code_snippet = Column(Text, nullable=True)
+    options_json = Column(Text, nullable=False)
+    correct_option_index = Column(Integer, nullable=False)
+    hint = Column(Text, nullable=False)
+    explanation = Column(Text, nullable=False)
+    source = Column(String(40), nullable=False, default="Curated Standard")
+    created_at = Column(DateTime, default=utc_now)
+
+    skill = relationship("Skill", back_populates="questions")
+
+    __table_args__ = (
+        CheckConstraint("difficulty_level BETWEEN 1 AND 4", name="chk_question_diff_level"),
+        CheckConstraint("correct_option_index BETWEEN 0 AND 3", name="chk_question_correct_idx"),
+    )
+
+
+class SkillTestAttempt(Base):
+    __tablename__ = "skill_test_attempts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    skill_id = Column(String(50), ForeignKey("skills.id", ondelete="CASCADE"), nullable=False, index=True)
+    mode = Column(String(20), nullable=False, default="verification") # 'practice' | 'verification'
+    status = Column(String(20), nullable=False, default="in_progress") # 'in_progress' | 'completed'
+    questions_payload_json = Column(Text, nullable=False)
+    answers_json = Column(Text, nullable=True)
+    weighted_score = Column(Integer, nullable=True)
+    max_weighted_score = Column(Integer, nullable=True)
+    percentage_score = Column(Numeric(5, 2), nullable=True)
+    assessed_level = Column(Integer, nullable=True)
+    started_at = Column(DateTime, default=utc_now)
+    completed_at = Column(DateTime, nullable=True)
+
+    user = relationship("User", back_populates="test_attempts")
+    skill = relationship("Skill")
+
+    __table_args__ = (
+        CheckConstraint("mode IN ('practice', 'verification')", name="chk_attempt_mode"),
+        CheckConstraint("status IN ('in_progress', 'completed')", name="chk_attempt_status"),
     )

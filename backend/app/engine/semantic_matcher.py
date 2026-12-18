@@ -1,8 +1,9 @@
 import re
 import numpy as np
-from typing import List, Dict, Set, Tuple, Optional
+from typing import List, Dict, Set, Tuple, Optional, Any
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from backend.app.engine.normalizer import SkillNormalizer
 
 # Metadata Deskripsi Konseptual & Kontekstual 12 Keterampilan Kanonis
 SKILL_DESCRIPTIONS = {
@@ -42,23 +43,54 @@ SKILL_DESCRIPTIONS = {
 }
 
 class SemanticSkillMatcher:
-    def __init__(self, threshold: float = 0.12):
+    def __init__(
+        self,
+        threshold: float = 0.12,
+        backend: str = "tfidf",
+        model_name: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    ):
         """
         threshold: ambang batas kemiripan kosinus (cosine similarity threshold)
+        backend:
+          - 'tfidf' (default): Sentence-Level Max-Pooling Word N-Gram (1-3) TF-IDF (ringan, tanpa GPU)
+          - 'sentence_transformer': Dense Neural Sentence Embedding (Multilingual SBERT / IndoBERT)
+            memerlukan paket opsional `sentence-transformers`.
         Menggunakan Sentence-Level Max Pooling (Max-P) untuk mencegah dilusi panjang teks.
         """
         self.threshold = threshold
+        self.backend = backend
+        self.model_name = model_name
         self.skill_ids = list(SKILL_DESCRIPTIONS.keys())
         self.skill_texts = [SKILL_DESCRIPTIONS[sid] for sid in self.skill_ids]
-        
-        # Inisialisasi TfidfVectorizer dengan word n-gram (1-3)
-        self.vectorizer = TfidfVectorizer(
-            analyzer='word',
-            ngram_range=(1, 3),
-            min_df=1,
-            sublinear_tf=True
-        )
-        self.skill_vectors = self.vectorizer.fit_transform(self.skill_texts)
+        self._st_model = None
+
+        if self.backend == "sentence_transformer":
+            try:
+                from sentence_transformers import SentenceTransformer  # type: ignore
+            except ImportError as exc:
+                raise ImportError(
+                    "Backend 'sentence_transformer' membutuhkan paket 'sentence-transformers'. "
+                    "Jalankan `pip install sentence-transformers` (disarankan Python 3.10-3.12 / Colab) "
+                    "atau gunakan backend='tfidf'."
+                ) from exc
+            self._st_model = SentenceTransformer(self.model_name)
+            self.skill_vectors = self._st_model.encode(
+                self.skill_texts,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+            self.vectorizer = None
+        elif self.backend == "tfidf":
+            # Inisialisasi TfidfVectorizer dengan word n-gram (1-3)
+            self.vectorizer = TfidfVectorizer(
+                analyzer='word',
+                ngram_range=(1, 3),
+                min_df=1,
+                sublinear_tf=True
+            )
+            self.skill_vectors = self.vectorizer.fit_transform(self.skill_texts)
+        else:
+            raise ValueError(f"Backend semantik tidak dikenal: {self.backend}")
 
     def clean_text(self, text: str) -> str:
         normalized_slash = text.replace('/', ' ')
@@ -71,36 +103,95 @@ class SemanticSkillMatcher:
         cleaned = self.clean_text(text)
         raw_sentences = re.split(r'[\.\n;]+', cleaned)
         sentences = [s.strip() for s in raw_sentences if len(s.strip()) > 3]
-        return sentences if sentences else [cleaned]
+        return sentences if sentences else ([cleaned] if cleaned else [])
 
-    def match_document(self, doc_text: str) -> Dict[str, float]:
+    def match_document(self, doc_text: str, ignore_negated: bool = False) -> Dict[str, float]:
         """
         Menghitung kedekatan semantik menggunakan Sentence-Level Max-Pooling:
         Score(Skill_i, Doc) = max_{s in Sentences(Doc)} cosine_similarity(v_s, v_Skill_i)
         """
         sentences = self.split_into_sentences(doc_text)
+        if ignore_negated:
+            sentences = [s for s in sentences if not SkillNormalizer.has_negation_cue(s)]
         if not sentences:
             return {sid: 0.0 for sid in self.skill_ids}
 
-        # Transform seluruh kalimat di dokumen
-        sentence_vectors = self.vectorizer.transform(sentences)
-        
-        # Hitung kemiripan (num_sentences x num_skills)
-        sim_matrix = cosine_similarity(sentence_vectors, self.skill_vectors)
-        
+        if self.backend == "sentence_transformer":
+            sentence_vectors = self._st_model.encode(
+                sentences,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+            sim_matrix = np.matmul(sentence_vectors, self.skill_vectors.T)
+        else:
+            # Transform seluruh kalimat di dokumen
+            sentence_vectors = self.vectorizer.transform(sentences)
+            # Hitung kemiripan (num_sentences x num_skills)
+            sim_matrix = cosine_similarity(sentence_vectors, self.skill_vectors)
+
         # Max-pooling melintasi kalimat
         max_scores_per_skill = np.max(sim_matrix, axis=0)
-        
+
         score_map = {}
         for idx, sid in enumerate(self.skill_ids):
             score_map[sid] = round(float(max_scores_per_skill[idx]), 4)
-            
+
         return score_map
 
-    def extract_skills_semantic(self, doc_text: str) -> Set[str]:
+    def extract_skills_semantic(self, doc_text: str, ignore_negated: bool = False) -> Set[str]:
         """
         Mengekstrak keahlian yang memiliki skor kemiripan di atas ambang batas (threshold).
         """
-        score_map = self.match_document(doc_text)
+        score_map = self.match_document(doc_text, ignore_negated=ignore_negated)
         detected = {sid for sid, score in score_map.items() if score >= self.threshold}
         return detected
+
+
+class HybridSkillMatcher:
+    """
+    Arsitektur Hybrid Two-Stage Matching (Rekomendasi Riset Skripsi):
+    - Stage 1 (High-Precision Primary Filter): Rule-Based Normalization + Negation Guard.
+    - Stage 2 (Conditional Semantic Fallback): Sentence-Level Max-P pada kalimat non-negasi
+      dengan ambang batas konservatif (fallback_threshold) untuk menangkap parafrase fungsional
+      tanpa memicu semantic bleeding.
+    """
+
+    def __init__(
+        self,
+        normalizer: SkillNormalizer,
+        semantic_matcher: Optional[SemanticSkillMatcher] = None,
+        fallback_threshold: float = 0.16,
+        ignore_negated: bool = True,
+    ):
+        self.normalizer = normalizer
+        self.fallback_threshold = fallback_threshold
+        self.ignore_negated = ignore_negated
+        self.semantic_matcher = semantic_matcher or SemanticSkillMatcher(threshold=fallback_threshold)
+
+    def extract_skills_hybrid(self, doc_text: str) -> Dict[str, Any]:
+        """Menjalankan ekstraksi dua tahap dan mengembalikan rincian sumber deteksi."""
+        rule_ids = self.normalizer.extract_skills_from_text(
+            doc_text,
+            ignore_negated=self.ignore_negated,
+        )
+        rule_set = set(rule_ids)
+
+        score_map = self.semantic_matcher.match_document(
+            doc_text,
+            ignore_negated=self.ignore_negated,
+        )
+        fallback_ids = sorted(
+            sid for sid, score in score_map.items()
+            if score >= self.fallback_threshold and sid not in rule_set
+        )
+        combined_ids = sorted(rule_set.union(fallback_ids))
+        return {
+            "skill_ids": combined_ids,
+            "rule_skill_ids": rule_ids,
+            "semantic_fallback_skill_ids": fallback_ids,
+            "semantic_scores": {sid: score_map[sid] for sid in fallback_ids},
+        }
+
+    def extract_skill_ids(self, doc_text: str) -> Set[str]:
+        """Mengembalikan himpunan skill_id terdeteksi untuk kebutuhan evaluasi benchmark."""
+        return set(self.extract_skills_hybrid(doc_text)["skill_ids"])

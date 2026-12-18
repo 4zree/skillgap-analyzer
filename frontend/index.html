@@ -42,7 +42,7 @@
         <div class="min-w-0">
           <div class="flex items-center space-x-2">
             <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight whitespace-nowrap">SkillGap Analyzer</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">v1.0.0</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">v1.1.0</span>
             <div class="hidden lg:flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-bold whitespace-nowrap">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Live Engine</span>
@@ -120,7 +120,7 @@
         <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 hidden sm:inline"></i>
         <button type="button" onclick="switchTab('profileTab')" id="journeyStep2" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap">
           <span class="journey-step-icon"><i class="fa-regular fa-circle text-slate-400"></i></span>
-          <span>2. Bukti Portofolio</span>
+          <span>2. Uji Skill / Bukti GitHub</span>
         </button>
         <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 hidden sm:inline"></i>
         <button type="button" onclick="switchTab('analysisTab')" id="journeyStep3" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/80 transition cursor-pointer hover:bg-slate-200/70 whitespace-nowrap">
@@ -157,9 +157,9 @@
               <i class="fa-solid fa-database text-[9px]"></i>
               <span>Inventaris Keterampilan & Bukti Portofolio</span>
             </div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Katalog Portofolio Kompetensi Mandiri</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Katalog Portofolio &amp; Uji Kompetensi Mandiri</h2>
             <p class="text-[11px] text-indigo-100/85 mt-1 max-w-2xl leading-relaxed">
-              Catat skill Anda, impor cepat via CV PDF, atau tautkan repositori GitHub untuk verifikasi bukti otomatis.
+              Catat skill Anda, impor cepat via CV PDF, tautkan GitHub, atau jalankan <strong>Uji Skill</strong> terbimbing untuk mengkalibrasi level di Tab 3.
             </p>
           </div>
           
@@ -922,9 +922,9 @@
               <i class="fa-solid fa-calendar-check text-[9px]"></i>
               <span>Actionable Learning Roadmap</span>
             </div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Rencana Pembelajaran Terarah</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Rencana Pembelajaran Terarah &amp; Pembuktian Belajar</h2>
             <p class="text-[11px] text-amber-100/85 mt-1 max-w-2xl leading-relaxed">
-              Ubah gap prioritas menjadi modul mingguan. Mengubah status ke <strong>Completed</strong> otomatis menyinkronkan skill ke Profil & Tab 3.
+              Buka <strong>Pelajari Modul</strong> (materi dasar + referensi Wikimedia &amp; docs resmi) lalu lulus <strong>Checkpoint</strong> untuk mengesahkan status <strong>Completed</strong> dan membuka Tes Verifikasi Ulang Tab 1.
             </p>
           </div>
           <div class="relative z-10 flex items-center space-x-2 text-xs bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-2 rounded-xl text-white font-bold shadow-md shrink-0">
@@ -1765,10 +1765,13 @@
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>Keluar (Kembali ke Mode Demo)</span>
           </button>
-          <button type="button" onclick="handleDeleteMyAccount()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold py-2 px-4 rounded-xl transition flex items-center justify-center space-x-2">
+          <button type="button" id="btnDeleteAccount" onclick="handleDeleteMyAccount()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold py-2 px-4 rounded-xl transition flex items-center justify-center space-x-2">
             <i class="fa-solid fa-trash-can"></i>
             <span>Hapus Akun Permanen (Right to be Forgotten)</span>
           </button>
+          <p id="demoAccountDeleteHint" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center font-medium">
+            Akun demo bawaan diproteksi agar data pratinjau tetap tersedia. Daftar akun baru untuk menguji penghapusan permanen (UU PDP).
+          </p>
         </div>
       </div>
 
@@ -1852,12 +1855,340 @@
     </div>
   </div>
 
-  <script src="/static/js/state.js?v=20261202-1"></script>
+  <!-- ============================================================== -->
+  <!-- MODAL 9: UJI SKILL & LATIHAN TERBIMBING (NETACAD / NEO4J STYLE) -->
+  <!-- ============================================================== -->
+  <div id="skillAssessmentModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <!-- Header Modal -->
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-sm">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
+              <span>Uji Pemahaman & Verifikasi Skill</span>
+              <span id="assessSkillBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">-</span>
+            </h3>
+            <p class="text-[10px] text-slate-500">Latihan terbimbing ala NetAcad & Neo4j GraphAcademy + Tes Verifikasi untuk Tab 3</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSkillAssessmentModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+
+      <!-- Loading View -->
+      <div id="assessLoadingView" class="py-12 text-center text-xs text-slate-500 space-y-2 hidden">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-indigo-600 block"></i>
+        <p>Menyiapkan sesi soal berjenjang...</p>
+      </div>
+
+      <!-- View 1: Mode Selection (Intro) -->
+      <div id="assessIntroView" class="space-y-4 hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-xs">
+          <div>
+            <span class="text-[10px] text-slate-500 font-semibold block">Klaim Mandiri (Tab 1)</span>
+            <span id="assessIntroClaim" class="font-extrabold text-slate-900">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-500 font-semibold block">Status Hasil Tes</span>
+            <span id="assessIntroTested" class="font-bold text-slate-500">Belum Diuji</span>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <span class="text-[10px] text-slate-500 font-semibold block">Bank Soal Standar</span>
+            <span id="assessIntroPoolCount" class="font-semibold text-indigo-700">-</span>
+          </div>
+        </div>
+
+        <div id="assessUnlockBadge" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center space-x-2">
+          <i class="fa-solid fa-unlock-keyhole text-emerald-600"></i>
+          <span>Modul Tab 4 telah diselesaikan — akses Tes Verifikasi Ulang kini terbuka!</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Card Mode Latihan -->
+          <div class="p-4 rounded-2xl border border-sky-200 bg-sky-50/50 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-sky-950">Mode Latihan Terbimbing</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">Bebas Ulang</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Belajar step-by-step dengan tombol <strong>Petunjuk (Hint)</strong> dan <strong>Pembahasan Langsung</strong> setiap soal. Tidak mengubah skor Tab 3.
+              </p>
+            </div>
+            <button type="button" onclick="startSkillAssessment('practice')" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center space-x-1.5 shadow-xs">
+              <i class="fa-solid fa-compass"></i>
+              <span>Mulai Latihan Terbimbing</span>
+            </button>
+          </div>
+
+          <!-- Card Mode Tes Verifikasi -->
+          <div class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-indigo-950">Mode Tes Verifikasi</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">Ubah Tab 3</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                4 soal acak berjenjang (Level 1–4) tanpa hint. Pembahasan muncul di akhir. Hasilnya langsung mengkalibrasi <strong>Level Teruji &amp; SkillGap Tab 3</strong>.
+              </p>
+            </div>
+            <button type="button" id="btnStartVerification" onclick="startSkillAssessment('verification')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center space-x-1.5 shadow-sm">
+              <i class="fa-solid fa-award"></i>
+              <span>Mulai Tes Verifikasi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi pengayaan QuizAPI bila key terpasang -->
+        <div id="assessExternalWrap" class="hidden flex items-center space-x-2 text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <input type="checkbox" id="assessIncludeExternal" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+          <label for="assessIncludeExternal">Sertakan 1 soal pengayaan tambahan dari <strong>QuizAPI.io</strong> (jika tersedia)</label>
+        </div>
+
+        <!-- Kotak jika retake dikunci cooldown -->
+        <div id="assessBlockedBox" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 text-xs text-amber-950">
+          <div class="flex items-start space-x-2">
+            <i class="fa-solid fa-lock text-amber-600 mt-0.5"></i>
+            <p id="assessBlockedMsg" class="leading-relaxed text-[11px]">-</p>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="goToTabFromAssessment('roadmapTab')" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-1.5 px-3 rounded-xl transition inline-flex items-center space-x-1.5">
+              <i class="fa-solid fa-route"></i>
+              <span>Buka Tab 4 (Rencana Belajar)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Riwayat Percobaan & Progres Skor -->
+        <div id="assessHistoryWrap" class="hidden space-y-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-slate-800 flex items-center space-x-1.5">
+              <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i>
+              <span>Riwayat Percobaan &amp; Progres Skor</span>
+            </span>
+            <span id="assessHistoryTrendBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <div id="assessHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- View 2: Question Runner -->
+      <div id="assessQuestionView" class="space-y-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="assessActiveModeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">-</span>
+          <span id="assessQuestionLevelBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">-</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] font-bold text-slate-500">
+            <span id="assessProgressText">Soal 1 dari 4</span>
+            <span>Skoring Berbobot (Level 1–4)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="assessProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 25%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p id="assessQuestionText" class="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">-</p>
+          <div id="assessCodeWrap" class="hidden">
+            <pre id="assessCodeSnippet" class="p-3.5 rounded-2xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto font-mono-tech leading-relaxed"></pre>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <button type="button" id="btnAssessToggleHint" onclick="toggleAssessHint()" class="hidden text-[11px] font-bold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1 rounded-xl transition inline-flex items-center space-x-1.5">
+              <i class="fa-regular fa-lightbulb"></i>
+              <span>Lihat Petunjuk (Hint)</span>
+            </button>
+          </div>
+
+          <div id="assessHintBox" class="hidden p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-950 text-[11px] leading-relaxed flex items-start space-x-2">
+            <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+            <span id="assessHintText">-</span>
+          </div>
+        </div>
+
+        <div id="assessOptionsContainer" class="space-y-2"></div>
+
+        <div id="assessInstantFeedbackBox" class="hidden"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button type="button" id="btnAssessPrev" onclick="navigateAssessQuestion(-1)" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition hidden">
+            &larr; Sebelumnya
+          </button>
+          <div class="flex items-center space-x-2 ml-auto">
+            <button type="button" id="btnAssessCheckPractice" onclick="handleCheckPracticeAnswer()" class="hidden bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition shadow-xs">
+              Periksa Jawaban
+            </button>
+            <button type="button" id="btnAssessNext" onclick="navigateAssessQuestion(1)" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 px-4 rounded-xl transition">
+              Soal Berikutnya &rarr;
+            </button>
+            <button type="button" id="btnAssessSubmit" onclick="handleSubmitAssessment()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition shadow-sm">
+              Selesai &amp; Lihat Hasil
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 3: Summary & Explanations -->
+      <div id="assessResultView" class="space-y-4 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Skor Terbobot</span>
+            <span id="assessResultScore" class="text-base font-extrabold text-slate-900 font-mono-tech">-</span>
+            <p id="assessResultClaimCompare" class="text-[11px] font-semibold text-indigo-700 mt-1">-</p>
+          </div>
+          <div class="sm:text-right">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Level Teruji</span>
+            <span id="assessResultLevel" class="text-xl font-extrabold text-emerald-700 font-mono-tech">-</span>
+          </div>
+        </div>
+
+        <div id="assessResultImpact">-</div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Pembahasan Lengkap Per Soal</h4>
+          <div id="assessResultBreakdown" class="space-y-2.5 max-h-[38vh] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeSkillAssessmentModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+            Tutup
+          </button>
+          <button type="button" id="btnAssessGotoTab4" onclick="goToTabFromAssessment('roadmapTab')" class="hidden bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition inline-flex items-center space-x-1.5">
+            <i class="fa-solid fa-route"></i>
+            <span>Pelajari di Tab 4</span>
+          </button>
+          <button type="button" id="btnAssessGotoTab3" onclick="goToTabFromAssessment('analysisTab')" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition inline-flex items-center space-x-1.5 shadow-sm">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Lihat Dampak di Tab 3</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL 10: PELAJARI MODUL & CHECKPOINT TAB 4                    -->
+  <!-- ============================================================== -->
+  <div id="moduleLessonModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4 border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shadow-sm">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
+              <span id="lessonModalTitle">Modul Belajar Terstruktur</span>
+              <span id="lessonSkillBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">-</span>
+            </h3>
+            <p class="text-[10px] text-slate-500">Materi dasar terkurasi + referensi Wikimedia &amp; dokumentasi resmi + Checkpoint Pembuktian Belajar</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModuleLessonModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+
+      <div id="lessonLoadingView" class="py-12 text-center text-xs text-slate-500 space-y-2 hidden">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-600 block"></i>
+        <p>Memuat materi dasar, referensi Wikimedia, dan soal Checkpoint...</p>
+      </div>
+
+      <div id="lessonContentView" class="space-y-4 hidden">
+        <!-- Ringkasan & Konsep Kunci -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <p id="lessonSummaryText" class="text-xs text-slate-700 leading-relaxed font-medium">-</p>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 block mb-1">Poin Konsep Wajib Dipahami</span>
+            <ul id="lessonKeyConcepts" class="list-disc list-inside space-y-1 text-[11px] text-slate-700"></ul>
+          </div>
+          <div id="lessonCodeWrap" class="hidden space-y-1 pt-1">
+            <span id="lessonCodeCaption" class="text-[10px] font-bold text-slate-500 block">-</span>
+            <pre id="lessonCodeBlock" class="p-3 rounded-2xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto font-mono-tech leading-relaxed"></pre>
+          </div>
+          <div id="lessonPitfallsWrap" class="pt-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block mb-1">Kesalahan Umum yang Harus Dihindari</span>
+            <ul id="lessonPitfallsList" class="list-disc list-inside space-y-1 text-[11px] text-amber-900"></ul>
+          </div>
+        </div>
+
+        <!-- Referensi Resmi & Wikimedia -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div id="lessonWikiCard" class="p-3.5 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sky-950 flex items-center space-x-1.5">
+                <i class="fa-brands fa-wikipedia-w text-sky-700"></i>
+                <span>Referensi Konsep (Wikimedia API)</span>
+              </span>
+              <span id="lessonWikiLang" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">ID</span>
+            </div>
+            <p id="lessonWikiExtract" class="text-slate-600 leading-relaxed line-clamp-4">-</p>
+            <a id="lessonWikiLink" href="#" target="_blank" class="inline-flex items-center space-x-1 text-sky-700 font-bold hover:underline text-[10px]">
+              <span>Baca selengkapnya di Wikipedia</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
+            </a>
+          </div>
+
+          <div class="p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/50 flex flex-col justify-between space-y-2 text-[11px]">
+            <div class="space-y-1">
+              <span class="font-extrabold text-indigo-950 flex items-center space-x-1.5">
+                <i class="fa-solid fa-book-bookmark text-indigo-600"></i>
+                <span>Dokumentasi &amp; Lab Resmi</span>
+              </span>
+              <p id="lessonOfficialTitle" class="text-slate-700 font-semibold">-</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="lessonOfficialLink" href="#" target="_blank" class="inline-flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-xl text-[10px] transition">
+                <span>Buka Sumber Resmi</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
+              </a>
+              <button type="button" id="lessonDevtoFallbackBtn" class="inline-flex items-center space-x-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold py-1.5 px-2.5 rounded-xl text-[10px] transition">
+                <i class="fa-brands fa-dev"></i>
+                <span>Artikel Tambahan (Dev.to)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkpoint Pemahaman (Syarat Completed) -->
+        <div class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-extrabold text-emerald-950 flex items-center space-x-1.5">
+                <i class="fa-solid fa-shield-check text-emerald-600"></i>
+                <span>Checkpoint Pembuktian Belajar (Minimal 2 dari 3 Benar)</span>
+              </h4>
+              <p class="text-[10px] text-slate-600">Lulus Checkpoint ini mengesahkan modul menjadi <strong>Completed</strong> dan membuka akses Uji Verifikasi Tab 1.</p>
+            </div>
+            <span id="lessonCheckpointStatusBadge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Sudah Lulus</span>
+          </div>
+
+          <div id="lessonCheckpointQuestions" class="space-y-3"></div>
+          <div id="lessonCheckpointResultBox" class="hidden space-y-2"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-emerald-100">
+            <button type="button" onclick="closeModuleLessonModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+              Tutup
+            </button>
+            <button type="button" id="btnSubmitCheckpoint" onclick="handleSubmitModuleCheckpoint()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-4 rounded-xl transition shadow-sm flex items-center space-x-1.5">
+              <i class="fa-solid fa-check-double"></i>
+              <span>Periksa &amp; Sahkan Selesai (Completed)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/state.js?v=20261204-1"></script>
   <script src="/static/js/auth.js?v=20261202-1"></script>
-  <script src="/static/js/profile.js?v=20261202-1"></script>
+  <script src="/static/js/profile.js?v=20261204-1"></script>
   <script src="/static/js/catalog.js?v=20261202-1"></script>
-  <script src="/static/js/analysis.js?v=20261202-1"></script>
-  <script src="/static/js/roadmap.js?v=20261202-1"></script>
+  <script src="/static/js/analysis.js?v=20261204-1"></script>
+  <script src="/static/js/roadmap.js?v=20261204-3"></script>
+  <script src="/static/js/assessment.js?v=20261204-2"></script>
   <script src="/static/js/neo4j.js?v=20261202-1"></script>
   <script src="/static/app.js?v=20261202-1"></script>
 </body>

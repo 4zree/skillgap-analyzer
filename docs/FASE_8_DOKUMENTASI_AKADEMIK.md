@@ -210,13 +210,23 @@ Tabel perbandingan hasil eksperimental head-to-head pada korpus uji yang sama (1
 
 ---
 
-### 3.2 Referensi Ilmiah Standar IEEE / APA 7th Edition
+### 3.2 Referensi Ilmiah Standar APA (Disinkronkan dengan Fase 2 v2.0)
 
-1. Bhola, A., Halder, K., Prasad, A., & Kan, M.-Y. (2020). Retrieving Skills from Job Descriptions: A Language Model Based Extreme Multi-label Classification Framework. *Proceedings of COLING 2020*, 5832–5842. https://doi.org/10.18653/v1/2020.coling-main.513
-2. Gugnani, A., & Misra, H. (2020). Implicit Skills Extraction Using Document Embedding and Its Use in Job Recommendation. *AAAI Conference on Innovative Applications of Artificial Intelligence (IAAI 2020)*.
-3. Gnehm, A.-S., Bühlmann, E., Buchs, H., & Clematide, S. (2022). Fine-Grained Extraction and Classification of Skill Requirements in German-Speaking Job Ads. *Proceedings of the 5th Workshop on NLP and Computational Social Science*, 14–24. https://doi.org/10.18653/v1/2022.nlpcss-1.2
-4. Zhang, M., et al. (2021). A Survey on Skill Identification From Online Job Ads. *IEEE Access*, 9, 118134–118153. https://doi.org/10.1109/ACCESS.2021.3106120
-5. Rikala, P., Braun, G., Järvinen, M., Stahre, J., & Hämäläinen, R. (2024). Understanding and measuring skill gaps in Industry 4.0 — A review. *Technological Forecasting and Social Change*, 201, 123206. https://doi.org/10.1016/j.techfore.2024.123206
-6. McKenney, M. J., & Handley, H. (2020). Using the Design Science Research Method (DSRM) to develop a Skills Gaps Analysis Model. *IEEE Engineering Management Review*, 48(4), 112–121. https://doi.org/10.1109/EMR.2020.3011704
-7. Peffers, K., Tuunanen, T., Rothenberger, M. A., & Chatterjee, S. (2007). A Design Science Research Methodology for Information Systems Research. *Journal of Management Information Systems*, 24(3), 45–77.
-8. Republik Indonesia. (2022). *Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)*. Lembaran Negara RI Tahun 2022 Nomor 196. Jakarta.
+1. Bangor, A., Kortum, P. T., & Miller, J. T. (2009). Determining what individual SUS scores mean: Adding an adjective rating scale. *Journal of Usability Studies*, 4(3), 114–123. https://uxpajournal.org/determining-what-individual-sus-scores-mean-adding-an-adjective-rating-scale/
+2. Bhola, A., Halder, K., Prasad, A., & Kan, M.-Y. (2020). Retrieving skills from job descriptions: A language model based extreme multi-label classification framework. *Proceedings of COLING 2020*, 5832–5842. https://doi.org/10.18653/v1/2020.coling-main.513
+3. Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In P. W. Jordan, B. Thomas, I. McLelland, & B. A. Weerdmeester (Eds.), *Usability evaluation in industry* (pp. 189–194). CRC Press. https://doi.org/10.1201/9781498710411-35
+4. Gnehm, A.-S., Bühlmann, E., Buchs, H., & Clematide, S. (2022). Fine-grained extraction and classification of skill requirements in German-speaking job ads. *Proceedings of the 5th Workshop on NLP and Computational Social Science*, 14–24. https://doi.org/10.18653/v1/2022.nlpcss-1.2
+5. Gugnani, A., & Misra, H. (2020). Implicit skills extraction using document embedding and its use in job recommendation. *Proceedings of the AAAI Conference on Artificial Intelligence*, 34(08), 13286–13293. https://doi.org/10.1609/aaai.v34i08.7038
+6. Khaouja, I., Kassou, I., & Ghogho, M. (2021). A survey on skill identification from online job ads. *IEEE Access*, 9, 118134–118153. https://doi.org/10.1109/ACCESS.2021.3106120
+7. McKenney, M. J., & Handley, H. (2020). Using the Design Science Research Method (DSRM) to develop a skills gaps analysis model. *IEEE Engineering Management Review*, 48(4), 112–121. https://doi.org/10.1109/EMR.2020.3011704
+8. Narayan V, A., & Rajalakshmi, A. (2026). AI-powered skill gap analysis and career path recommendation system using hybrid semantic and ontology-based matching. *2026 International Conference on Data Science and Business Systems (ICDSBS)*. IEEE. https://doi.org/10.1109/icdsbs69077.2026.11634695
+9. Nasution, A. H., Murakami, Y., & Ishida, T. (2019). Generating similarity cluster of Indonesian languages with semi-supervised clustering. *International Journal of Electrical and Computer Engineering (IJECE)*, 9(1), 531–538. https://doi.org/10.11591/ijece.v9i1.pp531-538
+10. Nasution, A. H., & Onan, A. (2024). ChatGPT Label: Comparing the quality of human-generated and LLM-generated annotations in low-resource language NLP tasks. *IEEE Access*, 12, 71876–71900. https://doi.org/10.1109/ACCESS.2024.3403295
+11. Nasution, A. H., Onan, A., Murakami, Y., Monika, W., & Hanafiah, A. (2025). Benchmarking open-source large language models for sentiment and emotion classification in Indonesian tweets. *IEEE Access*. https://doi.org/10.1109/ACCESS.2025.3574629
+12. Nasution, H. O., Ramadhani, D., Tarigan, M. A., Andreas, P., Ningsih, D. S., & Pramadewi, A. (2025). Job classification based on skills and qualifications using natural language processing and ensemble learning methods. *IT Journal Research and Development (ITJRD)*. https://doi.org/10.25299/itjrd.2025.25550
+13. Peffers, K., Tuunanen, T., Rothenberger, M. A., & Chatterjee, S. (2007). A design science research methodology for information systems research. *Journal of Management Information Systems*, 24(3), 45–77.
+14. Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. *Proceedings of EMNLP-IJCNLP 2019*, 3982–3992. https://doi.org/10.18653/v1/D19-1410
+15. Republik Indonesia. (2022). *Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)*. Lembaran Negara RI Tahun 2022 Nomor 196. Jakarta.
+16. Rikala, P., Braun, G., Järvinen, M., Stahre, J., & Hämäläinen, R. (2024). Understanding and measuring skill gaps in Industry 4.0 — A review. *Technological Forecasting and Social Change*, 201, 123206. https://doi.org/10.1016/j.techfore.2024.123206
+17. Suryani, D., Labellapansa, A., & Gunawan, H. (2018). E-SKPI Fakultas Teknik Universitas Islam Riau. *IT Journal Research and Development (ITJRD)*, 3(1).
+18. Wilie, B., Vincentio, K., Winata, G. I., Cahyawijaya, S., Li, X., Lim, Z. Y., Soleman, S., Mahendra, R., Fung, P., Bahar, S., & Purwarianti, A. (2020). IndoNLU: Benchmark and resources for evaluating Indonesian natural language understanding. *Proceedings of AACL-IJCNLP 2020*, 843–857. https://doi.org/10.18653/v1/2020.aacl-main.85

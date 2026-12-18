@@ -45,3 +45,22 @@ def test_concept_collision_boundaries(sample_normalizer):
 def test_unrecognized_skill(sample_normalizer):
     assert sample_normalizer.normalize("quantum computing") is None
     assert sample_normalizer.normalize("") is None
+
+
+def test_negation_guard_skips_excluded_skills():
+    normalizer = SkillNormalizer(alias_map={
+        "python": "SKL-01",
+        "docker": "SKL-08",
+        "postgresql": "SKL-03",
+    })
+    text = (
+        "Wajib menguasai Python dan PostgreSQL. "
+        "Catatan: Pelamar tidak diwajibkan memahami Docker karena dikelola tim DevOps."
+    )
+    with_guard = normalizer.extract_skills_from_text(text, ignore_negated=True)
+    without_guard = normalizer.extract_skills_from_text(text, ignore_negated=False)
+
+    assert "SKL-01" in with_guard
+    assert "SKL-03" in with_guard
+    assert "SKL-08" not in with_guard
+    assert "SKL-08" in without_guard

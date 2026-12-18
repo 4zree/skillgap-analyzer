@@ -271,6 +271,12 @@ def delete_user_account(
             if not target:
                 raise HTTPException(status_code=404, detail="Pengguna tidak ditemukan.")
 
+    if target.email and target.email.strip().lower() == settings.DEFAULT_USER_EMAIL.strip().lower():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akun demo bawaan diproteksi dan tidak dapat dihapus. Silakan daftar akun baru untuk menguji penghapusan permanen (UU PDP)."
+        )
+
     u_id = target.id
     u_name = target.name
     db.delete(target)

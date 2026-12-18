@@ -15,6 +15,8 @@ class GapAnalysisDetail:
     explanation: str
     evidence_url: Optional[str] = None
     verification_status: Optional[str] = None
+    claimed_level: Optional[int] = None
+    tested_level: Optional[int] = None
 
     @property
     def status(self) -> str:
@@ -75,7 +77,10 @@ def evaluate_skill_gap(
         total_weight += weight
         
         user_data = user_map.get(s_id)
-        user_level = user_data["self_assessed_level"] if user_data else 0
+        claimed_level = user_data["self_assessed_level"] if user_data else 0
+        tested_level = user_data.get("tested_level") if user_data else None
+        # Opsi 2: Jika sudah ada hasil Tes Verifikasi, gunakan tested_level sebagai level efektif
+        user_level = tested_level if (user_data and tested_level is not None) else claimed_level
         evidence_url = user_data.get("evidence_url") if user_data else None
         has_evidence = bool(evidence_url and evidence_url.strip())
         raw_verif = user_data.get("verification_status") if user_data else None
@@ -93,11 +98,39 @@ def evaluate_skill_gap(
                 evidence_str = " (dengan bukti portofolio)"
             else:
                 evidence_str = " (klaim mandiri)"
-            explanation = f"Keahlian {c_name} telah dikuasai pada Level {user_level}{evidence_str}."
+
+            if tested_level is not None:
+                if tested_level < claimed_level:
+                    explanation = (
+                        f"Klaim awal Anda Level {claimed_level}, hasil tes pemahaman terverifikasi di Level {tested_level}. "
+                        f"Memenuhi standar minimal praktisi untuk {c_name}."
+                    )
+                elif claimed_level < 2 <= tested_level:
+                    explanation = (
+                        f"Klaim awal Level {claimed_level} untuk {c_name} berhasil ditingkatkan melalui Tes Verifikasi "
+                        f"menjadi Level {tested_level} (Terverifikasi Tes)."
+                    )
+                else:
+                    explanation = (
+                        f"Keahlian {c_name} terverifikasi melalui Tes Pemahaman pada Level {tested_level}{evidence_str}."
+                    )
+            else:
+                explanation = f"Keahlian {c_name} telah dikuasai pada Level {user_level}{evidence_str}."
         elif user_level == 1:
             result_status = "Needs Verification"
             priority_level = "High" if importance == "Mandatory" else "Medium"
-            explanation = f"Anda mencatat Level 1 (hanya konsep) untuk {c_name}. Perlu latihan mandiri atau mini proyek untuk mencapai level praktisi."
+            if tested_level is not None and claimed_level >= 2:
+                explanation = (
+                    f"Anda mengklaim Level {claimed_level} untuk {c_name}, namun hasil Tes Verifikasi menunjukkan Level 1 "
+                    f"(hanya konsep). Pelajari modul di Tab 4 lalu lakukan Uji Verifikasi ulang."
+                )
+            elif tested_level is not None:
+                explanation = (
+                    f"Hasil Tes Verifikasi menunjukkan Level 1 untuk {c_name}. Perlu pendalaman materi di Tab 4 "
+                    f"dan uji ulang untuk mencapai level praktisi."
+                )
+            else:
+                explanation = f"Anda mencatat Level 1 (hanya konsep) untuk {c_name}. Perlu latihan mandiri atau mini proyek untuk mencapai level praktisi."
         else: # user_level == 0 (Belum tercatat)
             result_status = "Missing Gap"
             priority_level = "High" if importance == "Mandatory" else "Medium"
@@ -116,7 +149,9 @@ def evaluate_skill_gap(
             priority_level=priority_level,
             explanation=explanation,
             evidence_url=evidence_url,
-            verification_status=verification_status
+            verification_status=verification_status,
+            claimed_level=claimed_level if user_data else None,
+            tested_level=tested_level,
         ))
         
     # Perhitungan Skor Cakupan Transparan (Mencegah Division by Zero)

@@ -46,6 +46,10 @@ class UserSkillResponse(BaseModel):
     canonical_name: str
     category: str
     self_assessed_level: int
+    tested_level: Optional[int] = None
+    last_test_score: Optional[float] = None
+    last_tested_at: Optional[datetime] = None
+    retake_unlocked_at: Optional[datetime] = None
     experience_notes: Optional[str]
     evidence_url: Optional[str]
     verification_status: str
@@ -125,6 +129,8 @@ class AnalysisResultDetail(BaseModel):
     category: str
     result_status: str # 'Matched', 'Missing Gap', 'Needs Verification'
     user_level: int
+    claimed_level: Optional[int] = None
+    tested_level: Optional[int] = None
     required_importance: str
     weight: int
     priority_level: str # 'High', 'Medium', 'Low', 'None'
@@ -181,6 +187,7 @@ class LearningPlanItemUpdate(BaseModel):
     completion_notes: Optional[str] = None
     evidence_url: Optional[str] = None
     sync_to_profile: bool = True
+    require_learning_proof: bool = False
 
 class LearningPlanItemResponse(BaseModel):
     id: int
@@ -195,6 +202,11 @@ class LearningPlanItemResponse(BaseModel):
     evidence_url: Optional[str]
     profile_synced: bool = False
     synced_user_level: Optional[int] = None
+    retake_unlocked: bool = False
+    checkpoint_passed: bool = False
+    checkpoint_score: Optional[float] = None
+    checkpoint_passed_at: Optional[datetime] = None
+    has_verified_github: bool = False
 
 class LearningPlanResponse(BaseModel):
     id: int
@@ -286,4 +298,159 @@ class DevToArticleItem(BaseModel):
     tags: List[str] = []
     reactions_count: Optional[int] = 0
     author: Optional[str] = None
+
+
+# --- Guided Skill Assessment Schemas ---
+class AssessmentEligibilityResponse(BaseModel):
+    skill_id: str
+    canonical_name: str
+    in_user_profile: bool
+    self_assessed_level: Optional[int] = None
+    tested_level: Optional[int] = None
+    last_test_score: Optional[float] = None
+    can_take_verification: bool
+    retake_blocked_reason: Optional[str] = None
+    cooldown_remaining_minutes: Optional[int] = None
+    has_roadmap_unlock: bool = False
+    total_curated_questions: int = 0
+    quizapi_configured: bool = False
+
+
+class AssessmentStartRequest(BaseModel):
+    mode: str = Field("verification", pattern="^(practice|verification)$")
+    include_external: bool = False
+
+
+class AssessmentQuestionPublic(BaseModel):
+    index: int
+    question_id: str
+    difficulty_level: int
+    question_type: str
+    question_text: str
+    code_snippet: Optional[str] = None
+    options: List[str]
+    hint: Optional[str] = None
+    source: str = "Curated Standard"
+
+
+class AssessmentSessionResponse(BaseModel):
+    attempt_id: int
+    skill_id: str
+    canonical_name: str
+    mode: str
+    questions: List[AssessmentQuestionPublic]
+
+
+class PracticeCheckRequest(BaseModel):
+    question_index: int = Field(..., ge=0)
+    selected_option_index: int = Field(..., ge=0, le=3)
+
+
+class PracticeCheckResponse(BaseModel):
+    is_correct: bool
+    correct_option_index: int
+    explanation: str
+
+
+class AssessmentSubmitRequest(BaseModel):
+    answers: List[Optional[int]]
+
+
+class AssessmentQuestionResultItem(BaseModel):
+    question_id: str
+    difficulty_level: int
+    question_text: str
+    code_snippet: Optional[str] = None
+    selected_option_index: Optional[int] = None
+    selected_option_text: Optional[str] = None
+    correct_option_index: int
+    correct_option_text: str
+    is_correct: bool
+    earned_weight: int
+    max_weight: int
+    explanation: str
+    source: str = "Curated Standard"
+
+
+class AssessmentSubmitResponse(BaseModel):
+    attempt_id: int
+    skill_id: str
+    canonical_name: str
+    mode: str
+    weighted_score: int
+    max_weighted_score: int
+    percentage_score: float
+    assessed_level: int
+    correct_count: int
+    total_questions: int
+    claimed_level: Optional[int] = None
+    previous_tested_level: Optional[int] = None
+    new_tested_level: Optional[int] = None
+    tab3_impact_summary: str
+    results: List[AssessmentQuestionResultItem]
+
+
+class AssessmentHistoryItem(BaseModel):
+    id: int
+    skill_id: str
+    mode: str
+    status: str
+    percentage_score: Optional[float] = None
+    assessed_level: Optional[int] = None
+    started_at: datetime
+    completed_at: Optional[datetime] = None
+
+
+# --- Tab 4 Micro-Lesson & Proof-of-Learning Checkpoint Schemas ---
+class WikipediaSummaryItem(BaseModel):
+    title: str
+    extract: str
+    language: str
+    url: str
+    source: str
+
+
+class MicroLessonContent(BaseModel):
+    title: str
+    summary: str
+    key_concepts: List[str]
+    code_example: Optional[str] = None
+    code_caption: Optional[str] = None
+    common_pitfalls: List[str] = []
+
+
+class LearningLessonResponse(BaseModel):
+    item_id: int
+    skill_id: str
+    canonical_name: str
+    category: str
+    status: str
+    checkpoint_passed: bool = False
+    checkpoint_score: Optional[float] = None
+    official_resource_title: Optional[str] = None
+    official_resource_url: Optional[str] = None
+    official_resource_type: Optional[str] = None
+    lesson: MicroLessonContent
+    wikipedia: Optional[WikipediaSummaryItem] = None
+    checkpoint_questions: List[AssessmentQuestionPublic] = []
+
+
+class CheckpointSubmitRequest(BaseModel):
+    answers: List[Optional[int]]
+
+
+class CheckpointSubmitResponse(BaseModel):
+    item_id: int
+    skill_id: str
+    canonical_name: str
+    passed: bool
+    correct_count: int
+    total_questions: int
+    percentage_score: float
+    item_status: str
+    profile_synced: bool = False
+    synced_user_level: Optional[int] = None
+    retake_unlocked: bool = False
+    message: str
+    results: List[AssessmentQuestionResultItem] = []
 

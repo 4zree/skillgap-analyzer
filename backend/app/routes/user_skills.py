@@ -24,6 +24,10 @@ def _to_user_skill_response(us: UserSkill, skill: Skill) -> UserSkillResponse:
         canonical_name=skill.canonical_name,
         category=skill.category,
         self_assessed_level=us.self_assessed_level,
+        tested_level=us.tested_level,
+        last_test_score=float(us.last_test_score) if us.last_test_score is not None else None,
+        last_tested_at=us.last_tested_at,
+        retake_unlocked_at=us.retake_unlocked_at,
         experience_notes=us.experience_notes,
         evidence_url=us.evidence_url,
         verification_status=us.verification_status,
@@ -68,21 +72,7 @@ def _upsert_user_skill(
 def get_user_skills(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Mengambil inventaris keterampilan yang dicatat oleh pengguna aktif."""
     user_skills = db.query(UserSkill).filter_by(user_id=current_user.id).all()
-    results = []
-    for us in user_skills:
-        results.append(UserSkillResponse(
-            id=us.id,
-            user_id=us.user_id,
-            skill_id=us.skill.id,
-            canonical_name=us.skill.canonical_name,
-            category=us.skill.category,
-            self_assessed_level=us.self_assessed_level,
-            experience_notes=us.experience_notes,
-            evidence_url=us.evidence_url,
-            verification_status=us.verification_status,
-            updated_at=us.updated_at
-        ))
-    return results
+    return [_to_user_skill_response(us, us.skill) for us in user_skills]
 
 @router.post("", response_model=UserSkillResponse, status_code=status.HTTP_201_CREATED)
 def add_user_skill(

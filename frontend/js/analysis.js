@@ -185,8 +185,15 @@ function renderAnalysisResults(data) {
         4: "bg-emerald-50 text-emerald-800 border-emerald-200 font-extrabold"
       };
 
-      const userLevelStr = item.user_level > 0 
-        ? `<span class="px-2 py-0.5 rounded-lg text-[10px] border ${userLevelColors[item.user_level] || 'bg-slate-100'} font-bold">Level ${item.user_level}</span>` 
+      const hasTested = item.tested_level !== null && item.tested_level !== undefined;
+      const claimMismatch = hasTested && item.claimed_level !== null && item.claimed_level !== undefined && item.claimed_level !== item.tested_level;
+      const userLevelStr = item.user_level > 0
+        ? `<div class="inline-flex flex-col items-center gap-0.5">
+            <span class="px-2 py-0.5 rounded-lg text-[10px] border ${userLevelColors[item.user_level] || 'bg-slate-100'} font-bold">
+              ${hasTested ? `Teruji Lv.${item.tested_level}` : `Level ${item.user_level}`}
+            </span>
+            ${claimMismatch ? `<span class="text-[9px] text-slate-400 font-medium">Klaim Lv.${item.claimed_level}</span>` : ''}
+          </div>`
         : `<span class="text-slate-400 italic text-[11px]">Belum dicatat</span>`;
 
       const rowBg = idx % 2 === 1 ? "bg-slate-50/40" : "bg-white";
@@ -232,10 +239,18 @@ function renderAnalysisResults(data) {
                   ${item.evidence_url ? `<a href="${item.evidence_url}" target="_blank" class="text-indigo-600 hover:underline font-mono-tech"><i class="fa-brands fa-github mr-1"></i>Lihat Repositori</a>` : ''}
                 </div>
               </div>
-              <button type="button" onclick="openDevtoModal('${item.skill_id}', '${item.canonical_name}')" class="shrink-0 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold py-1 px-2.5 rounded-lg text-[10px] transition inline-flex items-center space-x-1">
-                <i class="fa-solid fa-book-open"></i>
-                <span>Tutorial Dev.to</span>
-              </button>
+              <div class="flex items-center space-x-1.5 shrink-0">
+                ${item.user_level > 0 ? `
+                  <button type="button" onclick="openSkillAssessmentModal('${item.skill_id}', '${item.canonical_name}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-2.5 rounded-lg text-[10px] transition inline-flex items-center space-x-1">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span>Uji Skill</span>
+                  </button>
+                ` : ''}
+                <button type="button" onclick="openDevtoModal('${item.skill_id}', '${item.canonical_name}')" class="bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold py-1 px-2.5 rounded-lg text-[10px] transition inline-flex items-center space-x-1">
+                  <i class="fa-solid fa-book-open"></i>
+                  <span>Tutorial Dev.to</span>
+                </button>
+              </div>
             </div>
           </td>
         </tr>
@@ -307,17 +322,20 @@ function renderAnalysisResults(data) {
   if (matched.length === 0) {
     matchedListEl.innerHTML = `<div class="text-xs text-slate-400 col-span-2 py-2">Belum ada keahlian yang mencapai Level 2 (Praktisi).</div>`;
   } else {
-    matchedListEl.innerHTML = matched.map(m => `
+    matchedListEl.innerHTML = matched.map(m => {
+      const hasTested = m.tested_level !== null && m.tested_level !== undefined;
+      return `
       <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex justify-between items-center shadow-2xs">
         <div>
           <span class="font-extrabold text-slate-900 text-xs">${m.canonical_name}</span>
-          <span class="text-[10px] text-emerald-800 block font-semibold">${m.category}</span>
+          <span class="text-[10px] text-emerald-800 block font-semibold">${m.category}${hasTested ? ' • Terverifikasi Tes' : ''}</span>
         </div>
         <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-xl font-extrabold border border-emerald-300 font-mono-tech shadow-2xs">
-          Level ${m.user_level}
+          ${hasTested ? `Teruji Lv.${m.tested_level}` : `Level ${m.user_level}`}
         </span>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }
 }
 

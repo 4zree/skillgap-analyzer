@@ -1,9 +1,29 @@
 // --- 4. Learning Roadmap ---
+let roadmapItemsCache = [];
+let lessonModalState = {
+  itemId: null,
+  skillId: null,
+  skillName: "",
+  questions: [],
+  answers: [],
+  hintShown: {},
+};
+
+function _escapeHtmlLesson(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 async function loadLearningPlan(roleId = selectedRoleId) {
   try {
     const res = await apiFetch(`${API_BASE}/learning-plans?job_role_id=${roleId}`);
     if (!res.ok) throw new Error("Gagal mengambil rencana belajar");
     const plan = await res.json();
+    roadmapItemsCache = plan.items || [];
 
     const container = document.getElementById("roadmapItemsContainer");
     const emptyState = document.getElementById("roadmapEmptyState");
@@ -38,6 +58,13 @@ async function loadLearningPlan(roleId = selectedRoleId) {
         "Completed": "bg-emerald-100 text-emerald-800 border-emerald-300 font-extrabold"
       };
 
+      const canMarkCompleted = Boolean(item.checkpoint_passed || item.has_verified_github || item.status === "Completed");
+      const proofBadge = item.checkpoint_passed
+        ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold"><i class="fa-solid fa-shield-check mr-1 text-[9px]"></i>Lulus Checkpoint${item.checkpoint_score !== null && item.checkpoint_score !== undefined ? ` (${Math.round(item.checkpoint_score)}%)` : ''}</span>`
+        : (item.has_verified_github
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold"><i class="fa-brands fa-github mr-1 text-[9px]"></i>GitHub Verified</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold"><i class="fa-solid fa-lock mr-1 text-[9px]"></i>Perlu Checkpoint</span>`);
+
       return `
         <div class="p-4 rounded-2xl border border-slate-200/90 bg-white shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
           <div class="space-y-1 flex-1">
@@ -45,7 +72,7 @@ async function loadLearningPlan(roleId = selectedRoleId) {
               <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full font-mono-tech">Minggu ${item.target_week}</span>
               <h4 class="font-extrabold text-slate-900 text-xs">${item.canonical_name}</h4>
               <span class="text-[10px] px-2.5 py-0.5 rounded-full border ${statusBadges[item.status] || 'bg-slate-100'}">${item.status}</span>
-              ${item.status === 'Completed' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold"><i class="fa-solid fa-link mr-1 text-[9px]"></i>Tersinkron ke Profil (Lv 2+)</span>` : ''}
+              ${proofBadge}
             </div>
             ${item.resource_title ? `
               <p class="text-[11px] text-slate-600">
@@ -73,17 +100,17 @@ async function loadLearningPlan(roleId = selectedRoleId) {
           </div>
           
           <div class="flex items-center space-x-2 w-full md:w-auto justify-between md:justify-end">
-            <!-- Tutorial Dev.to Button -->
-            <button onclick="openDevtoModal('${item.skill_id}', '${item.canonical_name}')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold py-1.5 px-3 rounded-xl transition flex items-center space-x-1 shadow-2xs" title="Lihat artikel tutorial praktis dari Dev.to">
-              <i class="fa-solid fa-book-open text-[10px]"></i>
-              <span>Tutorial Dev.to</span>
+            <!-- Pelajari Modul & Checkpoint Button -->
+            <button onclick="openModuleLessonModal(${item.id}, '${item.skill_id}', '${item.canonical_name}')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-xl transition flex items-center space-x-1.5 shadow-2xs" title="Buka materi dasar terstruktur, referensi Wikimedia & Checkpoint pembuktian belajar">
+              <i class="fa-solid fa-graduation-cap text-[11px]"></i>
+              <span>Pelajari Modul</span>
             </button>
 
             <!-- Status Selector -->
-            <select onchange="handleUpdatePlanItemStatus(${item.id}, this.value)" class="text-xs bg-slate-50 border border-slate-300 rounded-xl py-1.5 px-2.5 outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+            <select onchange="handleUpdatePlanItemStatus(${item.id}, this.value, this)" class="text-xs bg-slate-50 border border-slate-300 rounded-xl py-1.5 px-2.5 outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
               <option value="To Do" ${item.status === 'To Do' ? 'selected' : ''}>To Do</option>
               <option value="In Progress" ${item.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
-              <option value="Completed" ${item.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              <option value="Completed" ${item.status === 'Completed' ? 'selected' : ''}>${canMarkCompleted ? 'Completed' : 'Completed (Butuh Checkpoint)'}</option>
             </select>
 
             <button onclick="handleDeletePlanItem(${item.id})" class="text-slate-400 hover:text-rose-600 text-xs p-1.5 rounded-xl hover:bg-rose-50 transition" title="Hapus dari Rencana">
@@ -120,16 +147,36 @@ async function handleAddToPlan(skillId, canonicalName) {
   }
 }
 
-async function handleUpdatePlanItemStatus(itemId, newStatus) {
+async function handleUpdatePlanItemStatus(itemId, newStatus, selectEl = null) {
+  const cachedItem = roadmapItemsCache.find(i => i.id === itemId);
+  if (
+    newStatus === "Completed" &&
+    cachedItem &&
+    !cachedItem.checkpoint_passed &&
+    !cachedItem.has_verified_github
+  ) {
+    if (selectEl) selectEl.value = cachedItem.status || "To Do";
+    showToast(
+      `Selesaikan Checkpoint Pemahaman di "Pelajari Modul" terlebih dahulu untuk membuktikan belajar sebelum status menjadi Completed.`,
+      "warning",
+      5000
+    );
+    openModuleLessonModal(itemId, cachedItem.skill_id, cachedItem.canonical_name);
+    return;
+  }
+
   try {
     const res = await apiFetch(`${API_BASE}/learning-plans/items/${itemId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: newStatus, sync_to_profile: true })
+      body: JSON.stringify({ status: newStatus, sync_to_profile: true, require_learning_proof: true })
     });
 
-    if (!res.ok) throw new Error("Gagal memperbarui status item.");
     const data = await res.json();
+    if (!res.ok) {
+      if (selectEl && cachedItem) selectEl.value = cachedItem.status || "To Do";
+      throw new Error(data.detail || "Gagal memperbarui status item.");
+    }
 
     await loadLearningPlan();
     if (data.profile_synced) {
@@ -140,6 +187,14 @@ async function handleUpdatePlanItemStatus(itemId, newStatus) {
         `Modul "${data.canonical_name}" selesai! Profil skill disinkronkan ke Level ${data.synced_user_level} dan analisis Tab 3 diperbarui.`,
         "success",
         4500
+      );
+    } else if (data.retake_unlocked) {
+      await loadUserSkills();
+      await handleRunAnalysis(true);
+      showToast(
+        `Modul "${data.canonical_name}" selesai! Kunci Tes Verifikasi Ulang di Tab 1 telah terbuka untuk membuktikan peningkatan Anda.`,
+        "success",
+        5000
       );
     } else {
       showAlert(`Status modul belajar diperbarui ke "${newStatus}".`, "info");
@@ -256,5 +311,230 @@ async function openDevtoModal(skillId, skillName) {
 function closeDevtoArticlesModal() {
   const modal = document.getElementById("devtoArticlesModal");
   if (modal) modal.classList.add("hidden");
+}
+
+
+// --- Modal 10: Pelajari Modul & Checkpoint Tab 4 ---
+async function openModuleLessonModal(itemId, skillId, skillName) {
+  const modal = document.getElementById("moduleLessonModal");
+  const loading = document.getElementById("lessonLoadingView");
+  const content = document.getElementById("lessonContentView");
+  const badge = document.getElementById("lessonSkillBadge");
+  if (!modal) return;
+
+  lessonModalState = {
+    itemId,
+    skillId,
+    skillName: skillName || skillId,
+    questions: [],
+    answers: [],
+    hintShown: {},
+  };
+
+  if (badge) badge.textContent = lessonModalState.skillName;
+  modal.classList.remove("hidden");
+  if (loading) loading.classList.remove("hidden");
+  if (content) content.classList.add("hidden");
+
+  try {
+    const res = await apiFetch(`${API_BASE}/learning-plans/items/${itemId}/lesson`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal memuat materi modul.");
+
+    lessonModalState.questions = data.checkpoint_questions || [];
+    lessonModalState.answers = new Array(lessonModalState.questions.length).fill(null);
+
+    renderModuleLessonContent(data);
+    if (loading) loading.classList.add("hidden");
+    if (content) content.classList.remove("hidden");
+  } catch (err) {
+    closeModuleLessonModal();
+    showAlert(err.message, "error");
+  }
+}
+
+function closeModuleLessonModal() {
+  const modal = document.getElementById("moduleLessonModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function renderModuleLessonContent(data) {
+  const titleEl = document.getElementById("lessonModalTitle");
+  const summaryEl = document.getElementById("lessonSummaryText");
+  const conceptsEl = document.getElementById("lessonKeyConcepts");
+  const codeWrap = document.getElementById("lessonCodeWrap");
+  const codeCap = document.getElementById("lessonCodeCaption");
+  const codeBlock = document.getElementById("lessonCodeBlock");
+  const pitfallsEl = document.getElementById("lessonPitfallsList");
+  const wikiCard = document.getElementById("lessonWikiCard");
+  const wikiLang = document.getElementById("lessonWikiLang");
+  const wikiExtract = document.getElementById("lessonWikiExtract");
+  const wikiLink = document.getElementById("lessonWikiLink");
+  const officialTitle = document.getElementById("lessonOfficialTitle");
+  const officialLink = document.getElementById("lessonOfficialLink");
+  const devtoBtn = document.getElementById("lessonDevtoFallbackBtn");
+  const cpStatusBadge = document.getElementById("lessonCheckpointStatusBadge");
+  const cpResultBox = document.getElementById("lessonCheckpointResultBox");
+
+  if (titleEl) titleEl.textContent = data.lesson.title;
+  if (summaryEl) summaryEl.textContent = data.lesson.summary;
+  if (conceptsEl) {
+    conceptsEl.innerHTML = (data.lesson.key_concepts || []).map(c => `<li>${_escapeHtmlLesson(c)}</li>`).join("");
+  }
+  if (codeWrap && codeBlock && codeCap) {
+    if (data.lesson.code_example) {
+      codeWrap.classList.remove("hidden");
+      codeCap.textContent = data.lesson.code_caption || "Contoh Praktis:";
+      codeBlock.textContent = data.lesson.code_example;
+    } else {
+      codeWrap.classList.add("hidden");
+    }
+  }
+  if (pitfallsEl) {
+    pitfallsEl.innerHTML = (data.lesson.common_pitfalls || []).map(p => `<li>${_escapeHtmlLesson(p)}</li>`).join("");
+  }
+
+  if (wikiCard && wikiExtract && wikiLink && wikiLang) {
+    if (data.wikipedia && data.wikipedia.extract) {
+      wikiLang.textContent = data.wikipedia.language || "ID";
+      wikiExtract.textContent = data.wikipedia.extract;
+      wikiLink.href = data.wikipedia.url;
+      wikiLink.classList.remove("hidden");
+    } else {
+      wikiLang.textContent = "OFFLINE";
+      wikiExtract.textContent = "Ringkasan Wikipedia tidak tersedia saat offline — gunakan poin konsep dan sumber resmi di samping.";
+      wikiLink.classList.add("hidden");
+    }
+  }
+
+  if (officialTitle && officialLink) {
+    officialTitle.textContent = data.official_resource_title || `Dokumentasi Resmi ${data.canonical_name}`;
+    if (data.official_resource_url) {
+      officialLink.href = data.official_resource_url;
+      officialLink.classList.remove("hidden");
+    } else {
+      officialLink.classList.add("hidden");
+    }
+  }
+
+  if (devtoBtn) {
+    devtoBtn.onclick = () => openDevtoModal(data.skill_id, data.canonical_name);
+  }
+
+  if (cpStatusBadge) cpStatusBadge.classList.toggle("hidden", !data.checkpoint_passed);
+  if (cpResultBox) {
+    cpResultBox.classList.add("hidden");
+    cpResultBox.innerHTML = "";
+  }
+
+  renderCheckpointQuestions();
+}
+
+function renderCheckpointQuestions() {
+  const container = document.getElementById("lessonCheckpointQuestions");
+  if (!container) return;
+  const letters = ["A", "B", "C", "D"];
+
+  container.innerHTML = lessonModalState.questions.map((q, qIdx) => {
+    const selected = lessonModalState.answers[qIdx];
+    const hintOpen = !!lessonModalState.hintShown[qIdx];
+    return `
+      <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-indigo-700 text-[10px] uppercase">Checkpoint ${qIdx + 1} (Level ${q.difficulty_level})</span>
+          ${q.hint ? `
+            <button type="button" onclick="toggleCheckpointHint(${qIdx})" class="text-[10px] font-bold text-amber-700 hover:underline">
+              <i class="fa-regular fa-lightbulb mr-1"></i>${hintOpen ? 'Tutup Hint' : 'Lihat Hint'}
+            </button>
+          ` : ''}
+        </div>
+        <p class="font-bold text-slate-900 leading-relaxed">${_escapeHtmlLesson(q.question_text)}</p>
+        ${q.code_snippet ? `<pre class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto font-mono-tech">${_escapeHtmlLesson(q.code_snippet)}</pre>` : ''}
+        ${hintOpen && q.hint ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">${_escapeHtmlLesson(q.hint)}</div>` : ''}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+          ${q.options.map((opt, optIdx) => {
+            const isSel = selected === optIdx;
+            const style = isSel
+              ? "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold ring-1 ring-emerald-500"
+              : "border-slate-200 bg-slate-50/70 hover:border-indigo-300 text-slate-700";
+            return `
+              <button type="button" onclick="selectCheckpointOption(${qIdx}, ${optIdx})" class="text-left p-2.5 rounded-xl border ${style} transition flex items-start space-x-2 text-[11px]">
+                <span class="font-mono-tech font-extrabold text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 shrink-0">${letters[optIdx]}</span>
+                <span class="leading-snug">${_escapeHtmlLesson(opt)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectCheckpointOption(qIdx, optIdx) {
+  lessonModalState.answers[qIdx] = optIdx;
+  renderCheckpointQuestions();
+}
+
+function toggleCheckpointHint(qIdx) {
+  lessonModalState.hintShown[qIdx] = !lessonModalState.hintShown[qIdx];
+  renderCheckpointQuestions();
+}
+
+async function handleSubmitModuleCheckpoint() {
+  const unanswered = lessonModalState.answers.filter(a => a === null || a === undefined).length;
+  if (unanswered > 0) {
+    showAlert(`Jawab seluruh ${lessonModalState.questions.length} soal Checkpoint terlebih dahulu (${unanswered} belum dipilih).`, "warning");
+    return;
+  }
+
+  try {
+    const res = await apiFetch(`${API_BASE}/learning-plans/items/${lessonModalState.itemId}/checkpoint`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answers: lessonModalState.answers }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Gagal menilai Checkpoint.");
+
+    const resultBox = document.getElementById("lessonCheckpointResultBox");
+    const cpStatusBadge = document.getElementById("lessonCheckpointStatusBadge");
+    if (cpStatusBadge) cpStatusBadge.classList.toggle("hidden", !data.passed);
+
+    if (resultBox) {
+      resultBox.classList.remove("hidden");
+      resultBox.innerHTML = `
+        <div class="p-3.5 rounded-2xl border ${data.passed ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950'} text-xs space-y-2">
+          <p class="font-extrabold flex items-center space-x-1.5">
+            <i class="fa-solid ${data.passed ? 'fa-circle-check text-emerald-600' : 'fa-circle-exclamation text-amber-600'}"></i>
+            <span>${_escapeHtmlLesson(data.message)}</span>
+          </p>
+          <div class="space-y-1.5">
+            ${(data.results || []).map((r, i) => `
+              <div class="p-2.5 rounded-xl bg-white/90 border border-slate-200 text-[11px] space-y-0.5">
+                <div class="font-bold ${r.is_correct ? 'text-emerald-700' : 'text-rose-700'}">
+                  Soal ${i + 1}: ${r.is_correct ? '✓ Benar' : `✗ Kurang Tepat (Tepat: ${_escapeHtmlLesson(r.correct_option_text)})`}
+                </div>
+                <p class="text-slate-600 leading-relaxed">${_escapeHtmlLesson(r.explanation)}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    await loadLearningPlan();
+    if (data.passed) {
+      await loadUserSkills();
+      await handleRunAnalysis(true);
+      markAnalysisTabUpdated();
+      if (data.retake_unlocked && !data.profile_synced) {
+        showToast(`Lulus Checkpoint ${data.canonical_name}! Status Completed disahkan & Tes Verifikasi Ulang Tab 1 kini terbuka.`, "success", 5500);
+      } else {
+        showToast(`Lulus Checkpoint ${data.canonical_name}! Modul disahkan Completed & profil disinkronkan.`, "success", 5000);
+      }
+    }
+  } catch (err) {
+    showAlert(err.message, "error");
+  }
 }
 

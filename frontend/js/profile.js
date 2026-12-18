@@ -204,6 +204,14 @@ function filterUserSkills() {
   listContainer.innerHTML = filtered.map(s => {
     const lvl = s.self_assessed_level || 1;
     const catClass = CATEGORY_BADGE_CLASSES[s.category] || "bg-slate-100 text-slate-700 border-slate-200";
+    const hasTested = s.tested_level !== null && s.tested_level !== undefined;
+    const testedLvl = s.tested_level;
+    const testScore = s.last_test_score !== null && s.last_test_score !== undefined ? Math.round(s.last_test_score) : null;
+    const testedBadge = hasTested
+      ? (testedLvl >= 2
+        ? `<span class="text-[10px] px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-300 font-bold inline-flex items-center space-x-1" title="Hasil Tes Verifikasi terbaru"><i class="fa-solid fa-check-double text-[9px] text-emerald-600"></i><span>Teruji: Lv.${testedLvl}${testScore !== null ? ` (${testScore}%)` : ''}</span></span>`
+        : `<span class="text-[10px] px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-300 font-bold inline-flex items-center space-x-1" title="Hasil tes masih di Level 1 — pelajari modul di Tab 4 lalu uji ulang"><i class="fa-solid fa-triangle-exclamation text-[9px] text-amber-600"></i><span>Teruji: Lv.${testedLvl}${testScore !== null ? ` (${testScore}%)` : ''}</span></span>`)
+      : `<span class="text-[10px] px-2 py-0.5 rounded-full border bg-slate-50 text-slate-500 border-slate-200 font-medium">Belum Diuji</span>`;
 
     return `
       <div class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-300 transition level-card-${lvl} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 shadow-2xs hover:shadow-xs">
@@ -211,9 +219,10 @@ function filterUserSkills() {
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-extrabold text-slate-900 text-xs">${s.canonical_name}</span>
             <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${catClass}">${s.category}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full border ${levelColors[lvl] || 'bg-slate-100'}">
-              ${levelLabels[lvl] || `Level ${lvl}`}
+            <span class="text-[10px] px-2 py-0.5 rounded-full border ${levelColors[lvl] || 'bg-slate-100'}" title="Klaim tingkat kemahiran mandiri">
+              Klaim ${levelLabels[lvl] || `Level ${lvl}`}
             </span>
+            ${testedBadge}
             ${s.evidence_url ? `
               <span class="text-[9px] px-2 py-0.5 rounded-full ${s.verification_status === 'Verified' ? 'bg-emerald-500 text-white font-extrabold' : 'bg-emerald-100 text-emerald-800 font-bold'} border border-emerald-200 inline-flex items-center space-x-1 shadow-2xs">
                 <i class="fa-brands fa-github text-[10px]"></i>
@@ -237,9 +246,9 @@ function filterUserSkills() {
               <span>Audit GitHub</span>
             </button>
           ` : ''}
-          <button onclick="openDevtoModal('${s.skill_id}', '${s.canonical_name}')" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-1.5 px-2.5 rounded-xl border border-indigo-200 transition flex items-center space-x-1 shadow-2xs" title="Baca tutorial Dev.to">
-            <i class="fa-solid fa-book-bookmark text-[10px]"></i>
-            <span>Tutorial</span>
+          <button onclick="openSkillAssessmentModal('${s.skill_id}', '${s.canonical_name}')" class="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-2.5 rounded-xl transition flex items-center space-x-1 shadow-2xs" title="Latihan terbimbing & Tes Verifikasi pemahaman (memengaruhi Tab 3)">
+            <i class="fa-solid fa-clipboard-check text-[10px]"></i>
+            <span>Uji Skill</span>
           </button>
           <button onclick="handleDeleteSkill('${s.skill_id}')" class="text-slate-400 hover:text-rose-600 text-xs p-1.5 rounded-xl hover:bg-rose-50 transition" title="Hapus Keterampilan">
             <i class="fa-solid fa-trash-can"></i>

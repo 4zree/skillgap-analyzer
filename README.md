@@ -1,4 +1,4 @@
-# SkillGap Analyzer v1.0.1
+# SkillGap Analyzer v1.1.0
 
 Platform analisis kesenjangan keterampilan (*Skill Gap Analysis*) berbasis bukti untuk mahasiswa IT dan *fresh graduate* — memetakan profil kompetensi ke standar industri secara **deterministik, transparan, dan dapat diaudit** tanpa skor *black-box*.
 

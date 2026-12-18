@@ -1,6 +1,8 @@
 [
   {
     "id": "JD-01",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Fintech Startup",
     "title": "Junior Backend Engineer",
     "text": "Kami mencari Junior Backend Engineer untuk bergabung dengan tim core banking kami. Kualifikasi: Memiliki pemahaman kuat tentang pemrograman Python. Berpengalaman membangun RESTful API dengan FastAPI. Menguasai basis data relasional PostgreSQL termasuk query join dan indexing. Terbiasa menggunakan Git untuk kolaborasi tim. Memahami konsep OOP dan clean code. Nilai tambah jika familiar dengan Docker container dan Redis cache.",
@@ -10,6 +12,8 @@
   },
   {
     "id": "JD-02",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Software House",
     "title": "Junior Python Developer",
     "text": "Dibutuhkan Junior Python Developer untuk proyek otomasi dan microservice. Syarat: Lulusan baru Teknik Informatika dipersilakan melamar. Menguasai sintaks dasar Python 3. Mampu membuat REST API yang aman menggunakan autentikasi JWT token dan password hashing. Terbiasa menggunakan ORM seperti SQLAlchemy untuk migrasi skema database. Mampu bekerja di lingkungan terminal Linux dan bash command line.",
@@ -19,6 +23,8 @@
   },
   {
     "id": "JD-03",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Edutech Scale-up",
     "title": "Backend Developer (Entry Level / Internship)",
     "text": "Program magang dan full-time junior backend developer. Tanggung jawab: Mengembangkan API backend untuk platform pembelajaran digital. Kebutuhan teknis: Memahami konsep dasar web services dan arsitektur REST. Menguasai database Postgres atau MySQL. Wajib familiar dengan Git repository di GitHub. Nilai plus jika pernah menulis automated unit test dengan pytest dan memahami dasar-dasar containerisasi Docker.",
@@ -28,6 +34,8 @@
   },
   {
     "id": "JD-04",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "E-Commerce Enterprise",
     "title": "Junior Backend API Specialist",
     "text": "Membantu tim checkout dalam pemeliharaan layanan API. Kualifikasi: Pengalaman dengan framework Python modern (FastAPI / Flask). Pemahaman mendalam mengenai caching berkecepatan tinggi menggunakan Redis database. Kemampuan melakukan database migration dan modeling data relasional. Mengerti implementasi otorisasi dan otentikasi pengguna berbasis JSON Web Token (JWT). Berpengalaman dengan sistem kontrol versi Git.",
@@ -37,6 +45,8 @@
   },
   {
     "id": "JD-05",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Logistics Technology",
     "title": "Junior Backend Engineer (Logistics)",
     "text": "Kandidat akan bertanggung jawab atas sistem pelacakan pengiriman barang. Persyaratan: Menguasai prinsip Pemrograman Berorientasi Objek (PBO / OOP). Mampu menulis unit testing untuk memastikan kode minim bug sebelum rilis produksi. Terbiasa bekerja dengan basis data PostgreSQL untuk menyimpan transaksi logistik. Memahami cara deploy aplikasi menggunakan Dockerfile sederhana di server Linux Ubuntu.",
@@ -46,6 +56,8 @@
   },
   {
     "id": "JD-06",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Digital Agency",
     "title": "Junior Web Service Engineer",
     "text": "Membangun endpoint integrasi untuk berbagai klien corporate web. Syarat: Menguasai pembuatan RESTful web services dengan Python. Berpengalaman dengan psql dan optimasi query relasional. Mampu menggunakan Git branching dan pull request dalam tim. Familiar dengan arsitektur microservices dan integrasi Redis untuk session storage.",
@@ -55,6 +67,8 @@
   },
   {
     "id": "JD-07",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Healthtech Platform",
     "title": "Junior Python / Backend Engineer",
     "text": "Membantu pembuatan fitur konsultasi medis online. Kualifikasi: Memiliki pemahaman Python 3 yang solid. Mampu mengimplementasikan REST API menggunakan FastAPI. Memahami enkripsi data medis dan manajemen otentikasi login pengguna menggunakan bcrypt dan token JWT. Menguasai skema database migration dengan Alembic / SQLAlchemy. Nilai plus jika pernah mengoperasikan server CLI Linux.",
@@ -64,6 +78,8 @@
   },
   {
     "id": "JD-08",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "IoT & Smart Systems",
     "title": "Junior Backend Data Collector",
     "text": "Mengumpulkan telemetri perangkat IoT ke server backend. Syarat: Memahami bahasa pemrograman Python. Terbiasa mengelola in-memory caching Redis untuk data sensor real-time. Memahami penyimpanan relasional PostgreSQL. Familiar dengan Git version control. Nilai plus jika terbiasa membuat unit test pengujian unit otomatis dan konfigurasi kontainer Docker.",
@@ -73,6 +89,8 @@
   },
   {
     "id": "JD-09",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "SaaS B2B",
     "title": "Junior Cloud Backend Developer",
     "text": "Membangun sistem backend B2B multi-tenant. Kualifikasi: Paham konsep Object Oriented Programming (OOP). Menguasai pembuatan REST API modular dengan FastAPI framework. Berpengalaman dengan database PostgreSQL dan pengelolaan migrasi database via ORM. Mengerti keamanan web dasar seperti hashing kata sandi dan manajemen session JWT. Terbiasa bekerja menggunakan terminal Linux.",
@@ -82,6 +100,8 @@
   },
   {
     "id": "JD-10",
+    "role": "Junior Backend Developer",
+    "difficulty": "standard",
     "company_type": "Media & Streaming Startup",
     "title": "Backend Engineering Intern / Junior",
     "text": "Kami mencari talenta muda yang bersemangat di bidang backend engineering. Kualifikasi: Memiliki pemahaman sintaks Python. Familiar dengan RESTful API architecture. Menggunakan Git VCS untuk kolaborasi kode. Memahami pengujian unit dengan py-test. Nilai tambah besar jika memahami kontainerisasi Docker dan caching performa tinggi.",
@@ -91,6 +111,8 @@
   },
   {
     "id": "JD-11",
+    "role": "Junior Backend Developer",
+    "difficulty": "adversarial",
     "company_type": "GovTech Initiative",
     "title": "Junior Backend Programmer",
     "text": "Membangun layanan integrasi data kependudukan. Persyaratan: Mampu merancang antarmuka pertukaran data JSON berbasis protokol HTTP (API). Menyimpan rekam data pada sistem basis data tabel terelasi dengan query SQL kompleks (PostgreSQL). Menguasai pembungkusan aplikasi dalam wadah terisolasi (container virtualization) agar mudah dideploy. Terbiasa melakukan pengujian kode secara terisolasi sebelum push ke repositori.",
@@ -100,6 +122,8 @@
   },
   {
     "id": "JD-12",
+    "role": "Junior Backend Developer",
+    "difficulty": "adversarial",
     "company_type": "E-Learning Platform",
     "title": "Junior Web API Engineer",
     "text": "Kandidat bertanggung jawab atas sinkronisasi nilai kuis siswa. Kualifikasi: Memahami bahasa pemrograman Python. Wajib menguasai pembuatan endpoint REST API dan keamanan login dengan token web berbasis tanda tangan digital (JWT). Menggunakan Git untuk versioning. Catatan: Pelamar tidak diwajibkan memahami Docker karena infrastruktur dikelola sepenuhnya oleh tim DevOps cloud.",
@@ -109,6 +133,8 @@
   },
   {
     "id": "JD-13",
+    "role": "Junior Backend Developer",
+    "difficulty": "adversarial",
     "company_type": "Cybersecurity & Audit",
     "title": "Junior Security Backend Specialist",
     "text": "Fokus pada pengamanan akses API internal dan audit trail. Syarat: Menguasai Python dan FastAPI. Memahami mekanisme otentikasi aman termasuk enkripsi password satu arah dan proteksi token akses. Terbiasa memanipulasi basis data terstruktur Postgres dan migrasi skema tabel. Menguasai perintah navigasi konsol shell berbasis sistem operasi Unix/Linux.",
@@ -118,6 +144,8 @@
   },
   {
     "id": "JD-14",
+    "role": "Junior Backend Developer",
+    "difficulty": "adversarial",
     "company_type": "AI & Data Solutions",
     "title": "Junior Backend for Machine Learning",
     "text": "Menghubungkan model kecerdasan buatan dengan aplikasi web klien. Persyaratan: Menguasai Python untuk backend service. Mampu menyajikan prediksi model melalui jalur komunikasi RESTful API. Memahami penyimpanan sementara pada RAM server berkecepatan tinggi untuk menyimpan hasil prediksi terakhir. Menguasai arsitektur berorientasi objek dalam merancang kode yang modular dan rapi.",
@@ -127,11 +155,343 @@
   },
   {
     "id": "JD-15",
+    "role": "Junior Backend Developer",
+    "difficulty": "adversarial",
     "company_type": "Agritech Startup",
     "title": "Backend Engineering Trainee",
     "text": "Program pelatihan dan kerja intensif untuk lulusan baru. Materi kerja: Pemrograman backend modern, pembuatan query database PostgreSQL, kolaborasi tim menggunakan Git, dan otomasi pengujian perangkat lunak agar sistem irigasi pintar berjalan tanpa gangguan.",
     "annotator_a_skills": ["SKL-03", "SKL-05", "SKL-10"],
     "annotator_b_skills": ["SKL-03", "SKL-05", "SKL-10"],
     "gold_truth_skills": ["SKL-03", "SKL-05", "SKL-10"]
+  },
+  {
+    "id": "JD-16",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Fintech Consumer App",
+    "title": "Junior Frontend Developer",
+    "text": "Kami membuka lowongan Junior Frontend Developer untuk aplikasi dompet digital. Kualifikasi: Menguasai HTML5, CSS3, dan JavaScript ES6. Berpengalaman membangun antarmuka interaktif dengan React.js. Terbiasa mengonsumsi REST API menggunakan Axios atau Fetch API. Mampu menerapkan Responsive Web Design serta menggunakan Git untuk kolaborasi tim.",
+    "annotator_a_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-18"],
+    "annotator_b_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-18"],
+    "gold_truth_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-18"]
+  },
+  {
+    "id": "JD-17",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "E-Commerce Marketplace",
+    "title": "Frontend Web Engineer (Junior)",
+    "text": "Bergabunglah membangun halaman katalog dan keranjang belanja. Syarat: Menguasai Reactjs dan JavaScript modern. Familiar dengan Tailwind CSS untuk styling cepat dan konsisten. Memahami State Management menggunakan Redux Toolkit atau Zustand. Nilai plus jika terbiasa menulis unit testing Jest.",
+    "annotator_a_skills": ["SKL-15", "SKL-16", "SKL-19", "SKL-20", "SKL-21"],
+    "annotator_b_skills": ["SKL-15", "SKL-16", "SKL-19", "SKL-20", "SKL-21"],
+    "gold_truth_skills": ["SKL-15", "SKL-16", "SKL-19", "SKL-20", "SKL-21"]
+  },
+  {
+    "id": "JD-18",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Digital Creative Studio",
+    "title": "Junior UI Web Developer",
+    "text": "Mengubah desain Figma menjadi halaman web produksi yang cepat. Persyaratan: Mahir markup HTML5 dan styling CSS3 termasuk Flexbox dan Grid. Menguasai desain responsif (RWD) mobile first. Mampu memakai Tailwind CSS dan integrasi Git di GitHub.",
+    "annotator_a_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-18", "SKL-19"],
+    "annotator_b_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-18", "SKL-19"],
+    "gold_truth_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-18", "SKL-19"]
+  },
+  {
+    "id": "JD-19",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Edutech Platform",
+    "title": "Junior React Developer",
+    "text": "Membangun dashboard belajar siswa berbasis SPA. Kualifikasi: Paham fundamental HTML, CSS, dan Vanilla JS / ES6. Berpengalaman membuat komponen React.js dengan hooks. Mampu melakukan konsumsi API memakai Fetch API dan mengelola state global melalui Context API.",
+    "annotator_a_skills": ["SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-21"],
+    "annotator_b_skills": ["SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-21"],
+    "gold_truth_skills": ["SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-21"]
+  },
+  {
+    "id": "JD-20",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "HR Tech SaaS",
+    "title": "Frontend Developer Entry Level",
+    "text": "Mengembangkan modul absensi dan payroll berbasis web. Kebutuhan teknis: Menguasai pemrograman JavaScript, library React, dan TailwindCSS. Terbiasa menggunakan Axios sebagai HTTP client. Mampu melakukan pengujian komponen menggunakan Jest testing dan mengelola versi kode dengan GitLab.",
+    "annotator_a_skills": ["SKL-05", "SKL-15", "SKL-16", "SKL-17", "SKL-19", "SKL-20"],
+    "annotator_b_skills": ["SKL-05", "SKL-15", "SKL-16", "SKL-17", "SKL-19", "SKL-20"],
+    "gold_truth_skills": ["SKL-05", "SKL-15", "SKL-16", "SKL-17", "SKL-19", "SKL-20"]
+  },
+  {
+    "id": "JD-21",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Travel & Hospitality Tech",
+    "title": "Junior Web Frontend Engineer",
+    "text": "Membangun antarmuka pemesanan tiket dan hotel. Kualifikasi: Fondasi kuat di HTML5, CSS3, dan ECMAScript. Menguasai React.js serta manajemen state Redux. Terbiasa membuat layout responsive design untuk desktop dan smartphone.",
+    "annotator_a_skills": ["SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-18", "SKL-21"],
+    "annotator_b_skills": ["SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-18", "SKL-21"],
+    "gold_truth_skills": ["SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-18", "SKL-21"]
+  },
+  {
+    "id": "JD-22",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Healthtech Clinic System",
+    "title": "Junior Frontend Programmer",
+    "text": "Bertanggung jawab pada portal rekam medis pasien. Syarat: Menguasai HTML5, CSS3, dan JavaScript. Mampu membangun halaman admin dengan React dan Tailwind CSS. Terbiasa menggunakan REST API client dan Git version control.",
+    "annotator_a_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-19"],
+    "annotator_b_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-19"],
+    "gold_truth_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-19"]
+  },
+  {
+    "id": "JD-23",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Media & News Portal",
+    "title": "Frontend Developer Intern / Junior",
+    "text": "Mengoptimalkan tampilan portal berita dengan trafik tinggi. Kualifikasi: Menguasai HTML5 semantik, CSS3, serta JavaScript. Memahami mobile first responsive web design agar artikel nyaman dibaca di ponsel. Terbiasa memakai Git untuk kolaborasi kode.",
+    "annotator_a_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-18"],
+    "annotator_b_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-18"],
+    "gold_truth_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-18"]
+  },
+  {
+    "id": "JD-24",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Logistics Dashboard",
+    "title": "Junior React Frontend Engineer",
+    "text": "Membangun dashboard pelacakan armada real-time. Persyaratan: Pengalaman dengan React.js, JavaScript, dan Tailwind CSS. Mampu mengintegrasikan data backend lewat Axios API client. Menguasai Redux untuk state management dan Jest untuk unit testing komponen.",
+    "annotator_a_skills": ["SKL-15", "SKL-16", "SKL-17", "SKL-19", "SKL-20", "SKL-21"],
+    "annotator_b_skills": ["SKL-15", "SKL-16", "SKL-17", "SKL-19", "SKL-20", "SKL-21"],
+    "gold_truth_skills": ["SKL-15", "SKL-16", "SKL-17", "SKL-19", "SKL-20", "SKL-21"]
+  },
+  {
+    "id": "JD-25",
+    "role": "Junior Frontend Developer",
+    "difficulty": "standard",
+    "company_type": "Property Tech",
+    "title": "Junior Frontend Web Developer",
+    "text": "Mengembangkan website pencarian properti interaktif. Kualifikasi: Menguasai HTML5, CSS3, JavaScript, dan React js. Familiar dengan desain responsif, Fetch API, dan version control Git.",
+    "annotator_a_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-18"],
+    "annotator_b_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-18"],
+    "gold_truth_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-16", "SKL-17", "SKL-18"]
+  },
+  {
+    "id": "JD-26",
+    "role": "Junior Frontend Developer",
+    "difficulty": "adversarial",
+    "company_type": "GovTech Public Portal",
+    "title": "Junior Frontend Programmer",
+    "text": "Membangun portal layanan publik daerah. Syarat: Menguasai struktur dokumen semantik HTML5 dan tampilan antarmuka CSS3. Mampu membuat tata letak adaptif yang menyesuaikan ukuran layar ponsel maupun desktop. Terbiasa menarik data asinkron dari endpoint backend melalui permintaan HTTP di sisi klien.",
+    "annotator_a_skills": ["SKL-13", "SKL-14", "SKL-17", "SKL-18"],
+    "annotator_b_skills": ["SKL-13", "SKL-14", "SKL-17", "SKL-18"],
+    "gold_truth_skills": ["SKL-13", "SKL-14", "SKL-17", "SKL-18"]
+  },
+  {
+    "id": "JD-27",
+    "role": "Junior Frontend Developer",
+    "difficulty": "adversarial",
+    "company_type": "Startup SaaS",
+    "title": "Junior Frontend Engineer",
+    "text": "Membangun aplikasi web dashboard pelanggan. Kualifikasi: Menguasai JavaScript dan React.js. Terbiasa menggunakan Tailwind CSS untuk styling. Catatan: Pelamar tidak diwajibkan menguasai Jest atau Redux karena fokus awal adalah pembuatan halaman statis dan komponen dasar.",
+    "annotator_a_skills": ["SKL-15", "SKL-16", "SKL-19"],
+    "annotator_b_skills": ["SKL-15", "SKL-16", "SKL-19"],
+    "gold_truth_skills": ["SKL-15", "SKL-16", "SKL-19"]
+  },
+  {
+    "id": "JD-28",
+    "role": "Junior Frontend Developer",
+    "difficulty": "adversarial",
+    "company_type": "Retail Omnichannel",
+    "title": "Junior UI/Frontend Engineer",
+    "text": "Mengembangkan antarmuka kasir berbasis browser. Persyaratan: Mahir JavaScript dan React. Mampu mengatur pengelolaan state global antar komponen agar data keranjang tetap sinkron. Terbiasa menulis pengujian komponen frontend otomatis menggunakan assertion dan mock functions.",
+    "annotator_a_skills": ["SKL-15", "SKL-16", "SKL-20", "SKL-21"],
+    "annotator_b_skills": ["SKL-15", "SKL-16", "SKL-20", "SKL-21"],
+    "gold_truth_skills": ["SKL-15", "SKL-16", "SKL-20", "SKL-21"]
+  },
+  {
+    "id": "JD-29",
+    "role": "Junior Frontend Developer",
+    "difficulty": "adversarial",
+    "company_type": "Banking Digital Team",
+    "title": "Junior Web Interface Developer",
+    "text": "Merancang halaman onboarding nasabah. Kualifikasi: Menguasai HTML5, CSS3, dan JavaScript. Mampu membangun styling menggunakan kelas utilitas responsif untuk tata letak komponen yang cepat. Menggunakan Git untuk kolaborasi. Tidak perlu memahami Docker atau PostgreSQL.",
+    "annotator_a_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-19"],
+    "annotator_b_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15"],
+    "gold_truth_skills": ["SKL-05", "SKL-13", "SKL-14", "SKL-15", "SKL-19"]
+  },
+  {
+    "id": "JD-30",
+    "role": "Junior Frontend Developer",
+    "difficulty": "adversarial",
+    "company_type": "Agritech Web App",
+    "title": "Frontend Engineering Trainee",
+    "text": "Program trainee frontend untuk sistem pemantauan panen. Kualifikasi: Paham HTML5 dan JavaScript. Terbiasa membuat antarmuka berbasis komponen interaktif dengan virtual DOM dan hooks. Mampu menghubungkan antarmuka ke layanan REST API klien serta menjaga tampilan tetap rapi di perangkat mobile.",
+    "annotator_a_skills": ["SKL-13", "SKL-15", "SKL-16", "SKL-17", "SKL-18"],
+    "annotator_b_skills": ["SKL-13", "SKL-15", "SKL-16", "SKL-17", "SKL-18"],
+    "gold_truth_skills": ["SKL-13", "SKL-15", "SKL-16", "SKL-17", "SKL-18"]
+  },
+  {
+    "id": "JD-31",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "E-Commerce Analytics",
+    "title": "Junior Data Analyst",
+    "text": "Kami mencari Junior Data Analyst untuk tim growth. Kualifikasi: Menguasai query SQL untuk analisis transaksi. Mahir Python dan library Pandas untuk pengolahan dataframe. Mampu melakukan data cleaning dan analisis statistik deskriptif. Berpengalaman membuat visualisasi data menggunakan Tableau atau Matplotlib.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-24", "SKL-25", "SKL-26"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-24", "SKL-25", "SKL-26"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-24", "SKL-25", "SKL-26"]
+  },
+  {
+    "id": "JD-32",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Fintech Credit Scoring",
+    "title": "Entry Level Data Analyst",
+    "text": "Membantu analisis risiko kredit nasabah. Syarat: Menguasai SQL dan Python. Familiar dengan Pandas, NumPy, serta Jupyter Notebook untuk eksplorasi data. Memahami dasar statistika dan uji hipotesis. Nilai tambah jika mengerti dasar ETL pipeline.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-25", "SKL-27", "SKL-28", "SKL-29"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-25", "SKL-27", "SKL-28", "SKL-29"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-25", "SKL-27", "SKL-28", "SKL-29"]
+  },
+  {
+    "id": "JD-33",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Retail Chain BI",
+    "title": "Junior Business Intelligence & Data Analyst",
+    "text": "Menyusun laporan penjualan mingguan cabang nasional. Kualifikasi: Mahir Structured Query Language (SQL) dan pembersihan data (data cleaning). Terbiasa menyajikan dashboard visualisasi data menggunakan Power BI atau Seaborn. Memahami statistik dasar.",
+    "annotator_a_skills": ["SKL-22", "SKL-24", "SKL-25", "SKL-26"],
+    "annotator_b_skills": ["SKL-22", "SKL-24", "SKL-25", "SKL-26"],
+    "gold_truth_skills": ["SKL-22", "SKL-24", "SKL-25", "SKL-26"]
+  },
+  {
+    "id": "JD-34",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Telecom Analytics",
+    "title": "Junior Data Operations Analyst",
+    "text": "Mengelola dataset pelanggan dan churn prediction report. Persyaratan: Menguasai Python, Pandas, dan NumPy. Berpengalaman melakukan data preprocessing serta membangun alur ETL sederhana dari CSV ke database SQL. Terbiasa bekerja di Google Colab atau Jupyter.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-24", "SKL-27", "SKL-28", "SKL-29"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-24", "SKL-27", "SKL-28", "SKL-29"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-24", "SKL-27", "SKL-28", "SKL-29"]
+  },
+  {
+    "id": "JD-35",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Logistics Supply Chain",
+    "title": "Junior Supply Chain Data Analyst",
+    "text": "Menganalisis efisiensi rute pengiriman gudang. Kualifikasi: Menguasai SQL query untuk penarikan data. Mampu memakai Python Pandas dan Matplotlib untuk visualisasi data. Memahami statistika deskriptif serta kolaborasi script via Git.",
+    "annotator_a_skills": ["SKL-01", "SKL-05", "SKL-22", "SKL-23", "SKL-25", "SKL-26"],
+    "annotator_b_skills": ["SKL-01", "SKL-05", "SKL-22", "SKL-23", "SKL-25", "SKL-26"],
+    "gold_truth_skills": ["SKL-01", "SKL-05", "SKL-22", "SKL-23", "SKL-25", "SKL-26"]
+  },
+  {
+    "id": "JD-36",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Digital Marketing Agency",
+    "title": "Junior Marketing Data Analyst",
+    "text": "Mengukur performa kampanye iklan digital. Syarat: Mahir SQL, data cleaning, dan analisis statistik. Terbiasa membuat chart visualisasi data dengan Tableau. Nilai plus jika familiar dengan Jupyter Notebook dan Python.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-24", "SKL-25", "SKL-26", "SKL-28"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-24", "SKL-25", "SKL-26", "SKL-28"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-24", "SKL-25", "SKL-26", "SKL-28"]
+  },
+  {
+    "id": "JD-37",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Healthtech Research",
+    "title": "Junior Clinical Data Analyst",
+    "text": "Mengolah data survei kesehatan masyarakat. Kualifikasi: Menguasai Python, Pandas, dan NumPy. Terbiasa melakukan data cleansing, perhitungan statistika inferensial, dan visualisasi data dengan Seaborn di lingkungan Jupyter Notebook.",
+    "annotator_a_skills": ["SKL-01", "SKL-23", "SKL-24", "SKL-25", "SKL-26", "SKL-27", "SKL-28"],
+    "annotator_b_skills": ["SKL-01", "SKL-23", "SKL-24", "SKL-25", "SKL-26", "SKL-27", "SKL-28"],
+    "gold_truth_skills": ["SKL-01", "SKL-23", "SKL-24", "SKL-25", "SKL-26", "SKL-27", "SKL-28"]
+  },
+  {
+    "id": "JD-38",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Edutech Analytics",
+    "title": "Junior Product Data Analyst",
+    "text": "Menganalisis retensi pengguna aplikasi belajar. Syarat: Menguasai sintaks SQL dan dasar-dasar ETL (Extract Transform Load). Mampu mengolah data tabular menggunakan Pandas serta mempresentasikan insight melalui dashboard visualisasi data.",
+    "annotator_a_skills": ["SKL-22", "SKL-23", "SKL-26", "SKL-29"],
+    "annotator_b_skills": ["SKL-22", "SKL-23", "SKL-26", "SKL-29"],
+    "gold_truth_skills": ["SKL-22", "SKL-23", "SKL-26", "SKL-29"]
+  },
+  {
+    "id": "JD-39",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "Banking Analytics",
+    "title": "Junior Data Analyst (Fresh Graduate)",
+    "text": "Terbuka untuk lulusan baru Informatika atau Statistika. Kualifikasi: Menguasai SQL, Python, dan pembersihan data. Memahami statistik deskriptif, komputasi array dengan NumPy, serta dokumentasi eksplorasi data menggunakan Jupyter Notebook dan Git.",
+    "annotator_a_skills": ["SKL-01", "SKL-05", "SKL-22", "SKL-24", "SKL-25", "SKL-27", "SKL-28"],
+    "annotator_b_skills": ["SKL-01", "SKL-05", "SKL-22", "SKL-24", "SKL-25", "SKL-27", "SKL-28"],
+    "gold_truth_skills": ["SKL-01", "SKL-05", "SKL-22", "SKL-24", "SKL-25", "SKL-27", "SKL-28"]
+  },
+  {
+    "id": "JD-40",
+    "role": "Junior Data Analyst",
+    "difficulty": "standard",
+    "company_type": "FMCG Enterprise",
+    "title": "Junior Sales Data Analyst",
+    "text": "Mendukung tim manajemen rantai pasok. Persyaratan: Pengalaman query SQL, pengolahan dataframe Pandas, data cleaning, visualisasi data Power BI, dan pemahaman alur data pipeline ETL basics.",
+    "annotator_a_skills": ["SKL-22", "SKL-23", "SKL-24", "SKL-26", "SKL-29"],
+    "annotator_b_skills": ["SKL-22", "SKL-23", "SKL-24", "SKL-26", "SKL-29"],
+    "gold_truth_skills": ["SKL-22", "SKL-23", "SKL-24", "SKL-26", "SKL-29"]
+  },
+  {
+    "id": "JD-41",
+    "role": "Junior Data Analyst",
+    "difficulty": "adversarial",
+    "company_type": "Public Policy Lab",
+    "title": "Junior Data Researcher",
+    "text": "Menganalisis data survei ekonomi regional. Kualifikasi: Menguasai Python dan SQL. Terbiasa melakukan imputasi nilai kosong, deduplikasi, dan deteksi outlier sebelum pemodelan. Mampu menghitung mean, median, korelasi, dan distribusi data untuk laporan kebijakan.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-24", "SKL-25"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-24", "SKL-25"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-24", "SKL-25"]
+  },
+  {
+    "id": "JD-42",
+    "role": "Junior Data Analyst",
+    "difficulty": "adversarial",
+    "company_type": "Startup Kuliner",
+    "title": "Junior Reporting Analyst",
+    "text": "Menyiapkan laporan harian gerai. Syarat: Menguasai SQL dan visualisasi data dengan Tableau. Memahami Python Pandas. Catatan: Kandidat tidak diwajibkan menguasai ETL atau NumPy karena penarikan data otomatis sudah ditangani tim data engineer.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-26"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-26"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-23", "SKL-26"]
+  },
+  {
+    "id": "JD-43",
+    "role": "Junior Data Analyst",
+    "difficulty": "adversarial",
+    "company_type": "Energy & Utilities",
+    "title": "Junior Data Processing Specialist",
+    "text": "Mengolah data meteran listrik pelanggan. Persyaratan: Mampu menulis query agregasi dan join multi-tabel pada basis data relasional. Terbiasa melakukan komputasi numerik array multidimensi dan matriks vektor dengan Python. Mampu menyusun alur penarikan, transformasi, dan pemuatan data ke gudang data.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-27", "SKL-29"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-27", "SKL-29"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-27", "SKL-29"]
+  },
+  {
+    "id": "JD-44",
+    "role": "Junior Data Analyst",
+    "difficulty": "adversarial",
+    "company_type": "Media Analytics",
+    "title": "Junior Audience Analyst",
+    "text": "Mengukur keterlibatan pembaca harian. Kualifikasi: Menguasai SQL dan manipulasi data tabular menggunakan dataframe series. Mampu menyajikan grafik dan dashboard insight bisnis bagi redaksi. Terbiasa melakukan eksplorasi data interaktif dalam dokumen notebook markdown.",
+    "annotator_a_skills": ["SKL-22", "SKL-23", "SKL-26", "SKL-28"],
+    "annotator_b_skills": ["SKL-22", "SKL-23", "SKL-26", "SKL-28"],
+    "gold_truth_skills": ["SKL-22", "SKL-23", "SKL-26", "SKL-28"]
+  },
+  {
+    "id": "JD-45",
+    "role": "Junior Data Analyst",
+    "difficulty": "adversarial",
+    "company_type": "Insurance Tech",
+    "title": "Data Analyst Trainee",
+    "text": "Program pelatihan analis data asuransi. Kualifikasi: Menguasai Python dan SQL. Memahami dasar statistika untuk evaluasi klaim. Tidak perlu pengalaman dengan FastAPI, Docker, ataupun React karena fokus penuh pada pengolahan data dan pelaporan.",
+    "annotator_a_skills": ["SKL-01", "SKL-22", "SKL-25"],
+    "annotator_b_skills": ["SKL-01", "SKL-22", "SKL-25"],
+    "gold_truth_skills": ["SKL-01", "SKL-22", "SKL-25"]
   }
 ]

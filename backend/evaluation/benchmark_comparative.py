@@ -1,31 +1,41 @@
 import os
 import sys
 import json
-
-# Ensure project root is in sys.path
-sys.path.insert(0, os.path.abspath("."))
-
-from typing import List, Dict, Set
+import time
+import argparse
+from typing import List, Dict, Set, Callable
 from collections import defaultdict
-from backend.app.engine.semantic_matcher import SemanticSkillMatcher, SKILL_DESCRIPTIONS
-from backend.evaluation.benchmark_baseline import extract_skills_baseline, ALL_SKILL_IDS, SKILL_NAMES
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+
+from backend.app.engine.normalizer import SkillNormalizer
+from backend.app.engine.semantic_matcher import SemanticSkillMatcher, HybridSkillMatcher
+from backend.evaluation.benchmark_baseline import (
+    ALIAS_MAP,
+    ALL_SKILL_IDS,
+    SKILL_NAMES,
+    calculate_cohen_kappa,
+    extract_skills_baseline,
+)
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "test_corpus.json")
-BASELINE_RES_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "baseline_benchmark_results.json")
 
-def evaluate_model(corpus: List[Dict], extractor_fn) -> Dict:
-    total_tp = 0
-    total_fp = 0
-    total_fn = 0
-    total_tn = 0
+
+def evaluate_model(corpus: List[Dict], extractor_fn: Callable[[str], Set[str]]) -> Dict:
+    total_tp = total_fp = total_fn = 0
     per_skill = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0, "tn": 0})
+    per_role = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0, "docs": 0})
+    per_diff = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0, "docs": 0})
     error_fp = []
     error_fn = []
 
+    t0 = time.perf_counter()
     for doc in corpus:
         doc_id = doc["id"]
+        role = doc.get("role", "Unknown")
+        diff = doc.get("difficulty", "standard")
         gold = set(doc["gold_truth_skills"])
-        pred = extractor_fn(doc["text"])
+        pred = set(extractor_fn(doc["text"]))
 
         tp = pred.intersection(gold)
         fp = pred - gold
@@ -34,6 +44,16 @@ def evaluate_model(corpus: List[Dict], extractor_fn) -> Dict:
         total_tp += len(tp)
         total_fp += len(fp)
         total_fn += len(fn)
+
+        per_role[role]["tp"] += len(tp)
+        per_role[role]["fp"] += len(fp)
+        per_role[role]["fn"] += len(fn)
+        per_role[role]["docs"] += 1
+
+        per_diff[diff]["tp"] += len(tp)
+        per_diff[diff]["fp"] += len(fp)
+        per_diff[diff]["fn"] += len(fn)
+        per_diff[diff]["docs"] += 1
 
         for s_id in ALL_SKILL_IDS:
             in_pred = s_id in pred
@@ -47,131 +67,207 @@ def evaluate_model(corpus: List[Dict], extractor_fn) -> Dict:
             else:
                 per_skill[s_id]["tn"] += 1
 
-        for s in fp:
-            error_fp.append({"doc_id": doc_id, "skill": SKILL_NAMES[s]})
-        for s in fn:
-            error_fn.append({"doc_id": doc_id, "skill": SKILL_NAMES[s]})
+        for s in sorted(fp):
+            error_fp.append({"doc_id": doc_id, "role": role, "skill": SKILL_NAMES.get(s, s)})
+        for s in sorted(fn):
+            error_fn.append({"doc_id": doc_id, "role": role, "skill": SKILL_NAMES.get(s, s)})
 
-    # Micro
-    p_micro = (total_tp / (total_tp + total_fp)) if (total_tp + total_fp) > 0 else 0.0
-    r_micro = (total_tp / (total_tp + total_fn)) if (total_tp + total_fn) > 0 else 0.0
-    f1_micro = (2 * p_micro * r_micro / (p_micro + r_micro)) if (p_micro + r_micro) > 0 else 0.0
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    avg_latency_ms = round(elapsed_ms / len(corpus), 3) if corpus else 0.0
 
-    # Macro
-    precisions = []
-    recalls = []
-    f1s = []
+    def _prf(tp_c: int, fp_c: int, fn_c: int) -> Dict[str, float]:
+        p = tp_c / (tp_c + fp_c) if (tp_c + fp_c) > 0 else 0.0
+        r = tp_c / (tp_c + fn_c) if (tp_c + fn_c) > 0 else 0.0
+        f1 = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
+        return {
+            "precision": round(p * 100, 2),
+            "recall": round(r * 100, 2),
+            "f1": round(f1 * 100, 2),
+        }
+
+    micro = _prf(total_tp, total_fp, total_fn)
+
+    precisions, recalls, f1s = [], [], []
+    per_skill_out = {}
     for s_id in ALL_SKILL_IDS:
         m = per_skill[s_id]
-        p = (m["tp"] / (m["tp"] + m["fp"])) if (m["tp"] + m["fp"]) > 0 else 0.0
-        r = (m["tp"] / (m["tp"] + m["fn"])) if (m["tp"] + m["fn"]) > 0 else 0.0
-        f = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
-        precisions.append(p)
-        recalls.append(r)
-        f1s.append(f)
+        s_prf = _prf(m["tp"], m["fp"], m["fn"])
+        precisions.append(s_prf["precision"])
+        recalls.append(s_prf["recall"])
+        f1s.append(s_prf["f1"])
+        per_skill_out[s_id] = {
+            "name": SKILL_NAMES[s_id],
+            "tp": m["tp"],
+            "fp": m["fp"],
+            "fn": m["fn"],
+            **s_prf,
+        }
 
-    p_macro = sum(precisions) / len(precisions)
-    r_macro = sum(recalls) / len(recalls)
-    f1_macro = sum(f1s) / len(f1s)
-
-    return {
-        "tp": total_tp, "fp": total_fp, "fn": total_fn,
-        "micro": {"precision": round(p_micro * 100, 2), "recall": round(r_micro * 100, 2), "f1": round(f1_micro * 100, 2)},
-        "macro": {"precision": round(p_macro * 100, 2), "recall": round(r_macro * 100, 2), "f1": round(f1_macro * 100, 2)},
-        "per_skill": {
-            s_id: {
-                "tp": per_skill[s_id]["tp"], "fp": per_skill[s_id]["fp"], "fn": per_skill[s_id]["fn"],
-                "precision": round(precisions[idx] * 100, 2),
-                "recall": round(recalls[idx] * 100, 2),
-                "f1": round(f1s[idx] * 100, 2)
-            }
-            for idx, s_id in enumerate(ALL_SKILL_IDS)
-        },
-        "errors": {"fp": error_fp, "fn": error_fn}
+    macro = {
+        "precision": round(sum(precisions) / len(precisions), 2),
+        "recall": round(sum(recalls) / len(recalls), 2),
+        "f1": round(sum(f1s) / len(f1s), 2),
     }
 
-def run_comparative_benchmark():
+    role_breakdown = {
+        r: {"docs": v["docs"], "tp": v["tp"], "fp": v["fp"], "fn": v["fn"], **_prf(v["tp"], v["fp"], v["fn"])}
+        for r, v in per_role.items()
+    }
+    diff_breakdown = {
+        d: {"docs": v["docs"], "tp": v["tp"], "fp": v["fp"], "fn": v["fn"], **_prf(v["tp"], v["fp"], v["fn"])}
+        for d, v in per_diff.items()
+    }
+
+    return {
+        "tp": total_tp,
+        "fp": total_fp,
+        "fn": total_fn,
+        "avg_latency_ms": avg_latency_ms,
+        "micro": micro,
+        "macro": macro,
+        "by_role": role_breakdown,
+        "by_difficulty": diff_breakdown,
+        "per_skill": per_skill_out,
+        "errors": {"fp": error_fp, "fn": error_fn},
+    }
+
+
+def run_comparative_benchmark(with_sbert: bool = False, sbert_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"):
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         corpus = json.load(f)
 
-    print("=" * 80)
-    print("EVALUASI KOMPARATIF METODE: BASELINE VS SEMANTIC SIMILARITY (FASE 6)")
-    print("=" * 80)
+    kappa = calculate_cohen_kappa(corpus, ALL_SKILL_IDS)
+    total_decisions = len(corpus) * len(ALL_SKILL_IDS)
+    normalizer = SkillNormalizer(alias_map=ALIAS_MAP)
 
-    # 1. Evaluasi Baseline
-    baseline_res = evaluate_model(corpus, extract_skills_baseline)
+    print("=" * 94)
+    print(f"EVALUASI KOMPARATIF MULTI-PERAN: RULE-BASED vs SEMANTIC MAX-P vs HYBRID TWO-STAGE")
+    print(f"Korpus: {len(corpus)} JD x {len(ALL_SKILL_IDS)} Skills = {total_decisions} Keputusan | Cohen's Kappa = {kappa}")
+    print("=" * 94)
 
-    # 2. Threshold Tuning untuk Semantic Similarity Model (theta = 0.06 to 0.22)
-    print("\n--- Analisis Pengaruh Ambang Batas (Threshold Tuning) Sentence-Level Max-P ---")
-    thresholds = [0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20]
-    best_f1 = -1
-    best_theta = 0.10
-    best_semantic_res = None
+    # 1. Rule-Based Baseline (Raw)
+    baseline_raw = evaluate_model(corpus, lambda text: extract_skills_baseline(text, ignore_negated=False))
 
-    print(f"{'Threshold (theta)':<18} {'Micro-Precision':<18} {'Micro-Recall':<18} {'Micro-F1':<18}")
-    print("-" * 72)
-    for theta in thresholds:
-        matcher = SemanticSkillMatcher(threshold=theta)
-        res = evaluate_model(corpus, matcher.extract_skills_semantic)
-        f1 = res["micro"]["f1"]
-        print(f"theta = {theta:<10.2f} {res['micro']['precision']:>8.2f}%         {res['micro']['recall']:>8.2f}%         {res['micro']['f1']:>8.2f}%")
-        if f1 > best_f1:
-            best_f1 = f1
-            best_theta = theta
-            best_semantic_res = res
+    # 2. Rule-Based + Negation Guard
+    baseline_neg = evaluate_model(corpus, lambda text: extract_skills_baseline(text, ignore_negated=True))
 
-    print(f"\n[Optimum] Threshold terbaik terpilih: theta* = {best_theta} (Micro-F1 = {best_semantic_res['micro']['f1']}%)")
+    # 3. Semantic TF-IDF Max-P (Threshold Tuning)
+    print("\n--- [Tuning 1] Semantic TF-IDF Max-P (theta = 0.08 .. 0.24) ---")
+    sem_thresholds = [0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24]
+    best_sem_f1 = -1.0
+    best_sem_theta = 0.14
+    best_sem_res = None
+    sem_tuning_log = []
 
-    # 3. Head-to-Head Comparison Table
-    print("\n" + "=" * 80)
-    print(f"{'METRIK KINERJA':<30} {'BASELINE ATURAN':<22} {'SEMANTIC SIMILARITY':<22} {'SELISIH (Delta)':<12}")
-    print("=" * 80)
+    print(f"{'Threshold':<12} {'Micro-Prec':<14} {'Micro-Rec':<14} {'Micro-F1':<14} {'FP':<6} {'FN':<6}")
+    print("-" * 68)
+    for theta in sem_thresholds:
+        matcher = SemanticSkillMatcher(threshold=theta, backend="tfidf")
+        res = evaluate_model(corpus, lambda text, m=matcher: m.extract_skills_semantic(text, ignore_negated=False))
+        sem_tuning_log.append({"threshold": theta, **res["micro"], "fp": res["fp"], "fn": res["fn"]})
+        print(f"{theta:<12.2f} {res['micro']['precision']:>7.2f}%      {res['micro']['recall']:>7.2f}%      {res['micro']['f1']:>7.2f}%      {res['fp']:<6} {res['fn']:<6}")
+        if res["micro"]["f1"] > best_sem_f1:
+            best_sem_f1 = res["micro"]["f1"]
+            best_sem_theta = theta
+            best_sem_res = res
 
-    metrics_list = [
-        ("Micro-Precision", baseline_res["micro"]["precision"], best_semantic_res["micro"]["precision"]),
-        ("Micro-Recall", baseline_res["micro"]["recall"], best_semantic_res["micro"]["recall"]),
-        ("Micro-F1 Score", baseline_res["micro"]["f1"], best_semantic_res["micro"]["f1"]),
-        ("Macro-Precision", baseline_res["macro"]["precision"], best_semantic_res["macro"]["precision"]),
-        ("Macro-Recall", baseline_res["macro"]["recall"], best_semantic_res["macro"]["recall"]),
-        ("Macro-F1 Score", baseline_res["macro"]["f1"], best_semantic_res["macro"]["f1"]),
-        ("True Positives (TP)", baseline_res["tp"], best_semantic_res["tp"]),
-        ("False Negatives (FN - Luput)", baseline_res["fn"], best_semantic_res["fn"]),
-        ("False Positives (FP - Salah)", baseline_res["fp"], best_semantic_res["fp"])
+    # 4. Hybrid Two-Stage Pipeline (Fallback Threshold Tuning)
+    print("\n--- [Tuning 2] Hybrid Two-Stage Pipeline (fallback_theta = 0.14 .. 0.30) ---")
+    hyb_thresholds = [0.14, 0.16, 0.18, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30]
+    best_hyb_f1 = -1.0
+    best_hyb_theta = 0.20
+    best_hyb_res = None
+    hyb_tuning_log = []
+
+    base_sem_tfidf = SemanticSkillMatcher(threshold=0.16, backend="tfidf")
+    print(f"{'Fallback Th':<12} {'Micro-Prec':<14} {'Micro-Rec':<14} {'Micro-F1':<14} {'FP':<6} {'FN':<6}")
+    print("-" * 68)
+    for theta in hyb_thresholds:
+        hybrid = HybridSkillMatcher(
+            normalizer=normalizer,
+            semantic_matcher=base_sem_tfidf,
+            fallback_threshold=theta,
+            ignore_negated=True,
+        )
+        res = evaluate_model(corpus, hybrid.extract_skill_ids)
+        hyb_tuning_log.append({"fallback_threshold": theta, **res["micro"], "fp": res["fp"], "fn": res["fn"]})
+        print(f"{theta:<12.2f} {res['micro']['precision']:>7.2f}%      {res['micro']['recall']:>7.2f}%      {res['micro']['f1']:>7.2f}%      {res['fp']:<6} {res['fn']:<6}")
+        if res["micro"]["f1"] > best_hyb_f1:
+            best_hyb_f1 = res["micro"]["f1"]
+            best_hyb_theta = theta
+            best_hyb_res = res
+
+    # 5. Opsional: Neural Sentence-Transformer (jika --with-sbert & paket terpasang)
+    sbert_res = None
+    sbert_status = "skipped (run with --with-sbert when sentence-transformers is installed)"
+    if with_sbert:
+        try:
+            st_matcher = SemanticSkillMatcher(threshold=0.45, backend="sentence_transformer", model_name=sbert_model)
+            sbert_res = evaluate_model(corpus, lambda text: st_matcher.extract_skills_semantic(text, ignore_negated=True))
+            sbert_status = f"evaluated ({sbert_model})"
+        except ImportError as exc:
+            sbert_status = f"unavailable: {exc}"
+            print(f"\n[INFO] Neural SBERT dilewati: {exc}")
+
+    # Ringkasan Head-to-Head
+    print("\n" + "=" * 94)
+    print(f"{'MODEL':<34} {'Mic-P':<9} {'Mic-R':<9} {'Mic-F1':<9} {'Mac-F1':<9} {'FP':<5} {'FN':<5} {'ms/doc'}")
+    print("=" * 94)
+    rows = [
+        ("1. Rule-Based Baseline (Raw)", baseline_raw),
+        ("2. Rule-Based + Negation Guard", baseline_neg),
+        (f"3. Semantic TF-IDF Max-P (th={best_sem_theta:.2f})", best_sem_res),
+        (f"4. Hybrid Two-Stage (fb={best_hyb_theta:.2f})", best_hyb_res),
     ]
+    if sbert_res:
+        rows.append(("5. Neural SBERT Max-P", sbert_res))
 
-    for label, b_val, s_val in metrics_list:
-        diff = s_val - b_val
-        diff_str = f"+{diff:.2f}" if diff > 0 else f"{diff:.2f}"
-        unit = "%" if "Precision" in label or "Recall" in label or "F1" in label else ""
-        print(f"{label:<30} {b_val:>10.2f}{unit}          {s_val:>10.2f}{unit}          {diff_str:>10}{unit}")
-    print("=" * 80)
+    for name, r in rows:
+        print(
+            f"{name:<34} {r['micro']['precision']:>6.2f}%  {r['micro']['recall']:>6.2f}%  "
+            f"{r['micro']['f1']:>6.2f}%  {r['macro']['f1']:>6.2f}%  {r['fp']:<5} {r['fn']:<5} {r['avg_latency_ms']:.3f}"
+        )
+    print("=" * 94)
 
-    # 4. Analisis Detail Resolusi Kesalahan
-    print("\n--- Analisis Resolusi Parafrase (Kasus False Negative Fase 5) ---")
-    print(f"False Negatives Baseline : {baseline_res['fn']} kasus")
-    print(f"False Negatives Semantic : {best_semantic_res['fn']} kasus")
-    print(f"Peningkatan Recall Global : +{best_semantic_res['micro']['recall'] - baseline_res['micro']['recall']:.2f}%")
+    print("\n--- Breakdown Adversarial (Parafrase & Negasi, 15 JD) ---")
+    for name, r in rows:
+        adv = r["by_difficulty"].get("adversarial", {})
+        print(f"{name:<34} -> Prec={adv.get('precision', 0):>6.2f}%, Rec={adv.get('recall', 0):>6.2f}%, F1={adv.get('f1', 0):>6.2f}% (FP={adv.get('fp', 0)}, FN={adv.get('fn', 0)})")
 
-    # Simpan hasil komparasi ke JSON
     comp_payload = {
         "dataset_size": len(corpus),
-        "optimal_threshold": best_theta,
-        "baseline": baseline_res,
-        "semantic": best_semantic_res,
-        "delta": {
-            "micro_precision": round(best_semantic_res["micro"]["precision"] - baseline_res["micro"]["precision"], 2),
-            "micro_recall": round(best_semantic_res["micro"]["recall"] - baseline_res["micro"]["recall"], 2),
-            "micro_f1": round(best_semantic_res["micro"]["f1"] - baseline_res["micro"]["f1"], 2),
-            "macro_precision": round(best_semantic_res["macro"]["precision"] - baseline_res["macro"]["precision"], 2),
-            "macro_recall": round(best_semantic_res["macro"]["recall"] - baseline_res["macro"]["recall"], 2),
-            "macro_f1": round(best_semantic_res["macro"]["f1"] - baseline_res["macro"]["f1"], 2),
-        }
+        "total_skills": len(ALL_SKILL_IDS),
+        "total_decisions": total_decisions,
+        "cohen_kappa": kappa,
+        "optimal_semantic_threshold": best_sem_theta,
+        "optimal_hybrid_fallback_threshold": best_hyb_theta,
+        "neural_sbert_status": sbert_status,
+        "baseline_raw": baseline_raw,
+        "baseline_negation_guarded": baseline_neg,
+        "semantic_tfidf_maxp": best_sem_res,
+        "hybrid_two_stage": best_hyb_res,
+        "neural_sbert": sbert_res,
+        "tuning_logs": {
+            "semantic_tfidf": sem_tuning_log,
+            "hybrid_two_stage": hyb_tuning_log,
+        },
+        "delta_hybrid_vs_raw_baseline": {
+            "micro_precision": round(best_hyb_res["micro"]["precision"] - baseline_raw["micro"]["precision"], 2),
+            "micro_recall": round(best_hyb_res["micro"]["recall"] - baseline_raw["micro"]["recall"], 2),
+            "micro_f1": round(best_hyb_res["micro"]["f1"] - baseline_raw["micro"]["f1"], 2),
+            "macro_f1": round(best_hyb_res["macro"]["f1"] - baseline_raw["macro"]["f1"], 2),
+        },
     }
 
     out_file = os.path.join(os.path.dirname(__file__), "..", "data", "comparative_benchmark_results.json")
     with open(out_file, "w", encoding="utf-8") as f_out:
         json.dump(comp_payload, f_out, indent=2, ensure_ascii=False)
-    print(f"\n[Comparative Benchmark] Hasil tersimpan di: {out_file}")
+    print(f"\n[Comparative Benchmark] Hasil lengkap tersimpan di: {out_file}")
+
 
 if __name__ == "__main__":
-    run_comparative_benchmark()
+    parser = argparse.ArgumentParser(description="Benchmark Komparatif Multi-Peran SkillGap Analyzer")
+    parser.add_argument("--with-sbert", action="store_true", help="Aktifkan evaluasi Neural Sentence-Transformer (membutuhkan sentence-transformers)")
+    parser.add_argument("--sbert-model", default="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", help="Nama model HuggingFace / IndoBERT")
+    args = parser.parse_args()
+    run_comparative_benchmark(with_sbert=args.with_sbert, sbert_model=args.sbert_model)

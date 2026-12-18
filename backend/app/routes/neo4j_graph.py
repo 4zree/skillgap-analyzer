@@ -71,6 +71,20 @@ def escape_cypher_str(s: Optional[str]) -> str:
         return ""
     return s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
 
+def _effective_level(us: UserSkill) -> int:
+    """Mengembalikan level efektif Opsi 2 (tested_level bila sudah tes, else self_assessed_level)."""
+    return us.tested_level if us.tested_level is not None else us.self_assessed_level
+
+
+def _format_user_level_label(us: UserSkill) -> str:
+    eff = _effective_level(us)
+    if us.tested_level is not None:
+        if us.tested_level != us.self_assessed_level:
+            return f"Teruji Lv.{us.tested_level} (Klaim Lv.{us.self_assessed_level})"
+        return f"Teruji Lv.{us.tested_level}"
+    return f"Level {eff}"
+
+
 @router.get("/queries", response_model=Neo4jQueriesResponse)
 def get_neo4j_queries(
     role_id: int = Query(1, description="ID posisi pekerjaan target"),
@@ -90,11 +104,11 @@ def get_neo4j_queries(
     role_title = job_role.title
 
     # 1. Kueri Gap Keterampilan Wajib (Mandatory Gap)
-    cypher_mandatory_gap = f"""// [1] Temukan Keterampilan Wajib (Mandatory) yang Masih Belum Dikuasai
+    cypher_mandatory_gap = f"""// [1] Temukan Keterampilan Wajib (Mandatory) yang Masih Belum Dikuasai (Level Efektif < 2)
 MATCH (jr:JobRole {{id: $job_role_id}})-[r:REQUIRES {{importance: 'Mandatory'}}]->(s:Skill)
 WHERE NOT EXISTS {{
     MATCH (u:User {{id: $user_id}})-[p:POSSESSES]->(s)
-    WHERE p.level >= 1
+    WHERE p.level >= 2
 }}
 RETURN s.id AS SkillID,
        s.canonical_name AS MissingSkill,
@@ -104,11 +118,11 @@ RETURN s.id AS SkillID,
 ORDER BY r.weight DESC, s.canonical_name ASC;"""
 
     # 2. Kueri Gap Keterampilan Tambahan (Preferred Gap)
-    cypher_preferred_gap = f"""// [2] Temukan Keterampilan Tambahan (Preferred) yang Belum Dikuasai
+    cypher_preferred_gap = f"""// [2] Temukan Keterampilan Tambahan (Preferred) yang Belum Dikuasai (Level Efektif < 2)
 MATCH (jr:JobRole {{id: $job_role_id}})-[r:REQUIRES {{importance: 'Preferred'}}]->(s:Skill)
 WHERE NOT EXISTS {{
     MATCH (u:User {{id: $user_id}})-[p:POSSESSES]->(s)
-    WHERE p.level >= 1
+    WHERE p.level >= 2
 }}
 RETURN s.id AS SkillID,
        s.canonical_name AS PreferredSkill,
@@ -118,13 +132,16 @@ RETURN s.id AS SkillID,
 ORDER BY r.weight DESC, s.canonical_name ASC;"""
 
     # 3. Kueri Keterampilan Terpenuhi & Bukti Portofolio
-    cypher_matched_verified = f"""// [3] Keterampilan Terpenuhi Beserta Level Kompetensi & Bukti GitHub
+    cypher_matched_verified = f"""// [3] Keterampilan Terpenuhi Beserta Level Efektif (Klaim vs Teruji) & Bukti Portofolio
 MATCH (u:User {{id: $user_id}})-[p:POSSESSES]->(s:Skill)
 MATCH (jr:JobRole {{id: $job_role_id}})-[r:REQUIRES]->(s)
+WHERE p.level >= 2
 RETURN s.id AS SkillID,
        s.canonical_name AS MatchedSkill,
        s.category AS Category,
-       p.level AS UserLevel,
+       p.level AS EffectiveLevel,
+       p.claimed_level AS ClaimedLevel,
+       p.tested_level AS TestedLevel,
        p.verification_status AS VerificationStatus,
        p.evidence_url AS GitHubEvidence,
        r.importance AS RequirementImportance,
@@ -136,7 +153,7 @@ ORDER BY r.importance DESC, p.level DESC;"""
 MATCH (jr:JobRole {{id: $job_role_id}})-[r:REQUIRES]->(gap:Skill)
 WHERE NOT EXISTS {{
     MATCH (u:User {{id: $user_id}})-[p:POSSESSES]->(gap)
-    WHERE p.level >= 1
+    WHERE p.level >= 2
 }}
 MATCH (gap)-[:HAS_RESOURCE]->(res:LearningResource)
 RETURN gap.canonical_name AS TargetGapSkill,
@@ -153,7 +170,7 @@ ORDER BY r.importance DESC, res.estimated_hours ASC;"""
 MATCH (jr:JobRole {{id: $job_role_id}})-[r:REQUIRES]->(s:Skill)
 WITH jr, count(s) AS total_skills, sum(r.weight) AS total_weight
 OPTIONAL MATCH (u:User {{id: $user_id}})-[p:POSSESSES]->(matched:Skill)<-[r_matched:REQUIRES]-(jr)
-WHERE p.level >= 1
+WHERE p.level >= 2
 WITH jr, total_skills, total_weight,
      count(matched) AS matched_skills,
      coalesce(sum(r_matched.weight), 0) AS matched_weight
@@ -234,8 +251,9 @@ MERGE (jr:JobRole {{id: {job_role.id}}})
     # HITUNG DATA HASIL EKSEKUSI KUERI RIIL (LIVE DATASET PREVIEW)
     # -------------------------------------------------------------------------
     all_user_skills_list = db.query(UserSkill).filter_by(user_id=user_id).all()
+    # Selaras dengan gap_analyzer.py: hanya level efektif >= 2 yang dihitung Matched
     user_skills_map = {
-        us.skill_id: us for us in all_user_skills_list if us.self_assessed_level >= 1
+        us.skill_id: us for us in all_user_skills_list if _effective_level(us) >= 2
     }
 
     # 1. Result for Mandatory Gap
@@ -280,15 +298,15 @@ MERGE (jr:JobRole {{id: {job_role.id}}})
 
     # 3. Result for Matched & Verified
     matched_reqs = [jrs for jrs in job_role.requirements if jrs.skill_id in user_skills_map]
-    matched_sorted = sorted(matched_reqs, key=lambda x: (x.importance_type != "Mandatory", -user_skills_map[x.skill_id].self_assessed_level))
+    matched_sorted = sorted(matched_reqs, key=lambda x: (x.importance_type != "Mandatory", -_effective_level(user_skills_map[x.skill_id])))
     res_matched_verified = QueryResultPreview(
-        columns=["Skill ID", "Keterampilan Cocok", "Kategori", "Level Pengguna", "Status Verifikasi", "Bukti GitHub", "Kepentingan", "Bobot"],
+        columns=["Skill ID", "Keterampilan Cocok", "Kategori", "Level Efektif", "Status Verifikasi", "Bukti GitHub", "Kepentingan", "Bobot"],
         rows=[
             {
                 "Skill ID": m.skill.id,
                 "Keterampilan Cocok": m.skill.canonical_name,
                 "Kategori": m.skill.category,
-                "Level Pengguna": f"Level {user_skills_map[m.skill_id].self_assessed_level}",
+                "Level Efektif": _format_user_level_label(user_skills_map[m.skill_id]),
                 "Status Verifikasi": user_skills_map[m.skill_id].verification_status,
                 "Bukti GitHub": user_skills_map[m.skill_id].evidence_url or "Belum Ditautkan",
                 "Kepentingan": m.importance_type,
@@ -645,22 +663,24 @@ def get_graph_visualization_data(
         skill_node_id = f"skill_{skill.id}"
         is_required = skill_id in req_skills_map
         is_possessed = skill_id in user_skills_map
+        eff_level = _effective_level(user_skills_map[skill_id]) if is_possessed else 0
+        is_matched_level = is_possessed and eff_level >= 2
 
-        if is_required and is_possessed:
+        if is_required and is_matched_level:
             node_type = "skill_matched"
             node_color = "#0284c7" # Sky Blue (Matched)
             importance = req_skills_map[skill_id].importance_type
-            level = user_skills_map[skill_id].self_assessed_level
-        elif is_required and not is_possessed:
+            level = eff_level
+        elif is_required and not is_matched_level:
             node_type = "skill_gap"
-            node_color = "#e11d48" # Rose/Red (Gap)
+            node_color = "#e11d48" # Rose/Red (Gap / Needs Verification)
             importance = req_skills_map[skill_id].importance_type
-            level = 0
+            level = eff_level
         else:
             node_type = "skill_extra"
             node_color = "#9333ea" # Purple (Extra non-target skill)
             importance = "N/A"
-            level = user_skills_map[skill_id].self_assessed_level
+            level = eff_level
 
         if skill_node_id not in seen_nodes:
             nodes.append(GraphNode(
@@ -681,9 +701,9 @@ def get_graph_visualization_data(
                 source=user_node_id,
                 target=skill_node_id,
                 type="POSSESSES",
-                label=f"Level {user_skills_map[skill_id].self_assessed_level}",
-                weight=user_skills_map[skill_id].self_assessed_level or 1,
-                dashed=False
+                label=_format_user_level_label(user_skills_map[skill_id]),
+                weight=eff_level or 1,
+                dashed=(eff_level < 2)
             ))
 
         # Relasi JobRole -> Skill (REQUIRES)
@@ -698,8 +718,8 @@ def get_graph_visualization_data(
                 dashed=(node_type == "skill_gap")
             ))
 
-        # 4. Tambahkan Sumber Belajar untuk Keterampilan Gap
-        if not is_possessed and is_required and skill.learning_resources:
+        # 4. Tambahkan Sumber Belajar untuk Keterampilan Gap (termasuk Needs Verification Lv.1)
+        if not is_matched_level and is_required and skill.learning_resources:
             for res in skill.learning_resources[:2]: # Batasi 2 materi teratas agar graf tetap bersih
                 res_node_id = f"res_{res.id}"
                 if res_node_id not in seen_nodes:
@@ -834,10 +854,14 @@ def export_full_database_cypher_script(db: Session = Depends(get_db)):
     lines.append("// ----------------------------------------------------------------------------")
     user_skills = db.query(UserSkill).all()
     for us in user_skills:
+        eff_lvl = _effective_level(us)
+        tested_val = us.tested_level if us.tested_level is not None else "null"
         lines.append(
             f"MATCH (u:User {{id: {us.user_id}}}), (s:Skill {{id: '{escape_cypher_str(us.skill_id)}'}}) "
             f"MERGE (u)-[p:POSSESSES]->(s) "
-            f"SET p.level = {us.self_assessed_level}, "
+            f"SET p.level = {eff_lvl}, "
+            f"p.claimed_level = {us.self_assessed_level}, "
+            f"p.tested_level = {tested_val}, "
             f"p.verification_status = '{escape_cypher_str(us.verification_status)}', "
             f"p.evidence_url = '{escape_cypher_str(us.evidence_url)}';"
         )

@@ -1,48 +1,50 @@
 import re
 import os
 import httpx
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Tuple
 
 GITHUB_API_BASE = "https://api.github.com"
 
-# Pemetaan artefak penanda kompetensi kanonis
-SKILL_ARTIFACT_SIGNATURES = {
+# Pemetaan artefak penanda kompetensi kanonis (29 Skill: SKL-01 s/d SKL-29)
+SKILL_ARTIFACT_SIGNATURES: Dict[str, Dict[str, List[str]]] = {
+    # Backend (SKL-01 s/d SKL-12)
     "SKL-01": {"languages": ["python"], "files": ["requirements.txt", "pyproject.toml", "pipfile", "setup.py", ".py"]},
-    "SKL-02": {"languages": ["python"], "files": ["main.py", "app.py", "fastapi"]},
-    "SKL-03": {"languages": ["sql", "python"], "files": [".sql", "alembic", "models.py", "database.py"]},
-    "SKL-04": {"languages": ["python", "javascript", "typescript", "go"], "files": ["api", "router", "endpoint", "routes"]},
-    "SKL-05": {"languages": [], "files": [".gitignore", ".git"]},
-    "SKL-06": {"languages": ["python", "java", "c++", "typescript"], "files": ["class", "models", "service"]},
-    "SKL-07": {"languages": ["python", "javascript"], "files": ["auth", "jwt", "security", "token", "login"]},
-    "SKL-08": {"languages": ["dockerfile"], "files": ["dockerfile", "docker-compose.yml", "docker-compose.yaml", ".dockerignore"]},
-    "SKL-09": {"languages": ["python"], "files": ["redis", "cache"]},
+    "SKL-02": {"languages": ["python"], "files": ["main.py", "app.py", "fastapi", "routes", "schemas.py"]},
+    "SKL-03": {"languages": ["sql", "python", "plpgsql"], "files": [".sql", "alembic", "models.py", "database.py", "postgres"]},
+    "SKL-04": {"languages": ["python", "javascript", "typescript", "go", "java"], "files": ["api", "router", "endpoint", "routes", "openapi"]},
+    "SKL-05": {"languages": [], "files": [".gitignore", ".gitattributes", ".github", "readme.md"]},
+    "SKL-06": {"languages": ["python", "java", "c++", "typescript", "c#"], "files": ["class", "models", "service", "engine", "interface"]},
+    "SKL-07": {"languages": ["python", "javascript", "typescript"], "files": ["auth", "jwt", "security", "token", "login"]},
+    "SKL-08": {"languages": ["dockerfile", "shell", "python"], "files": ["dockerfile", "docker-compose.yml", "docker-compose.yaml", ".dockerignore"]},
+    "SKL-09": {"languages": ["python", "javascript", "typescript", "go"], "files": ["redis", "cache", "docker-compose"]},
     "SKL-10": {"languages": ["python"], "files": ["test_", "_test.py", "pytest.ini", "tests", "conftest.py"]},
-    "SKL-11": {"languages": ["python"], "files": ["domain", "repositories", "usecases", "interfaces", "app"]},
-    "SKL-12": {"languages": ["yaml"], "files": [".github", "workflows", ".gitlab-ci.yml", "jenkinsfile"]},
+    "SKL-11": {"languages": ["python", "sql"], "files": ["alembic", "migrations", "models.py", "database.py", "alembic.ini"]},
+    "SKL-12": {"languages": ["shell", "bash", "dockerfile"], "files": [".sh", "makefile", "dockerfile", ".github/workflows", "deploy"]},
 
     # Frontend Signatures (SKL-13 s/d SKL-21)
-    "SKL-13": {"languages": ["html"], "files": ["index.html", ".html"]},
-    "SKL-14": {"languages": ["css"], "files": ["style.css", ".css"]},
-    "SKL-15": {"languages": ["javascript"], "files": ["package.json", ".js", "index.js", "app.js"]},
-    "SKL-16": {"languages": ["javascript", "typescript"], "files": ["react", "package.json", ".jsx", ".tsx"]},
-    "SKL-17": {"languages": ["javascript", "typescript"], "files": ["axios", "fetch", "api", "client"]},
-    "SKL-18": {"languages": ["css", "html"], "files": ["responsive", "media", "viewport"]},
-    "SKL-19": {"languages": ["css", "javascript"], "files": ["tailwind.config.js", "tailwind.config.ts", "postcss.config.js"]},
-    "SKL-20": {"languages": ["javascript", "typescript"], "files": ["jest.config.js", ".test.js", ".spec.js", ".test.jsx"]},
-    "SKL-21": {"languages": ["javascript", "typescript"], "files": ["redux", "store", "zustand", "reducer", "actions"]},
+    "SKL-13": {"languages": ["html", "vue", "javascript", "typescript"], "files": ["index.html", ".html", "public/", "app.vue"]},
+    "SKL-14": {"languages": ["css", "scss", "vue", "html"], "files": ["style.css", ".css", ".scss", "styles/"]},
+    "SKL-15": {"languages": ["javascript", "typescript", "vue"], "files": ["package.json", ".js", "index.js", "app.js", "main.js"]},
+    "SKL-16": {"languages": ["javascript", "typescript"], "files": ["react", "package.json", ".jsx", ".tsx", "vite.config"]},
+    "SKL-17": {"languages": ["javascript", "typescript", "vue"], "files": ["axios", "fetch", "api", "client", "service"]},
+    "SKL-18": {"languages": ["css", "html", "vue"], "files": ["responsive", "media", "viewport", ".css", "index.html"]},
+    "SKL-19": {"languages": ["css", "javascript", "typescript", "html"], "files": ["tailwind.config", "postcss.config", "package.json", ".css"]},
+    "SKL-20": {"languages": ["javascript", "typescript"], "files": ["jest.config", ".test.js", ".spec.js", ".test.jsx", ".test.tsx"]},
+    "SKL-21": {"languages": ["javascript", "typescript", "vue"], "files": ["redux", "store", "zustand", "pinia", "state.js"]},
 
     # Data Analyst Signatures (SKL-22 s/d SKL-29)
-    "SKL-22": {"languages": ["sql"], "files": [".sql", "query", "queries"]},
-    "SKL-23": {"languages": ["python"], "files": ["pandas", "requirements.txt", ".py"]},
-    "SKL-24": {"languages": ["python"], "files": ["clean", "preprocess", "impute", ".py"]},
-    "SKL-25": {"languages": ["python"], "files": ["stats", "scipy", "stat", ".py"]},
-    "SKL-26": {"languages": ["python"], "files": ["seaborn", "matplotlib", "tableau", "plotly"]},
-    "SKL-27": {"languages": ["python"], "files": ["numpy", "requirements.txt", ".py"]},
-    "SKL-28": {"languages": ["jupyter notebook"], "files": [".ipynb", "jupyter"]},
-    "SKL-29": {"languages": ["python", "sql"], "files": ["etl", "pipeline", "extract", "load"]}
+    "SKL-22": {"languages": ["sql", "plpgsql", "tsql"], "files": [".sql", "query", "queries", "schema.sql"]},
+    "SKL-23": {"languages": ["python", "jupyter notebook"], "files": ["pandas", "requirements.txt", ".py", ".ipynb", ".csv"]},
+    "SKL-24": {"languages": ["python", "jupyter notebook"], "files": ["clean", "preprocess", "impute", ".py", ".ipynb"]},
+    "SKL-25": {"languages": ["python", "jupyter notebook", "r"], "files": ["stats", "scipy", "stat", ".py", ".ipynb"]},
+    "SKL-26": {"languages": ["python", "jupyter notebook"], "files": ["seaborn", "matplotlib", "plotly", "chart", ".ipynb"]},
+    "SKL-27": {"languages": ["python", "jupyter notebook"], "files": ["numpy", "requirements.txt", ".py", ".ipynb"]},
+    "SKL-28": {"languages": ["jupyter notebook", "python"], "files": [".ipynb", "jupyter", "notebook", "requirements.txt"]},
+    "SKL-29": {"languages": ["python", "sql"], "files": ["etl", "pipeline", "extract", "load", "transform"]},
 }
 
-def extract_owner_and_repo(url: str) -> Optional[tuple[str, str]]:
+
+def extract_owner_and_repo(url: str) -> Optional[Tuple[str, str]]:
     """
     Mengekstrak (owner, repo) dari berbagai format tautan GitHub:
     - https://github.com/octocat/Hello-World
@@ -62,14 +64,105 @@ def extract_owner_and_repo(url: str) -> Optional[tuple[str, str]]:
         return owner, repo
     return None
 
-async def verify_github_repo(evidence_url: str, skill_id: Optional[str] = None, skill_name: Optional[str] = None) -> Dict[str, Any]:
+
+def compute_github_confidence(
+    skill_id: Optional[str],
+    languages: Dict[str, int],
+    file_paths: List[str],
+    is_fork: bool = False,
+    has_docs: bool = False,
+    repo_size_kb: int = 0,
+) -> Tuple[int, str, List[str]]:
+    """
+    Menghitung Confidence Score (0-100%) secara proporsional & deterministik:
+    - Base Repo Publik & Dokumentasi (maks +25%): aktif (+20%) + README/deskripsi (+5%)
+    - Kesesuaian Bahasa Proporsional (maks +30%): 12% dasar + 18% x rasio bytes bahasa target
+    - Kecocokan Artefak File & Subfolder (maks +35%): 1 pola (+20%), 2 pola (+28%), >=3 pola (+35%)
+    - Aktivitas & Orisinalitas (maks +10%): bukan fork (+5%) + ukuran substansial >= 10 KB (+5%)
+    - Penalti Fork: -20% (minimum 20%)
+    """
+    lower_paths = [p.lower() for p in file_paths if p]
+    has_readme = any(p.endswith("readme.md") or p == "readme" for p in lower_paths)
+
+    confidence = 20
+    verified_artifacts: List[str] = []
+
+    if has_docs or has_readme:
+        confidence += 5
+
+    signatures = SKILL_ARTIFACT_SIGNATURES.get(skill_id or "", {})
+    target_langs = signatures.get("languages", [])
+    target_files = signatures.get("files", [])
+
+    # 1. Evaluasi bahasa secara proporsional berdasarkan bytes
+    total_bytes = sum(languages.values()) if languages else 0
+    matched_lang_names: List[str] = []
+    matched_bytes = 0
+
+    for lang_name, byte_count in (languages or {}).items():
+        l_low = lang_name.lower()
+        if any(tl == l_low or tl in l_low for tl in target_langs):
+            matched_lang_names.append(lang_name)
+            matched_bytes += int(byte_count or 0)
+
+    if matched_lang_names and total_bytes > 0:
+        lang_ratio = min(1.0, matched_bytes / total_bytes)
+        lang_points = 12 + round(18 * lang_ratio)
+        confidence += lang_points
+        lang_pct = round(lang_ratio * 100)
+        verified_artifacts.append(f"Bahasa cocok: {', '.join(matched_lang_names[:2])} ({lang_pct}%)")
+    elif not target_langs and total_bytes > 0:
+        # Untuk skill agnostik-bahasa (seperti SKL-05 Git), beri poin aktivitas kode penuh
+        confidence += 30
+        verified_artifacts.append("Repositori kode aktif terdeteksi")
+    elif not signatures and languages:
+        confidence += 25
+
+    # 2. Evaluasi kecocokan pola artefak file di root maupun subfolder
+    matched_files: List[str] = []
+    matched_pattern_count = 0
+
+    for tf in target_files:
+        hit_path = next((p for p in lower_paths if tf in p), None)
+        if hit_path:
+            matched_pattern_count += 1
+            if hit_path not in matched_files:
+                matched_files.append(hit_path)
+
+    if matched_pattern_count >= 3:
+        confidence += 35
+    elif matched_pattern_count == 2:
+        confidence += 28
+    elif matched_pattern_count == 1:
+        confidence += 20
+
+    if matched_files:
+        verified_artifacts.extend(matched_files[:3])
+
+    # 3. Bonus orisinalitas & ukuran substansial
+    if not is_fork:
+        confidence += 5
+    if repo_size_kb >= 10:
+        confidence += 5
+
+    # 4. Penalti fork
+    if is_fork:
+        confidence = max(20, confidence - 20)
+        verified_artifacts.append("Catatan: Repositori hasil fork (-20%)")
+
+    confidence = max(0, min(100, confidence))
+    final_status = "Verified" if confidence >= 60 else "Evidence-Backed"
+    return confidence, final_status, verified_artifacts
+
+
+async def verify_github_repo(
+    evidence_url: str,
+    skill_id: Optional[str] = None,
+    skill_name: Optional[str] = None,
+) -> Dict[str, Any]:
     """
     Melakukan inspeksi terhadap repositori GitHub bukti mahasiswa menggunakan GitHub REST API.
-    Memeriksa:
-    1. Keabsahan repositori (apakah public & aktif).
-    2. Statistik bahasa pemrograman (language distribution).
-    3. Keberadaan file artefak koding pendukung keahlian.
-    4. Menghasilkan skor keyakinan verifikasi (Confidence Score 0-100%).
+    Memeriksa metadata repo, distribusi bahasa pemrograman, serta struktur file root & subfolder.
     """
     parsed = extract_owner_and_repo(evidence_url)
     if not parsed:
@@ -130,66 +223,46 @@ async def verify_github_repo(evidence_url: str, skill_id: Optional[str] = None, 
             stars = repo_data.get("stargazers_count", 0)
             default_branch = repo_data.get("default_branch", "main")
             pushed_at = repo_data.get("pushed_at")
+            has_docs = bool((repo_data.get("description") or "").strip())
+            repo_size_kb = int(repo_data.get("size") or 0)
 
             # 2. Cek distribusi bahasa koding
-            languages = {}
+            languages: Dict[str, int] = {}
             lang_res = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}/languages")
             if lang_res.status_code == 200:
                 languages = lang_res.json()
 
-            total_bytes = sum(languages.values()) if languages else 0
             primary_language = next(iter(languages.keys())) if languages else "Unknown"
 
-            # 3. Cek daftar file di root repositori
-            contents_res = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}/contents")
-            root_files = []
-            if contents_res.status_code == 200:
-                root_files = [item.get("name", "").lower() for item in contents_res.json() if isinstance(item, dict)]
+            # 3. Cek seluruh struktur file via Git Trees API (fallback ke /contents root)
+            file_paths: List[str] = []
+            tree_res = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}/git/trees/{default_branch}?recursive=1")
+            if tree_res.status_code == 200:
+                tree_items = tree_res.json().get("tree", [])
+                file_paths = [
+                    item.get("path", "")
+                    for item in tree_items[:2000]
+                    if isinstance(item, dict) and item.get("path")
+                ]
 
-            # 4. Evaluasi skor keyakinan (Confidence Score)
-            confidence = 30 # Base score: Repositori publik valid & aktif
-            verified_artifacts = []
-            lang_match = False
+            if not file_paths:
+                contents_res = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}/contents")
+                if contents_res.status_code == 200:
+                    file_paths = [
+                        item.get("name", "")
+                        for item in contents_res.json()
+                        if isinstance(item, dict) and item.get("name")
+                    ]
 
-            # Ambil signature untuk skill target jika tersedia
-            signatures = SKILL_ARTIFACT_SIGNATURES.get(skill_id, {})
-            target_langs = signatures.get("languages", [])
-            target_files = signatures.get("files", [])
-
-            # Cek kecocokan bahasa
-            lower_langs = [l.lower() for l in languages.keys()]
-            for tl in target_langs:
-                if any(tl in l for l in lower_langs):
-                    lang_match = True
-                    break
-
-            if lang_match:
-                confidence += 30
-                verified_artifacts.append(f"Bahasa sesuai ({primary_language})")
-
-            # Cek kecocokan artefak file
-            matched_files = []
-            for rf in root_files:
-                for tf in target_files:
-                    if tf in rf:
-                        matched_files.append(rf)
-                        break
-
-            if matched_files:
-                confidence += 40
-                verified_artifacts.extend(matched_files[:3])
-            elif not signatures:
-                # Skill umum tanpa signature spesifik
-                if languages:
-                    confidence += 30
-
-            # Penyesuaian jika fork
-            if is_fork:
-                confidence = max(20, confidence - 20)
-                verified_artifacts.append("Catatan: Repositori hasil fork")
-
-            confidence = min(100, confidence)
-            final_status = "Verified" if confidence >= 60 else "Evidence-Backed"
+            # 4. Hitung skor keyakinan proporsional
+            confidence, final_status, verified_artifacts = compute_github_confidence(
+                skill_id=skill_id,
+                languages=languages,
+                file_paths=file_paths,
+                is_fork=is_fork,
+                has_docs=has_docs,
+                repo_size_kb=repo_size_kb,
+            )
 
             return {
                 "is_valid": True,

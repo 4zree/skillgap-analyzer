@@ -142,3 +142,24 @@ def test_gap_analyzer_verification_status_and_semantic_hints():
     assert res.coverage_breakdown["verified_matched_skills"] == 1
     assert res.coverage_breakdown["evidence_backed_matched_skills"] == 1
     assert "petunjuk semantik" in detail_map["SKL-08"].explanation.lower()
+
+
+def test_default_demo_account_protected_from_deletion_and_uses_real_pbkdf2():
+    """Memastikan akun demo bawaan diproteksi dari penghapusan dan login memakai PBKDF2 murni."""
+    from backend.app.security import verify_password
+
+    # Fallback mockhash lama tidak boleh lagi diterima
+    assert verify_password("password123", "pbkdf2_sha256$mockhash$secure") is False
+
+    # Login akun demo tetap berhasil dengan hash PBKDF2 yang di-seed
+    tok_res = client.post("/api/auth/token", data={
+        "username": settings.DEFAULT_USER_EMAIL,
+        "password": "password123",
+    })
+    assert tok_res.status_code == 200
+    demo_headers = {"Authorization": f"Bearer {tok_res.json()['access_token']}"}
+
+    # Penghapusan akun demo bawaan harus ditolak dengan 403
+    del_res = client.delete("/api/auth/me", headers=demo_headers)
+    assert del_res.status_code == 403
+    assert "diproteksi" in del_res.json()["detail"].lower()

@@ -1,22 +1,27 @@
 {
-  "method_name": "Rule-Based Baseline",
-  "total_documents": 15,
-  "total_decisions": 180,
-  "cohen_kappa": 0.9887,
+  "method_name": "Rule-Based Baseline (Raw)",
+  "total_documents": 45,
+  "total_skills": 29,
+  "total_decisions": 1305,
+  "cohen_kappa": 0.9949,
+  "avg_latency_ms": 2.558,
+  "tp": 215,
+  "fp": 19,
+  "fn": 23,
   "micro_average": {
-    "precision": 98.63,
-    "recall": 91.14,
-    "f1_score": 94.74
+    "precision": 91.88,
+    "recall": 90.34,
+    "f1_score": 91.1
   },
   "macro_average": {
-    "precision": 98.81,
-    "recall": 89.58,
-    "f1_score": 93.45
+    "precision": 91.57,
+    "recall": 87.7,
+    "f1_score": 89.0
   },
   "per_skill": {
     "SKL-01": {
       "name": "Python",
-      "tp": 10,
+      "tp": 21,
       "fp": 0,
       "fn": 0,
       "precision": 100.0,
@@ -26,33 +31,33 @@
     "SKL-02": {
       "name": "FastAPI",
       "tp": 5,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
-      "precision": 100.0,
+      "precision": 83.33,
       "recall": 100.0,
-      "f1_score": 100.0
+      "f1_score": 90.91
     },
     "SKL-03": {
       "name": "PostgreSQL",
       "tp": 9,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
-      "precision": 100.0,
+      "precision": 90.0,
       "recall": 100.0,
-      "f1_score": 100.0
+      "f1_score": 94.74
     },
     "SKL-04": {
       "name": "RESTful API",
       "tp": 9,
-      "fp": 0,
+      "fp": 3,
       "fn": 1,
-      "precision": 100.0,
+      "precision": 75.0,
       "recall": 90.0,
-      "f1_score": 94.74
+      "f1_score": 81.82
     },
     "SKL-05": {
       "name": "Git",
-      "tp": 8,
+      "tp": 17,
       "fp": 0,
       "fn": 0,
       "precision": 100.0,
@@ -80,11 +85,11 @@
     "SKL-08": {
       "name": "Docker",
       "tp": 6,
-      "fp": 1,
+      "fp": 3,
       "fn": 0,
-      "precision": 85.71,
+      "precision": 66.67,
       "recall": 100.0,
-      "f1_score": 92.31
+      "f1_score": 80.0
     },
     "SKL-09": {
       "name": "Redis",
@@ -98,11 +103,11 @@
     "SKL-10": {
       "name": "Unit Testing (PyTest)",
       "tp": 4,
-      "fp": 0,
+      "fp": 2,
       "fn": 2,
-      "precision": 100.0,
+      "precision": 66.67,
       "recall": 66.67,
-      "f1_score": 80.0
+      "f1_score": 66.67
     },
     "SKL-11": {
       "name": "Database Migration (ORM)",
@@ -121,53 +126,376 @@
       "precision": 100.0,
       "recall": 100.0,
       "f1_score": 100.0
+    },
+    "SKL-13": {
+      "name": "HTML5",
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    },
+    "SKL-14": {
+      "name": "CSS3",
+      "tp": 9,
+      "fp": 3,
+      "fn": 0,
+      "precision": 75.0,
+      "recall": 100.0,
+      "f1_score": 85.71
+    },
+    "SKL-15": {
+      "name": "JavaScript",
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0
+    },
+    "SKL-16": {
+      "name": "React.js",
+      "tp": 10,
+      "fp": 1,
+      "fn": 1,
+      "precision": 90.91,
+      "recall": 90.91,
+      "f1_score": 90.91
+    },
+    "SKL-17": {
+      "name": "REST API Client",
+      "tp": 6,
+      "fp": 0,
+      "fn": 2,
+      "precision": 100.0,
+      "recall": 75.0,
+      "f1_score": 85.71
+    },
+    "SKL-18": {
+      "name": "Responsive Web Design",
+      "tp": 5,
+      "fp": 0,
+      "fn": 2,
+      "precision": 100.0,
+      "recall": 71.43,
+      "f1_score": 83.33
+    },
+    "SKL-19": {
+      "name": "Tailwind CSS",
+      "tp": 6,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 85.71,
+      "f1_score": 92.31
+    },
+    "SKL-20": {
+      "name": "Unit Testing (Jest)",
+      "tp": 3,
+      "fp": 1,
+      "fn": 1,
+      "precision": 75.0,
+      "recall": 75.0,
+      "f1_score": 75.0
+    },
+    "SKL-21": {
+      "name": "State Management",
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "precision": 80.0,
+      "recall": 80.0,
+      "f1_score": 80.0
+    },
+    "SKL-22": {
+      "name": "SQL",
+      "tp": 13,
+      "fp": 1,
+      "fn": 1,
+      "precision": 92.86,
+      "recall": 92.86,
+      "f1_score": 92.86
+    },
+    "SKL-23": {
+      "name": "Pandas",
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 88.89,
+      "f1_score": 94.12
+    },
+    "SKL-24": {
+      "name": "Data Cleaning",
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 87.5,
+      "f1_score": 93.33
+    },
+    "SKL-25": {
+      "name": "Statistics",
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 88.89,
+      "f1_score": 94.12
+    },
+    "SKL-26": {
+      "name": "Data Visualization",
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 88.89,
+      "f1_score": 94.12
+    },
+    "SKL-27": {
+      "name": "NumPy",
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "precision": 80.0,
+      "recall": 80.0,
+      "f1_score": 80.0
+    },
+    "SKL-28": {
+      "name": "Jupyter Notebook",
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "precision": 100.0,
+      "recall": 83.33,
+      "f1_score": 90.91
+    },
+    "SKL-29": {
+      "name": "ETL Basics",
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "precision": 80.0,
+      "recall": 80.0,
+      "f1_score": 80.0
     }
   },
   "error_analysis": {
-    "total_false_positives": 1,
-    "total_false_negatives": 7,
+    "total_false_positives": 19,
+    "total_false_negatives": 23,
     "false_positives": [
       {
+        "doc_id": "JD-11",
+        "role": "Junior Backend Developer",
+        "skill": "SQL"
+      },
+      {
         "doc_id": "JD-12",
-        "skill": "Docker",
-        "text_snippet": "Kandidat bertanggung jawab atas sinkronisasi nilai kuis siswa. Kualifikasi: Memahami bahasa pemrogra"
+        "role": "Junior Backend Developer",
+        "skill": "Docker"
+      },
+      {
+        "doc_id": "JD-16",
+        "role": "Junior Frontend Developer",
+        "skill": "RESTful API"
+      },
+      {
+        "doc_id": "JD-17",
+        "role": "Junior Frontend Developer",
+        "skill": "Unit Testing (PyTest)"
+      },
+      {
+        "doc_id": "JD-17",
+        "role": "Junior Frontend Developer",
+        "skill": "CSS3"
+      },
+      {
+        "doc_id": "JD-22",
+        "role": "Junior Frontend Developer",
+        "skill": "RESTful API"
+      },
+      {
+        "doc_id": "JD-24",
+        "role": "Junior Frontend Developer",
+        "skill": "Unit Testing (PyTest)"
+      },
+      {
+        "doc_id": "JD-24",
+        "role": "Junior Frontend Developer",
+        "skill": "CSS3"
+      },
+      {
+        "doc_id": "JD-27",
+        "role": "Junior Frontend Developer",
+        "skill": "CSS3"
+      },
+      {
+        "doc_id": "JD-27",
+        "role": "Junior Frontend Developer",
+        "skill": "Unit Testing (Jest)"
+      },
+      {
+        "doc_id": "JD-27",
+        "role": "Junior Frontend Developer",
+        "skill": "State Management"
+      },
+      {
+        "doc_id": "JD-29",
+        "role": "Junior Frontend Developer",
+        "skill": "PostgreSQL"
+      },
+      {
+        "doc_id": "JD-29",
+        "role": "Junior Frontend Developer",
+        "skill": "Docker"
+      },
+      {
+        "doc_id": "JD-30",
+        "role": "Junior Frontend Developer",
+        "skill": "RESTful API"
+      },
+      {
+        "doc_id": "JD-42",
+        "role": "Junior Data Analyst",
+        "skill": "NumPy"
+      },
+      {
+        "doc_id": "JD-42",
+        "role": "Junior Data Analyst",
+        "skill": "ETL Basics"
+      },
+      {
+        "doc_id": "JD-45",
+        "role": "Junior Data Analyst",
+        "skill": "FastAPI"
+      },
+      {
+        "doc_id": "JD-45",
+        "role": "Junior Data Analyst",
+        "skill": "Docker"
+      },
+      {
+        "doc_id": "JD-45",
+        "role": "Junior Data Analyst",
+        "skill": "React.js"
       }
     ],
     "false_negatives": [
       {
         "doc_id": "JD-11",
-        "skill": "RESTful API",
-        "text_snippet": "Membangun layanan integrasi data kependudukan. Persyaratan: Mampu merancang antarmuka pertukaran dat"
+        "role": "Junior Backend Developer",
+        "skill": "RESTful API"
       },
       {
         "doc_id": "JD-11",
-        "skill": "Unit Testing (PyTest)",
-        "text_snippet": "Membangun layanan integrasi data kependudukan. Persyaratan: Mampu merancang antarmuka pertukaran dat"
+        "role": "Junior Backend Developer",
+        "skill": "Unit Testing (PyTest)"
       },
       {
         "doc_id": "JD-13",
-        "skill": "Database Migration (ORM)",
-        "text_snippet": "Fokus pada pengamanan akses API internal dan audit trail. Syarat: Menguasai Python dan FastAPI. Mema"
+        "role": "Junior Backend Developer",
+        "skill": "Authentication (JWT/Bcrypt)"
       },
       {
         "doc_id": "JD-13",
-        "skill": "Authentication (JWT/Bcrypt)",
-        "text_snippet": "Fokus pada pengamanan akses API internal dan audit trail. Syarat: Menguasai Python dan FastAPI. Mema"
+        "role": "Junior Backend Developer",
+        "skill": "Database Migration (ORM)"
       },
       {
         "doc_id": "JD-14",
-        "skill": "OOP",
-        "text_snippet": "Menghubungkan model kecerdasan buatan dengan aplikasi web klien. Persyaratan: Menguasai Python untuk"
+        "role": "Junior Backend Developer",
+        "skill": "OOP"
       },
       {
         "doc_id": "JD-14",
-        "skill": "Redis",
-        "text_snippet": "Menghubungkan model kecerdasan buatan dengan aplikasi web klien. Persyaratan: Menguasai Python untuk"
+        "role": "Junior Backend Developer",
+        "skill": "Redis"
       },
       {
         "doc_id": "JD-15",
-        "skill": "Unit Testing (PyTest)",
-        "text_snippet": "Program pelatihan dan kerja intensif untuk lulusan baru. Materi kerja: Pemrograman backend modern, p"
+        "role": "Junior Backend Developer",
+        "skill": "Unit Testing (PyTest)"
+      },
+      {
+        "doc_id": "JD-26",
+        "role": "Junior Frontend Developer",
+        "skill": "REST API Client"
+      },
+      {
+        "doc_id": "JD-26",
+        "role": "Junior Frontend Developer",
+        "skill": "Responsive Web Design"
+      },
+      {
+        "doc_id": "JD-28",
+        "role": "Junior Frontend Developer",
+        "skill": "Unit Testing (Jest)"
+      },
+      {
+        "doc_id": "JD-28",
+        "role": "Junior Frontend Developer",
+        "skill": "State Management"
+      },
+      {
+        "doc_id": "JD-29",
+        "role": "Junior Frontend Developer",
+        "skill": "Tailwind CSS"
+      },
+      {
+        "doc_id": "JD-30",
+        "role": "Junior Frontend Developer",
+        "skill": "React.js"
+      },
+      {
+        "doc_id": "JD-30",
+        "role": "Junior Frontend Developer",
+        "skill": "REST API Client"
+      },
+      {
+        "doc_id": "JD-30",
+        "role": "Junior Frontend Developer",
+        "skill": "Responsive Web Design"
+      },
+      {
+        "doc_id": "JD-41",
+        "role": "Junior Data Analyst",
+        "skill": "Data Cleaning"
+      },
+      {
+        "doc_id": "JD-41",
+        "role": "Junior Data Analyst",
+        "skill": "Statistics"
+      },
+      {
+        "doc_id": "JD-43",
+        "role": "Junior Data Analyst",
+        "skill": "SQL"
+      },
+      {
+        "doc_id": "JD-43",
+        "role": "Junior Data Analyst",
+        "skill": "NumPy"
+      },
+      {
+        "doc_id": "JD-43",
+        "role": "Junior Data Analyst",
+        "skill": "ETL Basics"
+      },
+      {
+        "doc_id": "JD-44",
+        "role": "Junior Data Analyst",
+        "skill": "Pandas"
+      },
+      {
+        "doc_id": "JD-44",
+        "role": "Junior Data Analyst",
+        "skill": "Data Visualization"
+      },
+      {
+        "doc_id": "JD-44",
+        "role": "Junior Data Analyst",
+        "skill": "Jupyter Notebook"
       }
     ]
   }

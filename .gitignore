@@ -24,6 +24,13 @@ backend/data/*.db
 *.docx
 *.zip
 extracted_template_media/
+proposal_assets/
+report_assets/
+generate_*_pptx.py
+generate_proposal_*.py
+generate_graph_report_docx.py
+*SKILLGAP_ANALYZER*.txt
+PROMPT_CHATGPT_*.txt
 
 # Testing cache
 .pytest_cache/

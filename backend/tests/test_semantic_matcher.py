@@ -24,3 +24,28 @@ def test_semantic_matching_paraphrase():
     doc_api = "Merancang antarmuka pertukaran data JSON berbasis protokol HTTP."
     scores_api = matcher.match_document(doc_api)
     assert scores_api["SKL-04"] > 0.05 # RESTful API is positively activated
+
+
+def test_hybrid_matcher_combines_rule_negation_and_semantic_fallback():
+    from backend.app.engine.normalizer import SkillNormalizer
+    from backend.app.engine.semantic_matcher import HybridSkillMatcher
+
+    normalizer = SkillNormalizer(alias_map={
+        "python": "SKL-01",
+        "docker": "SKL-08",
+        "redis": "SKL-09",
+    })
+    hybrid = HybridSkillMatcher(
+        normalizer=normalizer,
+        fallback_threshold=0.14,
+        ignore_negated=True,
+    )
+    doc = (
+        "Menguasai bahasa pemrograman Python. "
+        "Memahami penyimpanan sementara pada memori RAM berkecepatan tinggi. "
+        "Catatan: Pelamar tidak diwajibkan memahami Docker."
+    )
+    result = hybrid.extract_skills_hybrid(doc)
+    assert "SKL-01" in result["rule_skill_ids"]
+    assert "SKL-09" in result["semantic_fallback_skill_ids"]
+    assert "SKL-08" not in result["skill_ids"]

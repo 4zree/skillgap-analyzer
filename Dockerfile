@@ -23,7 +23,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/root/.local/bin:$PATH \
     PYTHONPATH=/app \
-    SQLITE_DB_PATH=/data/skillgap.db
+    SQLITE_DB_PATH=/data/skillgap.db \
+    PORT=8000
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
@@ -38,10 +39,10 @@ COPY backend /app/backend
 COPY frontend /app/frontend
 COPY run.py /app/run.py
 
-# Healthcheck endpoint
+# Healthcheck endpoint (mengikuti variabel lingkungan PORT dinamis)
 HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD sh -c "curl -f http://localhost:${PORT:-8000}/health || exit 1"
 
 EXPOSE 8000
 
-CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "python -m uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

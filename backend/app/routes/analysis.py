@@ -10,7 +10,7 @@ from backend.app.schemas import (
 )
 from backend.app.engine.gap_analyzer import evaluate_skill_gap
 from backend.app.engine.normalizer import SkillNormalizer
-from backend.app.engine.semantic_matcher import SemanticSkillMatcher
+from backend.app.engine.semantic_matcher import SemanticSkillMatcher, HybridSkillMatcher
 from backend.app.routes.auth import get_current_active_user as get_current_user
 
 router = APIRouter(prefix="/analysis", tags=["Gap Analysis"])
@@ -21,6 +21,7 @@ def _build_user_skills_payload(db: Session, user_id: int) -> List[dict]:
         {
             "skill_id": us.skill_id,
             "self_assessed_level": us.self_assessed_level,
+            "tested_level": us.tested_level,
             "evidence_url": us.evidence_url,
             "verification_status": us.verification_status,
             "experience_notes": us.experience_notes,
@@ -106,6 +107,7 @@ def execute_gap_analysis(
             skill_id=d.skill_id,
             result_status=d.status,
             user_level=d.user_level,
+            tested_level=d.tested_level,
             required_importance=d.required_importance,
             priority_level=d.priority_level,
             explanation=d.explanation
@@ -118,6 +120,8 @@ def execute_gap_analysis(
             category=d.category,
             result_status=d.status,
             user_level=d.user_level,
+            claimed_level=d.claimed_level,
+            tested_level=d.tested_level,
             required_importance=d.required_importance,
             weight=d.weight,
             priority_level=d.priority_level,
@@ -161,9 +165,18 @@ def evaluate_custom_job_description(
 
     method_selected = req.method_name or "Rule-Based Baseline"
     semantic_only_ids: List[str] = []
-    if method_selected in ("Semantic Similarity", "Hybrid Matching"):
+    if method_selected == "Hybrid Matching":
+        hybrid_matcher = HybridSkillMatcher(
+            normalizer=normalizer,
+            fallback_threshold=0.16,
+            ignore_negated=True,
+        )
+        hybrid_out = hybrid_matcher.extract_skills_hybrid(combined_text)
+        rule_extracted_ids = hybrid_out["rule_skill_ids"]
+        semantic_only_ids = hybrid_out["semantic_fallback_skill_ids"]
+    elif method_selected == "Semantic Similarity":
         matcher = SemanticSkillMatcher(threshold=0.15)
-        sem_ids = matcher.extract_skills_semantic(combined_text)
+        sem_ids = matcher.extract_skills_semantic(combined_text, ignore_negated=True)
         semantic_only_ids = sorted(sid for sid in sem_ids if sid not in rule_extracted_ids)
 
     all_skill_ids = list(dict.fromkeys([*rule_extracted_ids, *semantic_only_ids]))
@@ -210,6 +223,8 @@ def evaluate_custom_job_description(
             category=d.category,
             result_status=d.status,
             user_level=d.user_level,
+            claimed_level=d.claimed_level,
+            tested_level=d.tested_level,
             required_importance=d.required_importance,
             weight=d.weight,
             priority_level=d.priority_level,
@@ -262,6 +277,10 @@ def get_latest_analysis(
             category=r.skill.category,
             result_status=r.result_status,
             user_level=r.user_level,
+            claimed_level=user_skills_map[r.skill.id].self_assessed_level if r.skill.id in user_skills_map else None,
+            tested_level=r.tested_level if r.tested_level is not None else (
+                user_skills_map[r.skill.id].tested_level if r.skill.id in user_skills_map else None
+            ),
             required_importance=r.required_importance,
             weight=2 if r.required_importance == "Mandatory" else 1,
             priority_level=r.priority_level,

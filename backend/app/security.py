@@ -34,8 +34,7 @@ def verify_password(plain_password: str, stored_hash: str) -> bool:
     try:
         parts = stored_hash.split("$")
         if len(parts) != 4 or parts[0] != "pbkdf2_sha256":
-            # Kompatibilitas dengan hash inisial mock
-            return plain_password == "password123" or "mockhash" in stored_hash
+            return False
         
         iterations = int(parts[1])
         salt = parts[2]

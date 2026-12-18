@@ -3,6 +3,21 @@ from typing import Optional, Dict, List, Set
 from sqlalchemy.orm import Session
 from backend.app.models import Skill, SkillAlias
 
+# Pola negasi leksikal Bahasa Indonesia & Inggris untuk mencegah False Positive
+NEGATION_CUE_PATTERN = re.compile(
+    r"\b(?:"
+    r"tidak\s+(?:diwajibkan|wajib|perlu|diharuskan|dibutuhkan|mensyaratkan|harus)|"
+    r"bukan\s+(?:syarat|kewajiban|kebutuhan)|"
+    r"tanpa\s+(?:perlu|harus|wajib)|"
+    r"belum\s+(?:perlu|diwajibkan)|"
+    r"not\s+(?:required|mandatory|necessary)|"
+    r"no\s+need(?:\s+to|\s+for)?|"
+    r"without\s+needing"
+    r")\b",
+    flags=re.IGNORECASE,
+)
+
+
 class SkillNormalizer:
     def __init__(self, alias_map: Optional[Dict[str, str]] = None):
         """
@@ -10,6 +25,13 @@ class SkillNormalizer:
         Example: {"postgres": "SKL-03", "psql": "SKL-03", "fastapi": "SKL-02"}
         """
         self.alias_map: Dict[str, str] = alias_map or {}
+
+    @staticmethod
+    def has_negation_cue(text: str) -> bool:
+        """Memeriksa apakah segmen kalimat mengandung penanda negasi persyaratan."""
+        if not text:
+            return False
+        return bool(NEGATION_CUE_PATTERN.search(text))
 
     def clean_text(self, text: str) -> str:
         """
@@ -39,22 +61,44 @@ class SkillNormalizer:
         # Exact lookup di alias map
         return self.alias_map.get(cleaned)
 
-    def extract_skills_from_text(self, text: str) -> List[str]:
-        """
-        Mengekstrak seluruh canonical skill_id yang aliasnya ditemukan di dalam teks panjang.
-        Menggunakan word boundary matching untuk mencegah tabrakan leksikal.
-        """
-        cleaned = self.clean_text(text)
+    def _extract_from_cleaned_segment(self, cleaned_segment: str, ignore_negated: bool) -> Set[str]:
         detected: Set[str] = set()
-        # Urutkan alias dari yang paling panjang untuk prioritas frasa
         sorted_aliases = sorted(self.alias_map.keys(), key=len, reverse=True)
         for alias in sorted_aliases:
-            # Lewati alias yang terlalu pendek (<= 1 karakter) agar tidak salah deteksi
             if len(alias) <= 1:
                 continue
-            pattern = r'(?:\b|_)' + re.escape(alias) + r'(?:\b|_)'
-            if re.search(pattern, cleaned):
+            pattern = r'(?:(?<!\w)|_)' + re.escape(alias) + r'(?:(?!\w)|_)'
+            for match in re.finditer(pattern, cleaned_segment):
+                if ignore_negated:
+                    window_start = max(0, match.start() - 100)
+                    prefix = cleaned_segment[window_start:match.start()]
+                    if NEGATION_CUE_PATTERN.search(prefix):
+                        continue
                 detected.add(self.alias_map[alias])
+                break
+        return detected
+
+    def extract_skills_from_text(self, text: str, ignore_negated: bool = True) -> List[str]:
+        """
+        Mengekstrak seluruh canonical skill_id yang aliasnya ditemukan di dalam teks panjang.
+        Menggunakan word boundary matching untuk mencegah tabrakan leksikal serta
+        opsional negation-window guard (ignore_negated=True) untuk menolak klausa negasi.
+        """
+        if not text:
+            return []
+
+        if not ignore_negated:
+            cleaned = self.clean_text(text)
+            return sorted(list(self._extract_from_cleaned_segment(cleaned, ignore_negated=False)))
+
+        # Evaluasi per kalimat agar negasi tidak membocori kalimat lain
+        raw_sentences = re.split(r'[\.\n;]+', text)
+        detected: Set[str] = set()
+        for sent in raw_sentences:
+            cleaned_sent = self.clean_text(sent)
+            if not cleaned_sent:
+                continue
+            detected.update(self._extract_from_cleaned_segment(cleaned_sent, ignore_negated=True))
         return sorted(list(detected))
 
     @classmethod

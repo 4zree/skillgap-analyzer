@@ -7,7 +7,7 @@ def _parse_allowed_origins(raw: str) -> List[str]:
 
 class Settings:
     PROJECT_NAME: str = "SkillGap Analyzer API"
-    VERSION: str = "1.0.0"
+    VERSION: str = "1.1.0"
     API_PREFIX: str = "/api"
     
     # Basis data configuration (mendukung SQLite persisten di Docker volume)
@@ -34,5 +34,9 @@ class Settings:
     
     DEFAULT_USER_EMAIL: str = "rian@mahasiswa.ac.id"
     DEFAULT_USER_NAME: str = "Rian (Mahasiswa Informatika)"
+
+    # Konfigurasi Asesmen & Guided Quiz
+    QUIZAPI_KEY: str = os.getenv("QUIZAPI_KEY", "")
+    QUIZ_RETAKE_COOLDOWN_MINUTES: int = int(os.getenv("QUIZ_RETAKE_COOLDOWN_MINUTES", "1440"))
 
 settings = Settings()

@@ -5,9 +5,9 @@
 ================================================================================
 
 Nama Proyek        : SkillGap Analyzer
-Versi Rilis        : v1.0.1 (Production-Ready Release, Modular SPA, Zero-Retention CV & CI)
-Tanggal Dokumen    : 2 Desember 2026
-Status Proyek      : FASE 1 SAMPAI FASE 10 SELESAI PENUH (55/55 PYTEST PASSED)
+Versi Rilis        : v1.1.0 (Closed-Loop Assessment, Micro-Lessons & Proof-of-Learning)
+Tanggal Dokumen    : 4 Desember 2026
+Status Proyek      : FASE 1 SAMPAI FASE 11 SELESAI PENUH (68/68 PYTEST PASSED)
 Kategori Proyek    : Rekayasa Perangkat Lunak, Information Extraction & Educational Tech
 Repositori Lokal   : D:\skillgap analyzer
 Target Pengguna    : Mahasiswa Semester Akhir (S1/D4/D3) & Fresh Graduates TI/Ilmu Komputer
@@ -34,6 +34,7 @@ DAFTAR ISI LAPORAN
 8. RENCANA PENGEMBANGAN MASA DEPAN (FUTURE WORK)
 9. KESIMPULAN & PENUTUP
 10. ADDENDUM PEMBARUAN RILIS v1.0.0 - v1.0.1 (FASE 10)
+11. ADDENDUM PEMBARUAN RILIS v1.1.0 (FASE 11: GUIDED ASSESSMENT & MICRO-LESSONS)
 
 
 ================================================================================
@@ -601,6 +602,7 @@ dioperasikan melalui FastAPI maupun Docker Compose.
 
 ================================================================================
 10. ADDENDUM PEMBARUAN RILIS v1.0.0 - v1.0.1 (FASE 10)
+11. ADDENDUM PEMBARUAN RILIS v1.1.0 (FASE 11: GUIDED ASSESSMENT & MICRO-LESSONS)
 ================================================================================
 Pembaruan lanjutan pasca-Fase 9 yang telah diselesaikan dan terverifikasi penuh:
 1. Keamanan & Isolasi Multi-User JWT:
@@ -627,7 +629,33 @@ Pembaruan lanjutan pasca-Fase 9 yang telah diselesaikan dan terverifikasi penuh:
    - Artefak rinci: docs/FASE_10_PENYEMPURNAAN_V1_0_1.md.
 
 ================================================================================
+11. ADDENDUM PEMBARUAN RILIS v1.1.0 (FASE 11: GUIDED ASSESSMENT & MICRO-LESSONS)
+================================================================================
+Pembaruan lanjutan untuk menutup celah klaim sepihak dan pembelajaran pasif:
+1. Fitur Uji Skill di Tab 1 (Pengganti Tombol Tutorial):
+   - Mode Latihan Terbimbing (ala NetAcad / Neo4j GraphAcademy) dengan tombol
+     Hint dan pembahasan instan per soal tanpa memengaruhi skor Tab 3.
+   - Mode Tes Verifikasi (4 soal berjenjang bobot 1+2+3+4=10) dengan 232 soal
+     standar terkurasi (29 skill x 8 soal), 10 generator soal dinamis (`DYN-*`),
+     anti-repeat `seen_question_ids`, pengacakan opsi A/B/C/D, cooldown retake,
+     riwayat percobaan + tren progres skor, serta integrasi opsional QuizAPI.io.
+2. Pemisahan Klaim vs Hasil Tes (Opsi 2) & Kalibrasi Tab 3 + Tab 5 Neo4j:
+   - `user_skills` menyimpan `self_assessed_level` terpisah dari `tested_level`.
+   - Tab 3 (gap_analyzer.py) & Tab 5 (neo4j_graph.py) memakai level efektif
+     (`tested_level` bila sudah dites) untuk mendeteksi Overclaim & Underclaim.
+3. Upgrade Tab 4: Pelajari Modul, Wikimedia REST API & Checkpoint Gate:
+   - 29 Micro-Lesson terstruktur + ringkasan konseptual live dari Wikimedia
+     REST API + dokumentasi resmi `LearningResource` (Dev.to sebagai sekunder).
+   - Proof-of-Learning Gate: Status `Completed` mewajibkan lulus Checkpoint 3
+     soal (>= 2/3 benar) atau repo GitHub `Verified` (`require_learning_proof=True`).
+   - Lulus Checkpoint pada skill yang sebelumnya gagal tes hanya membuka kunci
+     Tes Verifikasi Ulang Tab 1 (tidak mem-bypass Tab 3).
+4. Verifikasi Mutu Terkini:
+   - Total 68/68 pengujian otomatis PyTest di backend/tests lulus 100%, ditambah
+     live browser end-to-end verification untuk seluruh alur baru.
+
+================================================================================
                     DOKUMEN INI DIBUAT SECARA RESMI SEBAGAI
                    LAPORAN KINERJA PROYEK SKILLGAP ANALYZER
-                         RILIS v1.0.1 (DESEMBER 2026)
+                         RILIS v1.1.0 (DESEMBER 2026)
 ================================================================================

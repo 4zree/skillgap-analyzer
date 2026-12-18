@@ -1,31 +1,38 @@
+import json
 from datetime import date
 from sqlalchemy.orm import Session
-from backend.app.database import engine, Base, SessionLocal
+from backend.app.database import engine, Base, SessionLocal, ensure_schema_migrations
 from backend.app.models import (
     User, Skill, SkillAlias, JobRole, JobSource, 
-    JobRoleSkill, LearningResource, UserSkill
+    JobRoleSkill, LearningResource, UserSkill, SkillQuestion
 )
+from backend.app.data.question_bank import CURATED_QUESTIONS
+from backend.app.security import hash_password
 
 def seed_database(db: Session = None):
     close_after = False
     if db is None:
         Base.metadata.create_all(bind=engine)
+        ensure_schema_migrations(engine)
         db = SessionLocal()
         close_after = True
 
     try:
-        # 1. Pastikan Default User (Rian) Ada
+        # 1. Pastikan Default User (Rian) Ada dengan Hash PBKDF2 Valid
         default_user = db.query(User).filter_by(id=1).first()
         if not default_user:
             default_user = User(
                 id=1,
                 name="Rian (Mahasiswa Informatika)",
                 email="rian@mahasiswa.ac.id",
-                password_hash="pbkdf2_sha256$mockhash$secure",
+                password_hash=hash_password("password123"),
                 target_career="Junior Backend Developer",
                 is_active=1
             )
             db.add(default_user)
+            db.flush()
+        elif not default_user.password_hash or len(default_user.password_hash.split("$")) != 4:
+            default_user.password_hash = hash_password("password123")
             db.flush()
 
         # 2. Master 29 Keterampilan Kanonis (Backend, Frontend, Data Analyst)
@@ -325,8 +332,26 @@ def seed_database(db: Session = None):
                 )
                 db.add(lr)
 
+        # 8. Bank Soal Standar Terkurasi (29 Skill x 8 Soal = 232 Soal)
+        existing_q_ids = {row[0] for row in db.query(SkillQuestion.id).all()}
+        for q in CURATED_QUESTIONS:
+            if q["id"] not in existing_q_ids:
+                db.add(SkillQuestion(
+                    id=q["id"],
+                    skill_id=q["skill_id"],
+                    difficulty_level=q["difficulty_level"],
+                    question_type=q.get("question_type", "scenario"),
+                    question_text=q["question_text"],
+                    code_snippet=q.get("code_snippet"),
+                    options_json=json.dumps(q["options"], ensure_ascii=False),
+                    correct_option_index=q["correct_option_index"],
+                    hint=q["hint"],
+                    explanation=q["explanation"],
+                    source=q.get("source", "Curated Standard"),
+                ))
+
         db.commit()
-        print("[Seed] Seeding idempotent berhasil: 3 Job Roles (Backend, Frontend, Data Analyst) lengkap dengan keahlian, alias, dan bobot baku!")
+        print("[Seed] Seeding idempotent berhasil: 3 Job Roles (Backend, Frontend, Data Analyst) lengkap dengan keahlian, alias, bobot baku, dan bank soal asesmen!")
 
     except Exception as e:
         db.rollback()

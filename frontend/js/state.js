@@ -41,34 +41,40 @@ async function apiFetch(url, options = {}) {
   return res;
 }
 
-// Canonical skills for quick-select chips with distinct colorful themes across all roles
+// Canonical skills for quick-select chips (29 skill kanonis sinkron dengan backend/app/seed.py)
 const CANONICAL_QUICK_SKILLS = [
-  // Backend Core
+  // Backend (SKL-01 s/d SKL-12)
   { id: "SKL-01", role: "Backend", name: "Python", category: "Programming Language", icon: "fa-brands fa-python", color: "text-amber-500", bg: "bg-amber-50/80 hover:bg-amber-100/90", border: "border-amber-200/90", text: "text-amber-900" },
   { id: "SKL-02", role: "Backend", name: "FastAPI", category: "Web Framework", icon: "fa-solid fa-bolt", color: "text-emerald-500", bg: "bg-emerald-50/80 hover:bg-emerald-100/90", border: "border-emerald-200/90", text: "text-emerald-900" },
   { id: "SKL-03", role: "Backend", name: "PostgreSQL", category: "Relational Database", icon: "fa-solid fa-database", color: "text-sky-500", bg: "bg-sky-50/80 hover:bg-sky-100/90", border: "border-sky-200/90", text: "text-sky-900" },
   { id: "SKL-04", role: "Backend", name: "RESTful API", category: "API Architecture", icon: "fa-solid fa-network-wired", color: "text-indigo-500", bg: "bg-indigo-50/80 hover:bg-indigo-100/90", border: "border-indigo-200/90", text: "text-indigo-900" },
   { id: "SKL-05", role: "Backend", name: "Git", category: "Version Control", icon: "fa-brands fa-git-alt", color: "text-orange-500", bg: "bg-orange-50/80 hover:bg-orange-100/90", border: "border-orange-200/90", text: "text-orange-900" },
-  { id: "SKL-06", role: "Backend", name: "SQL", category: "Relational Database", icon: "fa-solid fa-table", color: "text-cyan-600", bg: "bg-cyan-50/80 hover:bg-cyan-100/90", border: "border-cyan-200/90", text: "text-cyan-900" },
-  { id: "SKL-07", role: "Backend", name: "JWT", category: "Security", icon: "fa-solid fa-key", color: "text-purple-500", bg: "bg-purple-50/80 hover:bg-purple-100/90", border: "border-purple-200/90", text: "text-purple-900" },
-  { id: "SKL-08", role: "Backend", name: "Docker", category: "DevOps", icon: "fa-brands fa-docker", color: "text-blue-500", bg: "bg-blue-50/80 hover:bg-blue-100/90", border: "border-blue-200/90", text: "text-blue-900" },
-  { id: "SKL-09", role: "Backend", name: "Redis", category: "Caching", icon: "fa-solid fa-server", color: "text-rose-500", bg: "bg-rose-50/80 hover:bg-rose-100/90", border: "border-rose-200/90", text: "text-rose-900" },
-  { id: "SKL-10", role: "Backend", name: "Unit Testing", category: "Testing", icon: "fa-solid fa-vial-circle-check", color: "text-teal-600", bg: "bg-teal-50/80 hover:bg-teal-100/90", border: "border-teal-200/90", text: "text-teal-900" },
-  { id: "SKL-11", role: "Backend", name: "Clean Architecture", category: "Architecture", icon: "fa-solid fa-cubes", color: "text-fuchsia-600", bg: "bg-fuchsia-50/80 hover:bg-fuchsia-100/90", border: "border-fuchsia-200/90", text: "text-fuchsia-900" },
-  { id: "SKL-12", role: "Backend", name: "CI/CD", category: "DevOps", icon: "fa-solid fa-arrows-rotate", color: "text-lime-600", bg: "bg-lime-50/80 hover:bg-lime-100/90", border: "border-lime-200/90", text: "text-lime-900" },
-  // Frontend Core
-  { id: "SKL-13", role: "Frontend", name: "HTML5", category: "Frontend Core", icon: "fa-brands fa-html5", color: "text-orange-600", bg: "bg-orange-50/80 hover:bg-orange-100/90", border: "border-orange-200/90", text: "text-orange-950" },
-  { id: "SKL-14", role: "Frontend", name: "CSS3", category: "Frontend Core", icon: "fa-brands fa-css3-alt", color: "text-blue-600", bg: "bg-blue-50/80 hover:bg-blue-100/90", border: "border-blue-200/90", text: "text-blue-950" },
+  { id: "SKL-06", role: "Backend", name: "Object-Oriented Programming (OOP)", category: "Methodology & Fundamentals", icon: "fa-solid fa-cubes", color: "text-fuchsia-600", bg: "bg-fuchsia-50/80 hover:bg-fuchsia-100/90", border: "border-fuchsia-200/90", text: "text-fuchsia-900" },
+  { id: "SKL-07", role: "Backend", name: "Authentication & Authorization", category: "Security & Fundamentals", icon: "fa-solid fa-key", color: "text-purple-500", bg: "bg-purple-50/80 hover:bg-purple-100/90", border: "border-purple-200/90", text: "text-purple-900" },
+  { id: "SKL-08", role: "Backend", name: "Docker", category: "DevOps & Containerization", icon: "fa-brands fa-docker", color: "text-blue-500", bg: "bg-blue-50/80 hover:bg-blue-100/90", border: "border-blue-200/90", text: "text-blue-900" },
+  { id: "SKL-09", role: "Backend", name: "Redis", category: "NoSQL / In-Memory DB", icon: "fa-solid fa-server", color: "text-rose-500", bg: "bg-rose-50/80 hover:bg-rose-100/90", border: "border-rose-200/90", text: "text-rose-900" },
+  { id: "SKL-10", role: "Backend", name: "Unit Testing & PyTest", category: "Software Quality & Testing", icon: "fa-solid fa-vial-circle-check", color: "text-teal-600", bg: "bg-teal-50/80 hover:bg-teal-100/90", border: "border-teal-200/90", text: "text-teal-900" },
+  { id: "SKL-11", role: "Backend", name: "Database Migration & ORM", category: "Database & Tools", icon: "fa-solid fa-code-branch", color: "text-violet-600", bg: "bg-violet-50/80 hover:bg-violet-100/90", border: "border-violet-200/90", text: "text-violet-900" },
+  { id: "SKL-12", role: "Backend", name: "Linux & Bash Basics", category: "Infrastructure & Tools", icon: "fa-solid fa-terminal", color: "text-lime-600", bg: "bg-lime-50/80 hover:bg-lime-100/90", border: "border-lime-200/90", text: "text-lime-900" },
+  // Frontend (SKL-13 s/d SKL-21)
+  { id: "SKL-13", role: "Frontend", name: "HTML5", category: "Web Fundamentals", icon: "fa-brands fa-html5", color: "text-orange-600", bg: "bg-orange-50/80 hover:bg-orange-100/90", border: "border-orange-200/90", text: "text-orange-950" },
+  { id: "SKL-14", role: "Frontend", name: "CSS3", category: "Web Fundamentals", icon: "fa-brands fa-css3-alt", color: "text-blue-600", bg: "bg-blue-50/80 hover:bg-blue-100/90", border: "border-blue-200/90", text: "text-blue-950" },
   { id: "SKL-15", role: "Frontend", name: "JavaScript", category: "Programming Language", icon: "fa-brands fa-js", color: "text-yellow-600", bg: "bg-yellow-50/80 hover:bg-yellow-100/90", border: "border-yellow-200/90", text: "text-yellow-950" },
-  { id: "SKL-16", role: "Frontend", name: "React.js", category: "Frontend Framework", icon: "fa-brands fa-react", color: "text-cyan-500", bg: "bg-cyan-50/80 hover:bg-cyan-100/90", border: "border-cyan-200/90", text: "text-cyan-950" },
-  { id: "SKL-18", role: "Frontend", name: "Tailwind CSS", category: "CSS Framework", icon: "fa-solid fa-wind", color: "text-teal-500", bg: "bg-teal-50/80 hover:bg-teal-100/90", border: "border-teal-200/90", text: "text-teal-950" },
-  // Data Analyst Core
-  { id: "SKL-21", role: "Data", name: "Pandas", category: "Data Analysis", icon: "fa-solid fa-table-cells", color: "text-indigo-600", bg: "bg-indigo-50/80 hover:bg-indigo-100/90", border: "border-indigo-200/90", text: "text-indigo-950" },
-  { id: "SKL-22", role: "Data", name: "Data Cleaning", category: "Data Processing", icon: "fa-solid fa-broom", color: "text-emerald-600", bg: "bg-emerald-50/80 hover:bg-emerald-100/90", border: "border-emerald-200/90", text: "text-emerald-950" },
-  { id: "SKL-23", role: "Data", name: "Statistics", category: "Mathematics & Statistics", icon: "fa-solid fa-chart-pie", color: "text-purple-600", bg: "bg-purple-50/80 hover:bg-purple-100/90", border: "border-purple-200/90", text: "text-purple-950" },
-  { id: "SKL-24", role: "Data", name: "Data Visualization", category: "Data Visualization", icon: "fa-solid fa-chart-column", color: "text-rose-600", bg: "bg-rose-50/80 hover:bg-rose-100/90", border: "border-rose-200/90", text: "text-rose-950" },
-  { id: "SKL-25", role: "Data", name: "NumPy", category: "Scientific Computing", icon: "fa-solid fa-square-root-variable", color: "text-blue-500", bg: "bg-blue-50/80 hover:bg-blue-100/90", border: "border-blue-200/90", text: "text-blue-950" },
-  { id: "SKL-26", role: "Data", name: "Jupyter Notebook", category: "Development Tools", icon: "fa-solid fa-book-open", color: "text-orange-500", bg: "bg-orange-50/80 hover:bg-orange-100/90", border: "border-orange-200/90", text: "text-orange-950" }
+  { id: "SKL-16", role: "Frontend", name: "React.js", category: "Web Framework", icon: "fa-brands fa-react", color: "text-cyan-500", bg: "bg-cyan-50/80 hover:bg-cyan-100/90", border: "border-cyan-200/90", text: "text-cyan-950" },
+  { id: "SKL-17", role: "Frontend", name: "REST API Client", category: "API Architecture", icon: "fa-solid fa-plug", color: "text-indigo-500", bg: "bg-indigo-50/80 hover:bg-indigo-100/90", border: "border-indigo-200/90", text: "text-indigo-950" },
+  { id: "SKL-18", role: "Frontend", name: "Responsive Web Design", category: "Web Design", icon: "fa-solid fa-mobile-screen", color: "text-pink-500", bg: "bg-pink-50/80 hover:bg-pink-100/90", border: "border-pink-200/90", text: "text-pink-950" },
+  { id: "SKL-19", role: "Frontend", name: "Tailwind CSS", category: "CSS Framework", icon: "fa-solid fa-wind", color: "text-teal-500", bg: "bg-teal-50/80 hover:bg-teal-100/90", border: "border-teal-200/90", text: "text-teal-950" },
+  { id: "SKL-20", role: "Frontend", name: "Unit Testing (Jest)", category: "Software Quality & Testing", icon: "fa-solid fa-flask-vial", color: "text-emerald-600", bg: "bg-emerald-50/80 hover:bg-emerald-100/90", border: "border-emerald-200/90", text: "text-emerald-950" },
+  { id: "SKL-21", role: "Frontend", name: "State Management", category: "Architecture & State", icon: "fa-solid fa-diagram-next", color: "text-purple-600", bg: "bg-purple-50/80 hover:bg-purple-100/90", border: "border-purple-200/90", text: "text-purple-950" },
+  // Data Analyst (SKL-22 s/d SKL-29)
+  { id: "SKL-22", role: "Data", name: "SQL", category: "Relational Database", icon: "fa-solid fa-table", color: "text-cyan-600", bg: "bg-cyan-50/80 hover:bg-cyan-100/90", border: "border-cyan-200/90", text: "text-cyan-950" },
+  { id: "SKL-23", role: "Data", name: "Pandas", category: "Data Analysis", icon: "fa-solid fa-table-cells", color: "text-indigo-600", bg: "bg-indigo-50/80 hover:bg-indigo-100/90", border: "border-indigo-200/90", text: "text-indigo-950" },
+  { id: "SKL-24", role: "Data", name: "Data Cleaning", category: "Data Processing", icon: "fa-solid fa-broom", color: "text-emerald-600", bg: "bg-emerald-50/80 hover:bg-emerald-100/90", border: "border-emerald-200/90", text: "text-emerald-950" },
+  { id: "SKL-25", role: "Data", name: "Statistics", category: "Mathematics & Statistics", icon: "fa-solid fa-chart-pie", color: "text-purple-600", bg: "bg-purple-50/80 hover:bg-purple-100/90", border: "border-purple-200/90", text: "text-purple-950" },
+  { id: "SKL-26", role: "Data", name: "Data Visualization", category: "Business Intelligence", icon: "fa-solid fa-chart-column", color: "text-rose-600", bg: "bg-rose-50/80 hover:bg-rose-100/90", border: "border-rose-200/90", text: "text-rose-950" },
+  { id: "SKL-27", role: "Data", name: "NumPy", category: "Scientific Computing", icon: "fa-solid fa-square-root-variable", color: "text-blue-500", bg: "bg-blue-50/80 hover:bg-blue-100/90", border: "border-blue-200/90", text: "text-blue-950" },
+  { id: "SKL-28", role: "Data", name: "Jupyter Notebook", category: "Development Tools", icon: "fa-solid fa-book-open", color: "text-orange-500", bg: "bg-orange-50/80 hover:bg-orange-100/90", border: "border-orange-200/90", text: "text-orange-950" },
+  { id: "SKL-29", role: "Data", name: "ETL Basics", category: "Data Engineering", icon: "fa-solid fa-arrows-spin", color: "text-amber-600", bg: "bg-amber-50/80 hover:bg-amber-100/90", border: "border-amber-200/90", text: "text-amber-950" }
 ];
 
 // Category color badges dictionary
@@ -246,7 +252,9 @@ function markAnalysisTabUpdated() {
 
 function updateJourneyStepper() {
   const hasSkills = userSkillsCache.length > 0;
-  const hasVerified = userSkillsCache.some(s => s.verification_status === "Verified" || s.verification_status === "Evidence-Backed");
+  const hasVerified = userSkillsCache.some(
+    s => s.verification_status === "Verified" || s.verification_status === "Evidence-Backed" || (s.tested_level !== null && s.tested_level !== undefined)
+  );
   const hasAnalysis = Boolean(latestAnalysisData && latestAnalysisData.details && latestAnalysisData.details.length > 0);
   const hasRoadmap = learningPlanSkillIds.size > 0;
 
